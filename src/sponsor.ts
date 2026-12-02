@@ -4,7 +4,7 @@ import './sponsor.css';
 /* 54th Reunion sponsorship booking page. Posts to the Google Apps Script web app (Sheet + Drive + Gmail). */
 /* eslint-disable */
 /* Paste the Apps Script web app URL here after setup. Empty = preview mode (nothing is sent). */
-const ENDPOINT: string = "";
+const ENDPOINT: string = "https://script.google.com/macros/s/AKfycbwznxhb23gWo1JmniF6vGpmwtQ_vmdiSsIKYOVWqp5MPLUAGM4x06GWrodNeHl1QTWWxA/exec";
 const BANK = [["Account name","Veterinary Reunion"],["Account no.","774802010010527"],["Bank","Union Bank of India, Belgachia branch"],["IFSC","UBIN0577481"]];
 const ITEMS = [
  {id:"back",t:"Back cover",d:"Souvenir, full page, colour",p:0},
