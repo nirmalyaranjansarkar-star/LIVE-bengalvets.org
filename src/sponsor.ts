@@ -18,12 +18,14 @@ const ITEMS = [
  {id:"food",t:"Meal sponsor",d:"Breakfast, lunch or high tea",p:0,pick:["Breakfast","Lunch","High tea"]},
  {id:"gift",t:"Gift / memento sponsor",d:"Write what you will give",p:0,note:true},
  {id:"web",t:"Website logo / advertisement",d:"On bengalvets.org",p:0},
+ {id:"dsouv",t:"Digital souvenir advertisement",d:"In the online souvenir",p:0},
  {id:"donation",t:"Donation",d:"Any amount",p:0,don:true}
 ];
 const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("bank").innerHTML=BANK.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+const bankHTML=BANK.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+$("bank").innerHTML=bankHTML;if($("bank2"))$("bank2").innerHTML=bankHTML;
 $("items").innerHTML=ITEMS.map(i=>`<div class="item" data-id="${i.id}">
  <input type="checkbox" id="c_${i.id}" aria-label="${esc(i.t)}">
  <label for="c_${i.id}"><b>${esc(i.t)}</b><small>${esc(i.d)}</small></label>
@@ -77,3 +79,15 @@ $("f").addEventListener("submit",async e=>{
  }catch(x){btn.disabled=false;btn.textContent="Submit booking";$("err").textContent="Could not send. Please try again, or e-mail sponsorship@bengalvets.org. ("+x.message+")";}
 });
 render();
+/* "Book" buttons in the tariff section tick the item in the form */
+document.querySelectorAll("[data-book]").forEach(b=>b.addEventListener("click",()=>{
+ const id=b.dataset.book,cb=$("c_"+id);if(!cb)return;cb.checked=true;render();
+ const it=cb.closest(".item");it.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+ it.classList.add("flash");setTimeout(()=>it.classList.remove("flash"),1600);
+}));
+/* gentle reveal on scroll */
+if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+ document.documentElement.classList.add("js-rv");
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{rootMargin:"0px 0px -8% 0px"});
+ document.querySelectorAll(".rv").forEach((el,i)=>{el.style.setProperty("--d",(i%4)*70+"ms");io.observe(el);});
+}
