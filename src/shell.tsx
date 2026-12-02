@@ -59,7 +59,7 @@ function Header({ overHero }: { overHero: boolean }) {
   }, []);
   const solid = scrolled || menu || !overHero;
   const nav: [string, string][] = [
-    [s.nav.about, '/#about'], [s.nav.venue, '/#venue'], [s.nav.fees, '/#fees'], [s.nav.committee, '/#committee'],
+    [s.nav.about, '/#about'], [s.nav.venue, '/#venue'], [s.nav.fees, '/#fees'], [s.nav.sponsor, '/sponsor'], [s.nav.committee, '/#committee'],
     [s.nav.gallery, '/#gallery'], [s.nav.videos, '/#videos'], [s.nav.reach, '#reach'],
   ];
   return (
@@ -78,7 +78,9 @@ function Header({ overHero }: { overHero: boolean }) {
           </a>
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
             {nav.map(([t, href]) => (
-              <a key={href} href={href} className={`text-sm font-medium transition-colors ${solid ? 'text-ink-soft hover:text-brick-500' : 'text-white/85 hover:text-white'}`}>{t}</a>
+              <a key={href} href={href} className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${solid ? 'text-ink-soft hover:text-brick-500' : 'text-white/85 hover:text-white'}`}>
+                {href === '/sponsor' && <span className="blink-dot h-1.5 w-1.5 rounded-full bg-marigold-400" aria-hidden="true" />}{t}
+              </a>
             ))}
           </nav>
           <div className="flex items-center gap-3">
@@ -224,6 +226,17 @@ function FloatingRegister() {
   );
 }
 
+function FloatingSponsor() {
+  const { s } = useLang();
+  return (
+    <motion.a href="/sponsor" {...tap} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.6, duration: 0.7, ease }}
+      className="fixed bottom-5 left-5 z-50 inline-flex items-center gap-2 rounded-full border border-white/15 bg-brick-600 px-5 py-3 text-sm font-semibold text-sand-50 shadow-[0_18px_40px_-14px_rgba(60,20,10,.7)]" aria-label={s.becomeSponsor}>
+      <span className="blink-dot h-2 w-2 rounded-full bg-marigold-300" aria-hidden="true" />
+      <span className="sm:hidden">{s.nav.sponsor}</span><span className="hidden sm:inline">{s.becomeSponsor}</span>
+    </motion.a>
+  );
+}
+
 function Frame({ children, overHero }: { children: ReactNode; overHero: boolean }) {
   useSmoothScroll();
   return (
@@ -233,6 +246,7 @@ function Frame({ children, overHero }: { children: ReactNode; overHero: boolean 
       <main id="main" className="grain">{children}</main>
       <Footer />
       <FloatingRegister />
+      <FloatingSponsor />
     </>
   );
 }

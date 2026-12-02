@@ -58,6 +58,14 @@ export const fees = [
   { label: 'In-service', bn: 'কর্মরত', amount: 1500 },
 ];
 
+// Decided at the Organizing Committee meeting of 01.12.2026.
+// amount 0 = free.
+export const addOnFees = [
+  { label: 'Family member / guest (10 years and above)', bn: 'পরিবারের সদস্য / অতিথি (১০ বছর ও তার বেশি)', amount: 500 },
+  { label: 'Child below 10 years', bn: '১০ বছরের কম বয়সী শিশু', amount: 0 },
+  { label: 'Driver', bn: 'ড্রাইভার', amount: 300 },
+];
+
 export const officeBearers = [
   { role: 'President', bn: 'সভাপতি', names: ['Dr. Manoranjan Roy'] },
   { role: 'Organizing Secretary', bn: 'সাংগঠনিক সম্পাদক', names: ['Dr. Pradip Pati'] },
@@ -152,9 +160,9 @@ export const videos: { id: string; title: string; thumb: string; embed: boolean;
 ];
 
 export const sponsorTiers = [
-  { name: 'Title Partner', text: 'Lead partner of the 54th Reunion. Details on request.' },
-  { name: 'Gold Partner', text: 'Partner logo on this website and in the souvenir. Details on request.' },
-  { name: 'Souvenir & Website Ad', text: 'Advertisement slots in the digital souvenir and on this website.' },
+  { name: 'Souvenir advertisement', bn: 'স্মরণিকায় বিজ্ঞাপন', text: 'Quarter page ₹5,000 · Half page ₹8,000 · Full page ₹10,000 · Special page ₹15,000. Covers negotiable.', textBn: 'কোয়ার্টার পেজ ₹৫,০০০ · হাফ পেজ ₹৮,০০০ · ফুল পেজ ₹১০,০০০ · স্পেশাল পেজ ₹১৫,০০০। কভার আলোচনাসাপেক্ষ।' },
+  { name: 'Exhibition stall', bn: 'প্রদর্শনী স্টল', text: '₹50,000 for an 8 × 10 ft stall at the venue. Meet delegates face to face, all day.', textBn: 'অনুষ্ঠানস্থলে ৮ × ১০ ফুট স্টল ₹৫০,০০০। সারাদিন প্রতিনিধিদের সঙ্গে সরাসরি দেখা।' },
+  { name: 'Banner, meals, gifts & online', bn: 'ব্যানার, খাবার, উপহার ও অনলাইন', text: 'Banner (7 × 3 ft) ₹3,000. Breakfast, lunch, high tea, gifts, website logo and digital souvenir: negotiable.', textBn: 'ব্যানার (৭ × ৩ ফুট) ₹৩,০০০। প্রাতরাশ, মধ্যাহ্নভোজ, হাই টি, উপহার, ওয়েবসাইটে লোগো ও ডিজিটাল স্মরণিকা: আলোচনাসাপেক্ষ।' },
 ];
 
 // Add partner logos here later: { name: 'Company', logo: '/sponsors/company.webp' }

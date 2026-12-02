@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { site, fees } from './content';
+import { site, fees, addOnFees } from './content';
 
 const Mail = () => <a href={`mailto:${site.email}`}>{site.email}</a>;
 const Tel = () => <a href={`tel:+91${site.contactPhone}`}>+91 {site.contactPhone}</a>;
@@ -8,7 +8,10 @@ const Org = () => <strong>{site.legalName}</strong>;
 const FeeTable = () => (
   <table>
     <thead><tr><th>Delegate category</th><th>Registration fee (INR)</th></tr></thead>
-    <tbody>{fees.map((f) => <tr key={f.label}><td>{f.label}</td><td>₹{f.amount.toLocaleString('en-IN')}</td></tr>)}</tbody>
+    <tbody>
+      {fees.map((f) => <tr key={f.label}><td>{f.label}</td><td>₹{f.amount.toLocaleString('en-IN')}</td></tr>)}
+      {addOnFees.map((f) => <tr key={f.label}><td>{f.label}, brought by a delegate</td><td>{f.amount ? `₹${f.amount.toLocaleString('en-IN')} per head` : 'Free'}</td></tr>)}
+    </tbody>
   </table>
 );
 
@@ -90,7 +93,7 @@ export const pages: Record<string, { title: string; intro: string; body: ReactNo
         <p>Past and present students of Bengal Veterinary College (C.U.) and of the Faculty of Veterinary &amp; Animal Sciences of BCKV and WBUAFS, in the categories shown below. You must give true and complete information. A delegate under 18 years of age should register with the consent of a parent or guardian.</p>
         <h2>3. Fees</h2>
         <FeeTable />
-        <p>Fees are in Indian Rupees (INR) and are charged per delegate for the category chosen. We may ask for proof of category (for example, a student or retirement identity) at the venue.</p>
+        <p>Fees are in Indian Rupees (INR) and are charged per delegate for the category chosen. Delegates (ex-vets) may bring family members or add-on guests; their fees are per head, as shown above. We may ask for proof of category (for example, a student or retirement identity) at the venue.</p>
         <h2>4. Registration and payment</h2>
         <ul>
           <li>Your registration is confirmed only after we receive the full fee. You will get a confirmation / receipt by e-mail.</li>

@@ -74,9 +74,9 @@ $("f").addEventListener("submit",async e=>{
   data.screenshot=await toB64($("shot").files[0]);
   if($("matter").value==="Upload now"&&$("art").files[0])data.artwork=await toB64($("art").files[0]);
   if(ENDPOINT){const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});const j=await r.json();if(!j.ok)throw new Error(j.error||"Server error");}
-  $("f").innerHTML=`<section class="card done"><h2>Thank you. We have your booking.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
+  $("f").innerHTML=`<section class="card done"><h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
   window.scrollTo({top:0,behavior:"smooth"});
- }catch(x){btn.disabled=false;btn.textContent="Submit booking";$("err").textContent="Could not send. Please try again, or e-mail sponsorship@bengalvets.org. ("+x.message+")";}
+ }catch(x){btn.disabled=false;btn.textContent="Submit sponsorship form";$("err").textContent="Could not send. Please try again, or e-mail sponsorship@bengalvets.org. ("+x.message+")";}
 });
 render();
 /* "Book" buttons in the tariff section tick the item in the form */
