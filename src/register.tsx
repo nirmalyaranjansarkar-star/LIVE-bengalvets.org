@@ -1,94 +1,1169 @@
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import ReactDOM from 'react-dom/client';
-import { MotionConfig, motion } from 'framer-motion';
-import { Clock, Mail, Phone, MessageCircle, Lock, ArrowUpRight } from 'lucide-react';
-import { Shell, ease, tap, wa } from './shell';
-import { useLang, bnDigits } from './i18n';
-import { site, fees } from './content';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import {
+  CalendarDays, MapPin, Mic2, Users, Camera, ImagePlus, Check, CheckCircle2, Copy, Plus, Minus, Trash2,
+  Mail, Phone, MessageCircle, ShieldCheck, Sparkles, Landmark, Send, AlertCircle, Link2, Heart, Car, BadgeCheck,
+} from 'lucide-react';
+import { Shell, Logo, ease, tap, wa } from './shell';
+import { site, logos } from './content';
+import {
+  CATEGORIES, type CategoryId, GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, BANK, TITLES, COLLEGES,
+  SECTORS, PG_DEGREES, UG_YEARS, RELATIONS, FOOD, STAY, PERFORM, PAY_MODES, COUNTRY_CODES, YEARS, OTHER, OUTSIDE_INDIA,
+  STATES, STATE_NAMES, PIN_PREFIX, HIGHLIGHTS, SYMPOSIUM,
+} from './register-data';
 import './index.css';
 
-function Field({ label, type = 'text', wide }: { label: string; type?: string; wide?: boolean }) {
+/* Google Apps Script web app (Sheet + Drive + Gmail). Empty = preview mode: the form works but nothing is sent. */
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbye9HE6xS2yv1r6W1syzQ-YrnPlb94Nux8hb9-W3s2zwf-U0xwm37whxUINH4AS077ang/exec';
+
+/* ───────────── helpers ───────────── */
+const inr = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
+const NAME_RE = /^[A-Za-z][A-Za-z .'-]*$/;
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/;
+const tidyName = (v: string) => {
+  const t = v.replace(/\s+/g, ' ').trim();
+  if (!t) return t;
+  if (t === t.toLowerCase() || t === t.toUpperCase()) return t.toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+  return t;
+};
+const digits = (v: string) => v.replace(/\D/g, '');
+const cleanIndian = (v: string) => { let d = digits(v); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+const phoneOk = (code: string, v: string) => (code === '+91' ? /^[6-9]\d{9}$/.test(cleanIndian(v)) : /^\d{6,14}$/.test(digits(v)));
+const phoneFull = (code: string, v: string) => code + ' ' + (code === '+91' ? cleanIndian(v) : digits(v));
+const urlOk = (v: string) => /^https?:\/\/\S+\.\S+/.test(v.trim());
+const store = {
+  get(k: string) { try { return window.localStorage.getItem(k); } catch { return null; } },
+  set(k: string, v: string) { try { window.localStorage.setItem(k, v); } catch { /* private mode */ } },
+  del(k: string) { try { window.localStorage.removeItem(k); } catch { /* private mode */ } },
+};
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+type Pic = { name: string; type: string; data: string; preview: string; w: number; h: number; size: number };
+
+/* Shrink a photo in the browser before upload (CSP-safe: no blob: URLs). */
+async function loadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions); } catch { /* fall back */ }
+  const url: string = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(file); });
+  return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('decode')); i.src = url; });
+}
+async function processImage(file: File, maxSide: number, quality = 0.86, minSide = 0): Promise<Pic> {
+  if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) throw new Error('Please choose a photo (JPG or PNG).');
+  if (file.size > 25 * 1024 * 1024) throw new Error('This file is too big (over 25 MB).');
+  let bmp: ImageBitmap | HTMLImageElement;
+  try { bmp = await loadBitmap(file); } catch { throw new Error('This photo type cannot be read here. Please use a JPG or PNG photo.'); }
+  const w0 = 'naturalWidth' in bmp ? bmp.naturalWidth : bmp.width;
+  const h0 = 'naturalHeight' in bmp ? bmp.naturalHeight : bmp.height;
+  if (minSide && Math.min(w0, h0) < minSide) throw new Error(`This photo is too small (${w0}×${h0}). Please use a clearer photo, at least ${minSide} pixels wide.`);
+  const k = Math.min(1, maxSide / Math.max(w0, h0));
+  const w = Math.round(w0 * k), h = Math.round(h0 * k);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h);
+  const full = c.toDataURL('image/jpeg', quality);
+  const tk = Math.min(1, 360 / Math.max(w, h));
+  const t = document.createElement('canvas'); t.width = Math.round(w * tk); t.height = Math.round(h * tk);
+  t.getContext('2d')!.drawImage(c, 0, 0, t.width, t.height);
+  const base = file.name.replace(/\.[^.]+$/, '') || 'photo';
+  const data = full.split(',')[1];
+  return { name: base + '.jpg', type: 'image/jpeg', data, preview: t.toDataURL('image/jpeg', 0.8), w, h, size: Math.round(data.length * 0.75) };
+}
+async function readPdf(file: File): Promise<Pic> {
+  if (file.size > 5 * 1024 * 1024) throw new Error('The PDF is over 5 MB. Please attach a smaller file or a screenshot.');
+  const url: string = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(file); });
+  const data = url.split(',')[1];
+  return { name: file.name, type: 'application/pdf', data, preview: '', w: 0, h: 0, size: file.size };
+}
+
+/* ───────────── form state ───────────── */
+type Guest = { name: string; relation: string; food: string };
+type Child = { name: string; age: string; food: string };
+type Driver = { name: string; phone: string };
+type Form = {
+  title: string; first: string; middle: string; last: string; email: string; email2: string;
+  code: string; mobile: string; waSame: boolean; wacode: string; whatsapp: string;
+  category: CategoryId | ''; college: string; collegeOther: string; admYear: string; passYear: string; regNo: string;
+  sector: string; desig: string; posting: string; postDist: string; retYear: string;
+  pgDegree: string; pgDept: string; ugYear: string;
+  house: string; area: string; po: string; town: string; block: string; state: string; district: string; districtOther: string; pin: string; country: string;
+  food: string; stay: string; needs: string;
+  guests: Guest[]; children: Child[]; drivers: Driver[]; vehicle: string;
+  mode: string; paid: string; pdate: string; utr: string;
+  friends: string; message: string; ideas: string; memory: string; links: string[];
+  perform: string[]; performNote: string; volunteer: boolean; symposium: string; paper: boolean;
+  agree: boolean; consent: boolean; refund: boolean;
+};
+const EMPTY: Form = {
+  title: 'Dr.', first: '', middle: '', last: '', email: '', email2: '',
+  code: '+91', mobile: '', waSame: true, wacode: '+91', whatsapp: '',
+  category: '', college: '', collegeOther: '', admYear: '', passYear: '', regNo: '',
+  sector: '', desig: '', posting: '', postDist: '', retYear: '', pgDegree: '', pgDept: '', ugYear: '',
+  house: '', area: '', po: '', town: '', block: '', state: 'West Bengal', district: '', districtOther: '', pin: '', country: '',
+  food: 'Non-veg', stay: STAY[0], needs: '',
+  guests: [], children: [], drivers: [], vehicle: '',
+  mode: '', paid: '', pdate: '', utr: '',
+  friends: '', message: '', ideas: '', memory: '', links: [''],
+  perform: [], performNote: '', volunteer: false, symposium: 'Yes', paper: false,
+  agree: false, consent: false, refund: false,
+};
+const DRAFT = 'bvr54-register-draft-v1';
+
+type Photos = { id?: Pic; memento?: Pic; shot?: Pic; guests: (Pic | undefined)[]; children: (Pic | undefined)[]; old: Pic[] };
+
+function validate(f: Form, p: Photos) {
+  const e: Record<string, string> = {};
+  const need = (k: keyof Form, msg = 'Please fill this.') => { if (!String(f[k] ?? '').trim()) e[k] = msg; };
+  const name = (k: 'first' | 'middle' | 'last', req: boolean) => {
+    const v = f[k].trim();
+    if (!v) { if (req) e[k] = 'Please fill this.'; return; }
+    if (!NAME_RE.test(v)) e[k] = 'Use English letters only (A–Z, dot, space).';
+  };
+  name('first', true); name('middle', false); name('last', true);
+  if (!EMAIL_RE.test(f.email.trim())) e.email = 'Please write a correct e-mail, like name@gmail.com';
+  if (!e.email && f.email2.trim().toLowerCase() !== f.email.trim().toLowerCase()) e.email2 = 'Both e-mails must be the same.';
+  if (!phoneOk(f.code, f.mobile)) e.mobile = f.code === '+91' ? 'Write a 10-digit Indian mobile number (starts with 6, 7, 8 or 9).' : 'Write the number without the country code (6–14 digits).';
+  if (!f.waSame && !phoneOk(f.wacode, f.whatsapp)) e.whatsapp = f.wacode === '+91' ? 'Write a 10-digit WhatsApp number.' : 'Write the WhatsApp number (6–14 digits).';
+  if (!f.category) e.category = 'Please choose your category.';
+  need('college', 'Please choose your college.');
+  if (f.college === 'Other college') need('collegeOther', 'Please write the college name.');
+  need('admYear', 'Please choose the year.');
+  if (f.category === 'inservice' || f.category === 'retired') {
+    need('passYear', 'Please choose the year.');
+    if (f.admYear && f.passYear && +f.passYear < +f.admYear) e.passYear = 'Passing year cannot be before admission year.';
+  }
+  if (f.category === 'inservice') { need('regNo', 'Please write your registration number.'); need('sector', 'Please choose.'); need('desig'); need('posting'); }
+  if (f.category === 'retired') { need('desig'); need('retYear', 'Please choose the year.'); }
+  if (f.category === 'pg') { need('regNo', 'Please write your university registration / roll number.'); need('pgDegree', 'Please choose.'); need('pgDept'); }
+  if (f.category === 'ug') { need('regNo', 'Please write your university registration / roll number.'); need('ugYear', 'Please choose.'); }
+  need('area'); need('town'); need('state', 'Please choose.');
+  if (f.state === OUTSIDE_INDIA) { need('country'); need('pin', 'Please write the postal code.'); }
+  else {
+    need('district', 'Please choose.');
+    if (f.district === OTHER) need('districtOther', 'Please write the district.');
+    if (!/^[1-9]\d{5}$/.test(f.pin.trim())) e.pin = 'PIN code has 6 digits.';
+  }
+  if (!p.id) e.idPhoto = 'Please add your photo for the ID card.';
+  if (!p.memento) e.memento = 'Please add your photo for the memento.';
+  f.guests.forEach((g, i) => { if (!g.name.trim()) e['g' + i] = 'Please write the name.'; else if (!NAME_RE.test(g.name.trim())) e['g' + i] = 'English letters only.'; });
+  f.children.forEach((c, i) => { if (!c.name.trim()) e['c' + i] = 'Please write the name.'; if (!c.age) e['ca' + i] = 'Age?'; });
+  f.drivers.forEach((d, i) => { if (!d.name.trim()) e['d' + i] = 'Please write the name.'; if (d.phone.trim() && !phoneOk('+91', d.phone)) e['dp' + i] = '10-digit mobile.'; });
+  need('mode', 'Please choose.');
+  const tot = totalOf(f);
+  if (!(+f.paid > 0)) e.paid = 'Write the amount you paid.';
+  else if (+f.paid < tot) e.paid = `You paid less than the total (${inr(tot)}). Please pay the rest and write the full amount.`;
+  need('pdate', 'Please choose the date.');
+  if (!/^[A-Za-z0-9]{6,30}$/.test(f.utr.trim())) e.utr = 'Write the transaction ID / UTR (6–30 letters or numbers, no spaces).';
+  if (!p.shot) e.shot = 'Please attach the payment screenshot.';
+  f.links.forEach((l, i) => { if (l.trim() && !urlOk(l)) e['l' + i] = 'This link should start with https://'; });
+  if (!f.agree) e.agree = 'Please tick this.';
+  if (!f.consent) e.consent = 'Please tick this.';
+  if (!f.refund) e.refund = 'Please tick this.';
+  return e;
+}
+const feeOf = (f: Form) => CATEGORIES.find((c) => c.id === f.category)?.fee ?? 0;
+const totalOf = (f: Form) => feeOf(f) + f.guests.length * GUEST_FEE + f.drivers.length * DRIVER_FEE;
+
+/* which step each error belongs to (for the checklist and "jump to first error") */
+const STEP_KEYS: [string, RegExp][] = [
+  ['s1', /^(first|middle|last|email|email2|mobile|whatsapp)$/],
+  ['s2', /^(category|college|collegeOther|admYear|passYear|regNo|sector|desig|posting|retYear|pgDegree|pgDept|ugYear)$/],
+  ['s3', /^(area|town|state|district|districtOther|pin|country)$/],
+  ['s4', /^(idPhoto|memento)$/],
+  ['s5', /^(g|c|ca|d|dp)\d+$/],
+  ['s6', /^(mode|paid|pdate|utr|shot)$/],
+  ['s7', /^l\d+$/],
+  ['s8', /^(agree|consent|refund)$/],
+];
+const STEP_NAMES: Record<string, string> = { s1: 'Your name & contact', s2: 'Category & details', s3: 'Postal address', s4: 'Your two photos', s5: 'Who is coming', s6: 'Payment', s7: 'Memories (optional)', s8: 'Confirm' };
+
+/* ───────────── small UI parts ───────────── */
+const inputCls = (bad?: boolean) =>
+  `mt-1.5 w-full rounded-2xl border bg-white/80 px-4 py-3 text-[16px] text-ink shadow-[inset_0_1px_2px_rgba(43,32,25,.06)] outline-none transition placeholder:text-ink-mute/60 focus:border-marigold-500 focus:bg-white focus:ring-4 focus:ring-marigold-300/40 ${bad ? 'border-brick-500 ring-2 ring-brick-500/15' : 'border-ink/15 hover:border-ink/30'}`;
+
+function Label({ children, req, hint }: { children: ReactNode; req?: boolean; hint?: string }) {
   return (
-    <label className={`block text-sm font-medium text-ink-soft ${wide ? 'sm:col-span-2' : ''}`}>
-      {label}
-      <input type={type} disabled aria-disabled="true" className="field" />
+    <span className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-ink">
+      <span>{children}{req ? <span className="text-brick-500"> *</span> : <span className="ml-1 font-normal text-ink-mute">(optional)</span>}</span>
+      {hint && <span className="text-xs font-normal text-ink-mute">{hint}</span>}
+    </span>
+  );
+}
+function Err({ msg }: { msg?: string }) {
+  return (
+    <AnimatePresence initial={false}>
+      {msg && (
+        <motion.span initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25, ease }}
+          className="mt-1.5 flex items-start gap-1.5 overflow-hidden text-[13px] font-medium text-brick-600" role="alert">
+          <AlertCircle size={14} className="mt-0.5 shrink-0" />{msg}
+        </motion.span>
+      )}
+    </AnimatePresence>
+  );
+}
+function Text({ id, label, req, hint, value, onChange, onBlur, err, type = 'text', placeholder, wide, max = 120, inputMode, autoComplete, area, rows = 3 }: {
+  id: string; label: string; req?: boolean; hint?: string; value: string; onChange: (v: string) => void; onBlur?: () => void; err?: string;
+  type?: string; placeholder?: string; wide?: boolean; max?: number; inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode']; autoComplete?: string; area?: boolean; rows?: number;
+}) {
+  return (
+    <label htmlFor={id} className={`block ${wide ? 'sm:col-span-2' : ''}`} data-field={id}>
+      <Label req={req} hint={hint}>{label}</Label>
+      {area ? (
+        <textarea id={id} value={value} maxLength={max} rows={rows} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
+          className={inputCls(!!err) + ' resize-y leading-relaxed'} aria-invalid={!!err} />
+      ) : (
+        <input id={id} type={type} value={value} maxLength={max} placeholder={placeholder} inputMode={inputMode} autoComplete={autoComplete}
+          onChange={(e) => onChange(e.target.value)} onBlur={onBlur} className={inputCls(!!err)} aria-invalid={!!err} />
+      )}
+      {area && max > 200 && <span className="mt-1 block text-right text-[11px] text-ink-mute">{value.length}/{max}</span>}
+      <Err msg={err} />
     </label>
   );
 }
-
-function Register() {
-  const { s, lang } = useLang();
-  const f = s.regFields;
+function Pick({ id, label, req, hint, value, onChange, options, err, wide, placeholder = 'Choose…' }: {
+  id: string; label: string; req?: boolean; hint?: string; value: string; onChange: (v: string) => void; options: readonly string[]; err?: string; wide?: boolean; placeholder?: string;
+}) {
   return (
-    <section className="relative px-5 pb-24 pt-40">
-      <motion.div className="mx-auto max-w-5xl" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}>
-        <nav aria-label="Breadcrumb" className="text-xs text-ink-mute"><a href="/" className="hover:text-brick-500">Home</a> <span aria-hidden="true">/</span> {s.regTitle}</nav>
-        <p className="kicker mt-6">{s.dateLabel}</p>
-        <h1 className="mt-3 font-display text-5xl font-medium tracking-tight md:text-7xl">{s.regTitle}</h1>
+    <label htmlFor={id} className={`block ${wide ? 'sm:col-span-2' : ''}`} data-field={id}>
+      <Label req={req} hint={hint}>{label}</Label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inputCls(!!err) + ' appearance-none bg-[length:14px] bg-[right_1rem_center] bg-no-repeat pr-10'}
+        style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354443a' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} aria-invalid={!!err}>
+        <option value="">{placeholder}</option>
+        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+      <Err msg={err} />
+    </label>
+  );
+}
+function Toggle({ checked, onChange, children, err, id }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode; err?: string; id: string }) {
+  return (
+    <div data-field={id}>
+      <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${checked ? 'border-marigold-500 bg-marigold-200/30' : err ? 'border-brick-500 bg-white/60' : 'border-ink/10 bg-white/60 hover:border-ink/25'}`}>
+        <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+        <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition peer-focus-visible:ring-4 peer-focus-visible:ring-marigold-300/60 ${checked ? 'border-brick-500 bg-brick-500 text-white' : 'border-ink/25 bg-white'}`}>
+          {checked && <Check size={16} strokeWidth={3} />}
+        </span>
+        <span className="text-[15px] leading-relaxed text-ink-soft">{children}</span>
+      </label>
+      <Err msg={err} />
+    </div>
+  );
+}
+function Chips({ options, value, onChange, multi, label }: { options: readonly string[]; value: string | string[]; onChange: (v: any) => void; multi?: boolean; label: string }) {
+  const on = (o: string) => (multi ? (value as string[]).includes(o) : value === o);
+  return (
+    <div role={multi ? 'group' : 'radiogroup'} aria-label={label} className="mt-2 flex flex-wrap gap-2">
+      {options.map((o) => (
+        <motion.button key={o} type="button" whileTap={{ scale: 0.96 }} role={multi ? undefined : 'radio'} aria-checked={multi ? undefined : on(o)} aria-pressed={multi ? on(o) : undefined}
+          onClick={() => onChange(multi ? (on(o) ? (value as string[]).filter((x) => x !== o) : [...(value as string[]), o]) : o)}
+          className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${on(o) ? 'border-kohl-900 bg-kohl-900 text-sand-50' : 'border-ink/15 bg-white/70 text-ink-soft hover:border-ink/40'}`}>
+          {on(o) && <Check size={13} className="-ml-1 mr-1 inline" strokeWidth={3} />}{o}
+        </motion.button>
+      ))}
+    </div>
+  );
+}
+function Counter({ label, sub, value, onChange, max, price, icon }: { label: string; sub: string; value: number; onChange: (n: number) => void; max: number; price: string; icon: ReactNode }) {
+  return (
+    <div className={`flex items-center gap-4 rounded-2xl border p-4 transition ${value ? 'border-marigold-500 bg-marigold-200/25' : 'border-ink/10 bg-white/60'}`}>
+      <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-kohl-900 text-marigold-300 sm:flex">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold text-ink">{label}</p>
+        <p className="text-xs text-ink-mute">{sub} · <b className="text-brick-600">{price}</b></p>
+      </div>
+      <div className="flex items-center gap-1 rounded-full bg-white p-1 ring-1 ring-ink/10">
+        <motion.button type="button" whileTap={{ scale: 0.9 }} onClick={() => onChange(Math.max(0, value - 1))} disabled={!value} aria-label={`One less: ${label}`}
+          className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-sand-100 disabled:opacity-30"><Minus size={16} /></motion.button>
+        <span className="w-7 text-center font-display text-xl tabular-nums" aria-live="polite">{value}</span>
+        <motion.button type="button" whileTap={{ scale: 0.9 }} onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`One more: ${label}`}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-marigold-400 text-kohl-900 transition hover:bg-marigold-300 disabled:opacity-30"><Plus size={16} /></motion.button>
+      </div>
+    </div>
+  );
+}
 
-        {/* coming-soon notice */}
-        <div className="mt-10 flex flex-col gap-5 rounded-[28px] bg-kohl-900 p-7 text-sand-50 md:flex-row md:items-center md:p-9">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-marigold-400 text-kohl-900"><Clock size={28} /></span>
-          <div className="flex-1">
-            <p className="font-display text-3xl font-medium md:text-4xl"><span className="blink-text">{s.regSoon}</span></p>
-            <p className="mt-2 text-sand-200/80">{s.regSoonText}</p>
+function PhotoDrop({ id, label, hint, pic, onPick, onClear, err, busy, tall, small }: {
+  id: string; label: string; hint: string; pic?: Pic; onPick: (f: File) => void; onClear: () => void; err?: string; busy?: boolean; tall?: boolean; small?: boolean;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  return (
+    <div data-field={id}>
+      <input ref={ref} id={id} type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); e.target.value = ''; }} />
+      <motion.button type="button" {...(small ? {} : tap)} onClick={() => ref.current?.click()}
+        onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files?.[0]; if (f) onPick(f); }}
+        className={`group relative flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed text-center transition ${tall ? 'aspect-[4/5]' : small ? 'aspect-square' : 'aspect-[4/3]'} ${pic ? 'border-transparent' : over ? 'border-marigold-500 bg-marigold-200/40' : err ? 'border-brick-500 bg-white/60' : 'border-ink/20 bg-white/50 hover:border-marigold-500 hover:bg-white/80'}`}
+        aria-label={pic ? `${label}: change photo` : `${label}: add photo`}>
+        {pic ? (
+          <>
+            <img src={pic.preview} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-kohl-950/80 to-transparent p-3 pt-8 text-xs font-semibold text-white">Tap to change</span>
+          </>
+        ) : busy ? (
+          <span className="flex flex-col items-center gap-2 text-sm text-ink-mute"><span className="h-6 w-6 animate-spin rounded-full border-2 border-marigold-500 border-t-transparent" />Preparing…</span>
+        ) : (
+          <span className="flex flex-col items-center gap-2 px-3">
+            <span className={`flex items-center justify-center rounded-full bg-kohl-900 text-marigold-300 transition group-hover:scale-105 ${small ? 'h-9 w-9' : 'h-12 w-12'}`}>{small ? <Camera size={16} /> : <ImagePlus size={20} />}</span>
+            {!small && <span className="font-semibold text-ink">{label}</span>}
+            <span className={`text-ink-mute ${small ? 'text-[11px]' : 'text-xs'}`}>{hint}</span>
+          </span>
+        )}
+      </motion.button>
+      {pic && !small && (
+        <div className="mt-2 flex items-center justify-between text-xs text-ink-mute">
+          <span className="flex items-center gap-1 text-[#2f6b3a]"><CheckCircle2 size={14} /> Added ({pic.w}×{pic.h})</span>
+          <button type="button" onClick={onClear} className="flex items-center gap-1 font-semibold text-brick-600 hover:underline"><Trash2 size={13} /> Remove</button>
+        </div>
+      )}
+      <Err msg={err} />
+    </div>
+  );
+}
+
+function Step({ id, n, title, lead, children, done, optional }: { id: string; n: number; title: string; lead?: ReactNode; children: ReactNode; done?: boolean; optional?: boolean }) {
+  return (
+    <motion.section id={id} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ duration: 0.7, ease }}
+      className="card scroll-mt-32 p-6 md:p-9">
+      <header className="flex items-start gap-4">
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-lg font-semibold transition-colors ${done ? 'bg-[#2f6b3a] text-white' : 'bg-marigold-400 text-kohl-900'}`}>
+          {done ? <Check size={20} strokeWidth={3} /> : n}
+        </span>
+        <div className="min-w-0 self-center">
+          <h2 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">{title}{optional && <span className="ml-2 align-middle font-sans text-xs font-semibold uppercase tracking-[0.18em] text-ink-mute">optional</span>}</h2>
+          {lead && <p className="mt-1.5 hidden text-base leading-relaxed text-ink-soft md:block">{lead}</p>}
+        </div>
+      </header>
+      {lead && <p className="mt-4 text-[15px] leading-relaxed text-ink-soft md:hidden">{lead}</p>}
+      <div className="mt-7">{children}</div>
+    </motion.section>
+  );
+}
+
+/* live preview of the delegate ID card */
+function IdCard({ f, pic }: { f: Form; pic?: Pic }) {
+  const name = [f.title, tidyName(f.first), tidyName(f.middle), tidyName(f.last)].filter(Boolean).join(' ');
+  const dist = f.state === OUTSIDE_INDIA ? f.country : f.district === OTHER ? f.districtOther : f.district;
+  return (
+    <div className="mx-auto w-full max-w-[260px] overflow-hidden rounded-[22px] bg-white shadow-[0_30px_60px_-25px_rgba(43,32,25,.55)] ring-1 ring-ink/10">
+      <div className="flex items-center justify-center gap-1.5 bg-kohl-900 px-3 py-2.5">
+        {logos.map((l) => <Logo key={l.src} src={l.sm} alt="" size="h-6 w-6" />)}
+        <span className="ml-1 font-display text-[13px] font-semibold text-sand-50">54<sup className="text-[8px]">th</sup> Reunion</span>
+      </div>
+      <div className="px-5 pb-4 pt-4 text-center">
+        <div className="mx-auto h-28 w-24 overflow-hidden rounded-xl bg-sand-100 ring-2 ring-marigold-400">
+          {pic ? <img src={pic.preview} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-ink-mute/50"><Camera size={26} /></span>}
+        </div>
+        <p className="mt-3 font-display text-[17px] font-semibold leading-tight text-ink">{name.length > 4 ? name : 'Your name'}</p>
+        <p className="mt-1 text-[11px] text-ink-mute">{[f.admYear && `Batch ${f.admYear}`, dist].filter(Boolean).join(' · ') || 'Batch · District'}</p>
+      </div>
+      <div className="bg-brick-500 py-2 text-center text-[11px] font-bold uppercase tracking-[0.3em] text-white">Delegate</div>
+      <div className="bg-sand-50 py-1.5 text-center text-[10px] text-ink-mute">Sunday · 10 January 2027 · Belgachia</div>
+    </div>
+  );
+}
+
+function CopyRow({ k, v }: { k: string; v: string }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-0.5 border-b border-white/10 py-2.5 last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+      <span className="text-sm text-sand-200/70">{k}</span>
+      <button type="button" onClick={() => { navigator.clipboard?.writeText(v).then(() => { setOk(true); setTimeout(() => setOk(false), 1400); }).catch(() => {}); }}
+        className="flex min-w-0 items-center gap-2 text-left font-semibold text-sand-50 hover:text-marigold-300 sm:text-right" aria-label={`Copy ${k}`}>
+        <span className="break-words">{v}</span>{ok ? <Check size={14} className="shrink-0 text-marigold-300" /> : <Copy size={14} className="shrink-0 opacity-60" />}
+      </button>
+    </div>
+  );
+}
+
+/* ───────────── top of page ───────────── */
+function Hero() {
+  return (
+    <section className="relative isolate overflow-hidden bg-kohl-950 text-sand-50">
+      <picture>
+        <source media="(max-width: 640px)" srcSet="/img/hero-1-sm.webp" />
+        <img src="/img/hero-1.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-60" width={1920} height={640} fetchPriority="high" />
+      </picture>
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-kohl-950/70 via-kohl-950/45 to-kohl-950" />
+      <motion.div className="mx-auto max-w-7xl px-5 pb-16 pt-40 md:pb-24 md:pt-48" initial="h" animate="v" variants={{ v: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } }}>
+        {[
+          <p key="k" className="kicker !text-marigold-300">Delegate registration · 54th Reunion</p>,
+          <h1 key="h" className="mt-4 max-w-4xl font-display text-5xl font-medium leading-[1.03] tracking-tight md:text-7xl">Come home to <span className="italic text-marigold-300">Belgachia</span>.</h1>,
+          <p key="t" lang="bn" className="mt-4 font-bn text-xl text-sand-200 md:text-2xl">{site.tagline}</p>,
+          <p key="d" className="mt-6 max-w-3xl text-base leading-relaxed text-sand-200/85 md:text-lg">
+            Register for the <b className="text-sand-50">54th Reunion of Past &amp; Present Students</b> of {site.institutions}, and the <b className="text-sand-50">National Symposium</b> on “{SYMPOSIUM}”.
+          </p>,
+          <div key="c" className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
+            <span className="flex items-center gap-2 rounded-full bg-marigold-400 px-4 py-2 text-kohl-900"><CalendarDays size={16} /> Sunday · 10 January 2027</span>
+            <span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 ring-1 ring-white/20 backdrop-blur"><MapPin size={16} /> WBUAFS Main Campus, Belgachia, Kolkata</span>
+          </div>,
+          <div key="b" className="mt-9 flex flex-wrap gap-3">
+            <motion.a {...tap} href="#form" className="btn-marigold btn-pulse !px-8 !py-4 text-base">Start registration</motion.a>
+            <motion.a {...tap} href="#fees" className="btn-ghost !border-white/40 !px-7 !py-4 text-base text-sand-50 hover:bg-white/10">See the fees</motion.a>
+          </div>,
+        ].map((el) => <motion.div key={el.key} variants={{ h: { opacity: 0, y: 16 }, v: { opacity: 1, y: 0, transition: { duration: 0.8, ease } } }}>{el}</motion.div>)}
+      </motion.div>
+    </section>
+  );
+}
+
+/* a short letter + trust strip: warm, familiar, safe */
+function Welcome() {
+  const trust: [ReactNode, string, string][] = [
+    [<BadgeCheck size={18} />, 'Official page', 'Run by the Organizing Committee of the 54th Reunion, on bengalvets.org.'],
+    [<Landmark size={18} />, 'Receipt for every rupee', 'Money goes only to the reunion bank account. You get a receipt by e-mail.'],
+    [<ShieldCheck size={18} />, 'Your details stay private', 'Only the committee sees them. We never sell or share them.'],
+    [<Phone size={18} />, 'A real person to call', `${site.contactName}, ${site.contactRole} · +91 ${site.contactPhone}`],
+  ];
+  return (
+    <section className="px-5 pt-16 md:pt-24">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-12">
+        <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease }}
+          className="card relative overflow-hidden p-8 md:col-span-7 md:p-11">
+          <p className="kicker">A letter to you</p>
+          <p lang="bn" className="mt-4 font-bn text-2xl leading-snug text-ink md:text-[28px]">বন্ধু, পুরোনো ক্যাম্পাস তোমার অপেক্ষায়।</p>
+          <div className="mt-5 space-y-4 text-base leading-relaxed text-ink-soft md:text-lg">
+            <p>Do you remember the corridors of the old red building, the canteen tea, the hostel nights before exams, and the friends who became family?</p>
+            <p>They are coming back to Belgachia on <b className="text-ink">Sunday, 10 January 2027</b>. Your batchmates, your juniors, your seniors, your teachers. One day to laugh like students again, and to show the young ones where we all began.</p>
+            <p>Your seat is waiting. Bring your family too.</p>
           </div>
-          {site.registrationUrl && (
-            <motion.a {...tap} href={site.registrationUrl} target="_blank" rel="noopener noreferrer" className="btn-marigold shrink-0">{s.register} <ArrowUpRight size={16} /></motion.a>
+          <p className="mt-7 text-sm text-ink-mute">With warm regards,<br /><span className="font-semibold text-ink">Organizing Committee, 54th Reunion</span></p>
+        </motion.div>
+        <motion.ul initial="h" whileInView="v" viewport={{ once: true }} variants={{ v: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } }}
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-5 md:grid-cols-1">
+          {trust.map(([icon, t, d]) => (
+            <motion.li key={t} variants={{ h: { opacity: 0, y: 16 }, v: { opacity: 1, y: 0, transition: { duration: 0.7, ease } } }}
+              className="flex gap-4 rounded-[24px] border border-ink/10 bg-white/55 p-5 backdrop-blur-sm">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-marigold-400 text-kohl-900">{icon}</span>
+              <span><span className="block font-semibold text-ink">{t}</span><span className="mt-0.5 block text-sm leading-relaxed text-ink-soft">{d}</span></span>
+            </motion.li>
+          ))}
+        </motion.ul>
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  const strip = [
+    { src: '/img/reunion53-gate-sm.webp', cap: 'The gate · 53rd Reunion' },
+    { src: '/img/r53-students-sm.webp', cap: 'Present students' },
+    { src: '/img/bvc-heritage-1893-sm.webp', cap: 'Bengal Veterinary College, 1893' },
+    { src: '/img/r53-bvc-lit-sm.webp', cap: 'The old building, lit up' },
+  ];
+  const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } } };
+  return (
+    <section className="px-5 pb-20 pt-6 md:pb-28">
+      <motion.div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-12" initial="hidden" whileInView="show" viewport={{ once: true, margin: '-80px' }}
+        variants={{ show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } }}>
+        <motion.div variants={item} className="card p-7 md:col-span-7 md:p-10">
+          <p className="kicker">What is happening</p>
+          <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight md:text-4xl">One day. Every batch. One campus.</h2>
+          <p className="mt-4 text-base leading-relaxed text-ink-soft md:text-lg">
+            Since 1893, Belgachia has trained the veterinarians of Bengal. On <b className="text-ink">Sunday, 10 January 2027</b>, past and present students meet again on the old campus, with friends, families and teachers.
+          </p>
+          <ul className="mt-7 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+            {HIGHLIGHTS.map((h) => (
+              <li key={h} className="flex items-center gap-3 text-[15px] text-ink-soft"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-marigold-400/25 text-brick-600"><Sparkles size={13} /></span>{h}</li>
+            ))}
+          </ul>
+          <div className="mt-7 rounded-2xl bg-sand-100 p-5 ring-1 ring-ink/5">
+            <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Mic2 size={16} className="text-brick-500" /> National Symposium</p>
+            <p className="mt-1 font-display text-lg italic leading-snug text-brick-700">“{SYMPOSIUM}”</p>
+          </div>
+        </motion.div>
+
+        <motion.div variants={item} id="fees" className="scroll-mt-32 overflow-hidden rounded-[28px] bg-kohl-900 p-7 text-sand-50 shadow-2xl shadow-black/30 md:col-span-5 md:p-9">
+          <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">Registration fees</p>
+          <ul className="mt-5 divide-y divide-white/10">
+            {CATEGORIES.map((c) => (
+              <li key={c.id} className="flex items-baseline justify-between gap-4 py-3"><span className="text-sand-200/85">{c.label}</span><span className="font-display text-2xl text-sand-50">{inr(c.fee)}</span></li>
+            ))}
+          </ul>
+          <div className="ticket-cut my-5 opacity-60" />
+          <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">Coming with you</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li className="flex justify-between gap-4"><span className="text-sand-200/85">Family member / guest, 10 years and above</span><b>{inr(GUEST_FEE)} each</b></li>
+            <li className="flex justify-between gap-4"><span className="text-sand-200/85">Children below 10 years</span><b className="text-marigold-300">Free</b></li>
+            <li className="flex justify-between gap-4"><span className="text-sand-200/85">Driver</span><b>{inr(DRIVER_FEE)} each</b></li>
+          </ul>
+          <p className="mt-6 text-xs leading-relaxed text-sand-200/60">The form adds it all up for you. Pay the total to the reunion bank account first, then fill the form.</p>
+        </motion.div>
+
+        {strip.map((p, i) => (
+          <motion.figure key={p.src} variants={item} className={`group relative overflow-hidden rounded-[24px] ${i === 0 || i === 3 ? 'md:col-span-4' : 'md:col-span-2'} aspect-[4/3] md:aspect-auto md:h-56`}>
+            <img src={p.src} alt={p.cap} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-kohl-950/80 to-transparent p-4 pt-10 text-xs font-semibold text-white">{p.cap}</figcaption>
+          </motion.figure>
+        ))}
+      </motion.div>
+
+      <div className="mx-auto mt-16 max-w-7xl">
+        <p className="kicker">How it works</p>
+        <ol className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-4">
+          {[
+            ['Pay', 'Send the total to the reunion bank account by UPI or NEFT. Keep the screenshot.'],
+            ['Fill', 'Fill this form with your two photos, the transaction ID and the screenshot.'],
+            ['Get e-mail', 'You get an e-mail at once with your registration number.'],
+            ['Receipt & ID card', 'After the money is checked in the bank, the receipt comes by e-mail. Collect your ID card at the venue.'],
+          ].map(([t, d], i) => (
+            <motion.li key={t} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease, delay: i * 0.08 }}
+              className="rounded-[24px] border border-ink/10 bg-white/50 p-6">
+              <span className="num-outline font-display text-5xl !text-transparent" style={{ WebkitTextStroke: '1.5px #a8402e' }}>{i + 1}</span>
+              <p className="mt-2 font-display text-xl font-semibold">{t}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-soft">{d}</p>
+            </motion.li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────── the form ───────────── */
+function Register() {
+  const [f, setF] = useState<Form>(() => {
+    const raw = store.get(DRAFT);
+    if (!raw) return EMPTY;
+    try { return { ...EMPTY, ...JSON.parse(raw), agree: false, consent: false, refund: false }; } catch { return EMPTY; }
+  });
+  const [restored] = useState(() => !!store.get(DRAFT));
+  const [photos, setPhotos] = useState<Photos>({ guests: [], children: [], old: [] });
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [photoErr, setPhotoErr] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [tried, setTried] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendErr, setSendErr] = useState('');
+  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string }>(null);
+  const paidTouched = useRef(false);
+  const [bar, setBar] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById('form');
+    if (!el || !('IntersectionObserver' in window)) { setBar(true); return; }
+    const io = new IntersectionObserver(([e]) => setBar(e.isIntersecting), { rootMargin: '0px 0px -40% 0px' });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((s) => ({ ...s, [k]: v }));
+  const touch = (k: string) => setTouched((t) => ({ ...t, [k]: true }));
+
+  const errors = useMemo(() => validate(f, photos), [f, photos]);
+  const show = (k: string) => (tried || touched[k] ? errors[k] : undefined) || photoErr[k];
+  const total = totalOf(f);
+  const fee = feeOf(f);
+  const stepDone = (s: string) => {
+    const re = STEP_KEYS.find(([k]) => k === s)![1];
+    return !Object.keys(errors).some((k) => re.test(k));
+  };
+
+  /* keep the amount paid in step with the total until the person edits it */
+  useEffect(() => { if (!paidTouched.current) setF((s) => ({ ...s, paid: total ? String(total) : '' })); }, [total]);
+
+  /* save a draft (text only, never photos) */
+  useEffect(() => {
+    if (done) return;
+    const t = setTimeout(() => { const { agree, consent, refund, ...rest } = f; store.set(DRAFT, JSON.stringify(rest)); }, 600);
+    return () => clearTimeout(t);
+  }, [f, done]);
+
+  const setCount = (key: 'guests' | 'children' | 'drivers', n: number) => {
+    setF((s) => {
+      const cur = s[key] as any[];
+      const blank = key === 'guests' ? { name: '', relation: '', food: 'Non-veg' } : key === 'children' ? { name: '', age: '', food: 'Non-veg' } : { name: '', phone: '' };
+      const next = n > cur.length ? [...cur, ...Array.from({ length: n - cur.length }, () => ({ ...blank }))] : cur.slice(0, n);
+      return { ...s, [key]: next };
+    });
+    if (key !== 'drivers') setPhotos((p) => ({ ...p, [key]: (p[key] as any[]).slice(0, n) }));
+  };
+  const setRow = (key: 'guests' | 'children' | 'drivers', i: number, k: string, v: string) =>
+    setF((s) => ({ ...s, [key]: (s[key] as any[]).map((r, j) => (j === i ? { ...r, [k]: v } : r)) }));
+
+  const addPhoto = async (slot: string, file: File, opts: { max: number; q?: number; min?: number }, put: (p: Pic) => void) => {
+    setBusy((b) => ({ ...b, [slot]: true })); setPhotoErr((e) => ({ ...e, [slot]: '' }));
+    try { put(await processImage(file, opts.max, opts.q, opts.min)); }
+    catch (x: any) { setPhotoErr((e) => ({ ...e, [slot]: x?.message || 'Could not read this photo.' })); }
+    finally { setBusy((b) => ({ ...b, [slot]: false })); }
+  };
+  const addShot = async (file: File) => {
+    setBusy((b) => ({ ...b, shot: true })); setPhotoErr((e) => ({ ...e, shot: '' }));
+    try {
+      const pic = file.type === 'application/pdf' || /\.pdf$/i.test(file.name) ? await readPdf(file) : await processImage(file, 1800, 0.85);
+      setPhotos((p) => ({ ...p, shot: pic }));
+    } catch (x: any) { setPhotoErr((e) => ({ ...e, shot: x?.message || 'Could not read this file.' })); }
+    finally { setBusy((b) => ({ ...b, shot: false })); }
+  };
+  const addOld = async (files: FileList) => {
+    const list = Array.from(files).slice(0, Math.max(0, 6 - photos.old.length));
+    if (!list.length) return;
+    setBusy((b) => ({ ...b, old: true })); setPhotoErr((e) => ({ ...e, old: '' }));
+    const out: Pic[] = [];
+    for (const file of list) { try { out.push(await processImage(file, 2000, 0.85)); } catch (x: any) { setPhotoErr((e) => ({ ...e, old: `${file.name}: ${x?.message}` })); } }
+    setPhotos((p) => ({ ...p, old: [...p.old, ...out].slice(0, 6) }));
+    setBusy((b) => ({ ...b, old: false }));
+  };
+
+  const scrollToFirstError = () => {
+    const first = Object.keys(errors)[0];
+    if (!first) return;
+    const el = document.querySelector(`[data-field="${first === 'idPhoto' ? 'idPhoto' : first}"]`) || document.getElementById(first);
+    el?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+    const input = el?.querySelector('input,select,textarea,button') as HTMLElement | null;
+    setTimeout(() => input?.focus({ preventScroll: true }), 450);
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTried(true); setSendErr('');
+    if (Object.keys(errors).length) { scrollToFirstError(); return; }
+    const ref = 'BVR54-RG-' + Date.now().toString(36).toUpperCase().slice(-6);
+    const fullName = [f.title, tidyName(f.first), tidyName(f.middle), tidyName(f.last)].filter(Boolean).join(' ');
+    const cat = CATEGORIES.find((c) => c.id === f.category)!;
+    const data = {
+      ref, submitted: new Date().toISOString(), page: location.href,
+      title: f.title, first: tidyName(f.first), middle: tidyName(f.middle), last: tidyName(f.last), fullName,
+      email: f.email.trim().toLowerCase(), mobile: phoneFull(f.code, f.mobile), whatsapp: f.waSame ? phoneFull(f.code, f.mobile) : phoneFull(f.wacode, f.whatsapp),
+      category: cat.label, fee: cat.fee,
+      college: f.college === 'Other college' ? f.collegeOther.trim() : f.college, admYear: f.admYear, passYear: f.passYear, regNo: f.regNo.trim(),
+      sector: f.sector, desig: f.desig.trim(), posting: f.posting.trim(), postDist: f.postDist.trim(), retYear: f.retYear,
+      pgDegree: f.pgDegree, pgDept: f.pgDept.trim(), ugYear: f.ugYear,
+      house: f.house.trim(), area: f.area.trim(), po: f.po.trim(), town: f.town.trim(), block: f.block.trim(),
+      district: f.state === OUTSIDE_INDIA ? '' : f.district === OTHER ? f.districtOther.trim() : f.district,
+      state: f.state === OUTSIDE_INDIA ? '' : f.state, country: f.state === OUTSIDE_INDIA ? f.country.trim() : 'India', pin: f.pin.trim(),
+      food: f.food, stay: f.stay, needs: f.needs.trim(),
+      guests: f.guests.map((g, i) => ({ name: tidyName(g.name), relation: g.relation, food: g.food, photo: photos.guests[i] ? { name: photos.guests[i]!.name, type: photos.guests[i]!.type, data: photos.guests[i]!.data } : null })),
+      children: f.children.map((c, i) => ({ name: tidyName(c.name), age: c.age, food: c.food, photo: photos.children[i] ? { name: photos.children[i]!.name, type: photos.children[i]!.type, data: photos.children[i]!.data } : null })),
+      drivers: f.drivers.map((d) => ({ name: tidyName(d.name), phone: d.phone.trim() ? phoneFull('+91', d.phone) : '' })),
+      vehicle: f.vehicle.trim().toUpperCase(),
+      total, mode: f.mode, paid: +f.paid, pdate: f.pdate, utr: f.utr.trim().toUpperCase(),
+      friends: f.friends.trim(), message: f.message.trim(), ideas: f.ideas.trim(), memory: f.memory.trim(), links: f.links.map((l) => l.trim()).filter(Boolean),
+      perform: f.perform, performNote: f.performNote.trim(), volunteer: f.volunteer, symposium: f.symposium, paper: f.paper,
+      consent: true,
+      idPhoto: { name: photos.id!.name, type: photos.id!.type, data: photos.id!.data },
+      memento: { name: photos.memento!.name, type: photos.memento!.type, data: photos.memento!.data },
+      screenshot: { name: photos.shot!.name, type: photos.shot!.type, data: photos.shot!.data },
+      oldPhotos: photos.old.map((p) => ({ name: p.name, type: p.type, data: p.data })),
+    };
+    const body = JSON.stringify(data);
+    if (body.length > 45 * 1024 * 1024) { setSendErr('Your photos are too big together. Please remove some old photos and try again.'); return; }
+    setSending(true);
+    try {
+      if (ENDPOINT) {
+        const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'Server error');
+      } else {
+        await new Promise((ok) => setTimeout(ok, 900));
+      }
+      store.del(DRAFT);
+      setDone({ ref, email: data.email, total, name: fullName });
+      window.scrollTo({ top: document.getElementById('form')!.offsetTop - 120, behavior: reduced() ? 'auto' : 'smooth' });
+    } catch (x: any) {
+      setSendErr(`Could not send. Please check your internet and try again. If it still fails, e-mail ${site.registrationEmail}. (${x?.message || 'error'})`);
+    } finally { setSending(false); }
+  };
+
+  const today = new Date().toISOString().slice(0, 10);
+  const districts = f.state && STATES[f.state] ? [...STATES[f.state], OTHER] : [OTHER];
+  const pinHint = (() => {
+    const pre = PIN_PREFIX[f.state];
+    if (!pre || !/^\d{6}$/.test(f.pin)) return '';
+    return pre.some((p) => f.pin.startsWith(p)) ? '' : `PIN codes in ${f.state} usually start with ${pre.join(', ')}. Please check.`;
+  })();
+  const isVet = f.category === 'inservice' || f.category === 'retired';
+  const regLabel = isVet ? 'Veterinary Council registration no.' : 'University registration / roll no.';
+
+  if (done) return <Done d={done} preview={!ENDPOINT} />;
+
+  return (
+    <section id="form" className="scroll-mt-28 px-5 pb-28 pt-4 md:pb-32">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-10 max-w-3xl">
+          <p className="kicker">The form</p>
+          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">Register yourself</h2>
+          <p className="mt-3 text-base leading-relaxed text-ink-soft md:text-lg">It takes about 10 minutes. Keep ready: two photos of yourself and the payment screenshot. Fields with <span className="text-brick-500">*</span> are needed.</p>
+          {restored && (
+            <p className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-marigold-200/50 px-4 py-3 text-sm text-ink-soft">
+              We kept what you typed last time on this device (photos must be added again).
+              <button type="button" className="font-semibold text-brick-600 underline" onClick={() => { store.del(DRAFT); setF(EMPTY); }}>Start fresh</button>
+            </p>
           )}
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* form preview (switched off) */}
-          <form className="card relative p-7 md:p-9 lg:col-span-8" aria-label={s.regPreview} onSubmit={(e) => e.preventDefault()}>
-            <p className="kicker flex items-center gap-2"><Lock size={13} /> {s.regPreview}</p>
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <Field label={f.name} wide />
-              <Field label={f.email} type="email" />
-              <Field label={f.mobile} type="tel" />
-              <Field label={f.whatsapp} type="tel" />
-              <label className="block text-sm font-medium text-ink-soft">
-                {f.category}
-                <select disabled className="field">{fees.map((x) => <option key={x.label}>{lang === 'bn' ? x.bn : x.label} — ₹{x.amount}</option>)}</select>
-              </label>
-              <Field label={f.institution} />
-              <Field label={f.batch} />
-              <Field label={f.address} wide />
-            </div>
-            <button type="button" disabled className="btn-marigold mt-8 w-full cursor-not-allowed opacity-50">{f.pay}</button>
-            <p className="mt-4 text-xs text-ink-mute">
-              {s.readFirst} <a href="/terms-and-conditions" className="underline hover:text-brick-500">Terms</a> · <a href="/refund-and-cancellation-policy" className="underline hover:text-brick-500">Refund Policy</a> · <a href="/privacy-policy" className="underline hover:text-brick-500">Privacy Policy</a>
-            </p>
-          </form>
+        <form noValidate onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+          <div className="space-y-6 lg:col-span-8">
+            {/* 1. name & contact */}
+            <Step id="s1" n={1} title="Your name and contact" done={stepDone('s1')}
+              lead={<>Write your name as you want it on the ID card and certificate. <b>All messages will come to your e-mail</b>, so please check it twice.</>}>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-[110px_1fr] gap-3 sm:col-span-2">
+                  <label htmlFor="title" className="block"><Label req>Title</Label>
+                    <select id="title" value={f.title} onChange={(e) => set('title', e.target.value)} className={inputCls()}>{TITLES.map((t) => <option key={t}>{t}</option>)}</select>
+                  </label>
+                  <Text id="first" label="First name" req value={f.first} onChange={(v) => set('first', v)} onBlur={() => { touch('first'); set('first', tidyName(f.first)); }} err={show('first')} autoComplete="given-name" placeholder="e.g. Sourav" />
+                </div>
+                <Text id="middle" label="Middle name" value={f.middle} onChange={(v) => set('middle', v)} onBlur={() => { touch('middle'); set('middle', tidyName(f.middle)); }} err={show('middle')} autoComplete="additional-name" />
+                <Text id="last" label="Last name (surname)" req value={f.last} onChange={(v) => set('last', v)} onBlur={() => { touch('last'); set('last', tidyName(f.last)); }} err={show('last')} autoComplete="family-name" placeholder="e.g. Chandra" />
+                <Text id="email" label="E-mail" req type="email" value={f.email} onChange={(v) => set('email', v.trim())} onBlur={() => touch('email')} err={show('email')} autoComplete="email" inputMode="email" placeholder="name@gmail.com"
+                  hint="all messages come here" />
+                <Text id="email2" label="E-mail again" req type="email" value={f.email2} onChange={(v) => set('email2', v.trim())} onBlur={() => touch('email2')} err={show('email2')} autoComplete="off" inputMode="email" placeholder="type it once more" />
+                <div data-field="mobile">
+                  <Label req>Mobile number</Label>
+                  <div className="flex gap-2">
+                    <select aria-label="Country code" value={f.code} onChange={(e) => set('code', e.target.value)} className={inputCls() + ' !w-[104px] shrink-0 px-3'}>
+                      {COUNTRY_CODES.map((c) => <option key={c.code} value={c.code}>{c.code} {c.name.split(' ')[0]}</option>)}
+                    </select>
+                    <input id="mobile" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={16} value={f.mobile} placeholder="98300 12345"
+                      onChange={(e) => set('mobile', e.target.value.replace(/[^\d +-]/g, ''))} onBlur={() => touch('mobile')} className={inputCls(!!show('mobile'))} aria-invalid={!!show('mobile')} />
+                  </div>
+                  <Err msg={show('mobile')} />
+                </div>
+                <div data-field="whatsapp">
+                  <Label req>WhatsApp number</Label>
+                  {f.waSame ? (
+                    <div className={inputCls() + ' flex items-center justify-between !bg-sand-100/70 text-ink-soft'}>
+                      <span className="truncate">{phoneOk(f.code, f.mobile) ? phoneFull(f.code, f.mobile) : 'Same as mobile'}</span>
+                      <button type="button" className="shrink-0 text-sm font-semibold text-brick-600" onClick={() => set('waSame', false)}>Different?</button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <select aria-label="WhatsApp country code" value={f.wacode} onChange={(e) => set('wacode', e.target.value)} className={inputCls() + ' !w-[104px] shrink-0 px-3'}>
+                        {COUNTRY_CODES.map((c) => <option key={c.code} value={c.code}>{c.code} {c.name.split(' ')[0]}</option>)}
+                      </select>
+                      <input id="whatsapp" type="tel" inputMode="numeric" maxLength={16} value={f.whatsapp} onChange={(e) => set('whatsapp', e.target.value.replace(/[^\d +-]/g, ''))}
+                        onBlur={() => touch('whatsapp')} className={inputCls(!!show('whatsapp'))} aria-invalid={!!show('whatsapp')} />
+                    </div>
+                  )}
+                  {!f.waSame && <button type="button" className="mt-1.5 text-xs font-semibold text-brick-600" onClick={() => set('waSame', true)}>Same as mobile</button>}
+                  <Err msg={show('whatsapp')} />
+                </div>
+              </div>
+            </Step>
 
-          <aside className="space-y-6 lg:col-span-4">
-            <div className="card p-7">
-              <p className="kicker">{s.feesTitle}</p>
-              <ul className="mt-4 divide-y divide-ink/10">
-                {fees.map((x) => (
-                  <li key={x.label} className="flex items-center justify-between py-3">
-                    <span className="text-ink-soft">{lang === 'bn' ? x.bn : x.label}</span>
-                    <span className="font-display text-xl font-medium">₹{bnDigits(x.amount.toLocaleString('en-IN'), lang)}</span>
-                  </li>
+            {/* 2. category */}
+            <Step id="s2" n={2} title="Your category and details" done={stepDone('s2')} lead="Your fee depends on your category. Tell us your batch, so we can seat you with your friends.">
+              <div data-field="category" role="radiogroup" aria-label="Delegate category" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {CATEGORIES.map((c) => {
+                  const on = f.category === c.id;
+                  return (
+                    <motion.button key={c.id} type="button" role="radio" aria-checked={on} {...tap} onClick={() => { set('category', c.id); touch('category'); }}
+                      className={`relative overflow-hidden rounded-2xl border-2 p-5 text-left transition-colors ${on ? 'border-kohl-900 bg-kohl-900 text-sand-50' : show('category') ? 'border-brick-500 bg-white/60' : 'border-ink/10 bg-white/60 hover:border-ink/30'}`}>
+                      {on && <motion.span layoutId="cat-glow" className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-marigold-400/30 blur-2xl" transition={{ duration: 0.5, ease }} />}
+                      <span className="relative flex items-start justify-between gap-3">
+                        <span>
+                          <span className="block font-semibold">{c.label}</span>
+                          <span className={`mt-0.5 block text-xs ${on ? 'text-sand-200/70' : 'text-ink-mute'}`}>{c.note}</span>
+                        </span>
+                        <span className={`font-display text-2xl ${on ? 'text-marigold-300' : 'text-brick-600'}`}>{inr(c.fee)}</span>
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+              <Err msg={show('category')} />
+
+              <AnimatePresence mode="wait" initial={false}>
+                {f.category && (
+                  <motion.div key={f.category} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.4, ease }}
+                    className="mt-7 grid grid-cols-1 gap-5 border-t border-ink/10 pt-7 sm:grid-cols-2">
+                    <Pick id="college" label={f.category === 'ug' || f.category === 'pg' ? 'Your college' : 'B.V.Sc. from'} req value={f.college} onChange={(v) => set('college', v)} options={COLLEGES} err={show('college')} wide />
+                    {f.college === 'Other college' && <Text id="collegeOther" label="College name" req value={f.collegeOther} onChange={(v) => set('collegeOther', v)} onBlur={() => touch('collegeOther')} err={show('collegeOther')} wide />}
+                    <Pick id="admYear" label={f.category === 'pg' ? 'B.V.Sc. admission year (batch)' : 'Year of admission (batch)'} req value={f.admYear} onChange={(v) => set('admYear', v)} options={YEARS} err={show('admYear')} />
+                    {isVet || f.category === 'pg'
+                      ? <Pick id="passYear" label="Year of passing B.V.Sc." req={isVet} value={f.passYear} onChange={(v) => set('passYear', v)} options={YEARS} err={show('passYear')} />
+                      : <Pick id="ugYear" label="Now studying in" req value={f.ugYear} onChange={(v) => set('ugYear', v)} options={UG_YEARS} err={show('ugYear')} />}
+                    <Text id="regNo" label={regLabel} req={f.category !== 'retired'} value={f.regNo} onChange={(v) => set('regNo', v)} onBlur={() => touch('regNo')} err={show('regNo')} max={40}
+                      hint={isVet ? 'WBVC / State council' : ''} />
+
+                    {f.category === 'inservice' && <>
+                      <Pick id="sector" label="Where do you work?" req value={f.sector} onChange={(v) => set('sector', v)} options={SECTORS} err={show('sector')} />
+                      <Text id="desig" label="Designation" req value={f.desig} onChange={(v) => set('desig', v)} onBlur={() => touch('desig')} err={show('desig')} placeholder="e.g. Veterinary Officer" />
+                      <Text id="posting" label="Present posting / office" req value={f.posting} onChange={(v) => set('posting', v)} onBlur={() => touch('posting')} err={show('posting')} placeholder="e.g. BAHC, Chinsurah-Mogra" />
+                      <Text id="postDist" label="District of posting" value={f.postDist} onChange={(v) => set('postDist', v)} placeholder="e.g. Hooghly" />
+                    </>}
+                    {f.category === 'retired' && <>
+                      <Text id="desig" label="Last designation" req value={f.desig} onChange={(v) => set('desig', v)} onBlur={() => touch('desig')} err={show('desig')} />
+                      <Text id="posting" label="Last posting / office" value={f.posting} onChange={(v) => set('posting', v)} />
+                      <Pick id="retYear" label="Year of retirement" req value={f.retYear} onChange={(v) => set('retYear', v)} options={YEARS} err={show('retYear')} />
+                    </>}
+                    {f.category === 'pg' && <>
+                      <Pick id="pgDegree" label="Course" req value={f.pgDegree} onChange={(v) => set('pgDegree', v)} options={PG_DEGREES} err={show('pgDegree')} />
+                      <Text id="pgDept" label="Department / subject" req value={f.pgDept} onChange={(v) => set('pgDept', v)} onBlur={() => touch('pgDept')} err={show('pgDept')} placeholder="e.g. Veterinary Medicine" />
+                    </>}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </Step>
+
+            {/* 3. address */}
+            <Step id="s3" n={3} title="Postal address" done={stepDone('s3')} lead="Your memento and letters will be sent to this address by post. Please write it fully.">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <Text id="house" label="House no. / house name" value={f.house} onChange={(v) => set('house', v)} autoComplete="address-line1" placeholder="e.g. 12B, ‘Shantinir’" />
+                <Text id="area" label="Area / street / locality" req value={f.area} onChange={(v) => set('area', v)} onBlur={() => touch('area')} err={show('area')} autoComplete="address-line2" placeholder="e.g. Station Road, Ward 5" />
+                <Text id="town" label="Town / city / village" req value={f.town} onChange={(v) => set('town', v)} onBlur={() => touch('town')} err={show('town')} autoComplete="address-level3" />
+                <Text id="po" label="Post office" value={f.po} onChange={(v) => set('po', v)} placeholder="e.g. Chandannagar H.O." />
+                <Text id="block" label="Block / municipality" value={f.block} onChange={(v) => set('block', v)} placeholder="e.g. Polba-Dadpur" />
+                <Pick id="state" label="State" req value={f.state} onChange={(v) => { set('state', v); set('district', ''); }} options={STATE_NAMES} err={show('state')} />
+                {f.state === OUTSIDE_INDIA ? (
+                  <Text id="country" label="Country" req value={f.country} onChange={(v) => set('country', v)} onBlur={() => touch('country')} err={show('country')} autoComplete="country-name" />
+                ) : (
+                  <Pick id="district" label="District" req value={f.district} onChange={(v) => set('district', v)} options={districts} err={show('district')} placeholder={f.state ? 'Choose district…' : 'Choose the state first'} />
+                )}
+                {f.district === OTHER && f.state !== OUTSIDE_INDIA && <Text id="districtOther" label="District name" req value={f.districtOther} onChange={(v) => set('districtOther', v)} onBlur={() => touch('districtOther')} err={show('districtOther')} />}
+                <div>
+                  <Text id="pin" label={f.state === OUTSIDE_INDIA ? 'Postal code' : 'PIN code'} req value={f.pin} max={f.state === OUTSIDE_INDIA ? 12 : 6} inputMode={f.state === OUTSIDE_INDIA ? 'text' : 'numeric'} autoComplete="postal-code"
+                    onChange={(v) => set('pin', f.state === OUTSIDE_INDIA ? v : v.replace(/\D/g, ''))} onBlur={() => touch('pin')} err={show('pin')} placeholder={f.state === OUTSIDE_INDIA ? '' : '700037'} />
+                  {pinHint && !show('pin') && <p className="mt-1.5 text-[13px] text-marigold-600">{pinHint}</p>}
+                </div>
+              </div>
+            </Step>
+
+            {/* 4. photos */}
+            <Step id="s4" n={4} title="Your two photos" done={stepDone('s4')} lead="Both are needed. One goes on your delegate ID card. The other goes on your memento, so choose one you love.">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_1fr_auto]">
+                <div>
+                  <PhotoDrop id="idPhoto" label="Photo for ID card" hint="Face clearly seen, front view, plain background (like a passport photo)" tall pic={photos.id} busy={busy.id}
+                    onPick={(file) => addPhoto('idPhoto', file, { max: 1200, q: 0.9, min: 300 }, (p) => setPhotos((s) => ({ ...s, id: p })))}
+                    onClear={() => setPhotos((s) => ({ ...s, id: undefined }))} err={show('idPhoto')} />
+                </div>
+                <div>
+                  <PhotoDrop id="memento" label="Photo for memento" hint="A good, clear photo of you. Big size is best (it will be printed)" tall pic={photos.memento} busy={busy.memento}
+                    onPick={(file) => addPhoto('memento', file, { max: 2400, q: 0.92, min: 600 }, (p) => setPhotos((s) => ({ ...s, memento: p })))}
+                    onClear={() => setPhotos((s) => ({ ...s, memento: undefined }))} err={show('memento')} />
+                </div>
+                <div className="md:w-[260px]">
+                  <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-ink-mute">Your ID card (preview)</p>
+                  <IdCard f={f} pic={photos.id} />
+                </div>
+              </div>
+            </Step>
+
+            {/* 5. who is coming */}
+            <Step id="s5" n={5} title="Who is coming with you?" done={stepDone('s5')} lead="Each guest gets an ID card that says whose guest they are. The total updates by itself.">
+              <div className="grid grid-cols-1 gap-3">
+                <Counter label="Family members / guests" sub="10 years and above" price={`${inr(GUEST_FEE)} each`} value={f.guests.length} max={MAX_GUESTS} onChange={(n) => setCount('guests', n)} icon={<Users size={18} />} />
+                <Counter label="Children" sub="below 10 years" price="Free" value={f.children.length} max={MAX_CHILDREN} onChange={(n) => setCount('children', n)} icon={<Heart size={18} />} />
+                <Counter label="Drivers" sub="your car driver" price={`${inr(DRIVER_FEE)} each`} value={f.drivers.length} max={MAX_DRIVERS} onChange={(n) => setCount('drivers', n)} icon={<Car size={18} />} />
+              </div>
+
+              <AnimatePresence initial={false}>
+                {[...f.guests.map((g, i) => ({ kind: 'g' as const, i, g })), ...f.children.map((c, i) => ({ kind: 'c' as const, i, c }))].map((row) => (
+                  <motion.div key={row.kind + row.i} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.4, ease }} className="overflow-hidden">
+                    <div className="mt-4 grid grid-cols-[72px_1fr] gap-4 rounded-2xl border border-ink/10 bg-white/50 p-4 sm:grid-cols-[88px_1fr]">
+                      <PhotoDrop id={`${row.kind}p${row.i}`} label="Photo" hint="optional" small
+                        pic={row.kind === 'g' ? photos.guests[row.i] : photos.children[row.i]} busy={busy[`${row.kind}p${row.i}`]}
+                        onPick={(file) => addPhoto(`${row.kind}p${row.i}`, file, { max: 1000, q: 0.88 }, (p) => setPhotos((s) => {
+                          const key = row.kind === 'g' ? 'guests' : 'children'; const arr = [...s[key]]; arr[row.i] = p; return { ...s, [key]: arr };
+                        }))}
+                        onClear={() => {}} err={photoErr[`${row.kind}p${row.i}`]} />
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brick-500 sm:col-span-2">{row.kind === 'g' ? `Guest ${row.i + 1} · ${inr(GUEST_FEE)}` : `Child ${row.i + 1} · free`}</p>
+                        {row.kind === 'g' ? <>
+                          <Text id={`g${row.i}`} label="Full name" req value={row.g.name} onChange={(v) => setRow('guests', row.i, 'name', v)} onBlur={() => { touch(`g${row.i}`); setRow('guests', row.i, 'name', tidyName(row.g.name)); }} err={show(`g${row.i}`)} />
+                          <Pick id={`gr${row.i}`} label="Relation" value={row.g.relation} onChange={(v) => setRow('guests', row.i, 'relation', v)} options={RELATIONS} />
+                          <div className="sm:col-span-2"><span className="text-sm font-semibold">Food</span><Chips label="Food" options={FOOD} value={row.g.food} onChange={(v) => setRow('guests', row.i, 'food', v)} /></div>
+                        </> : <>
+                          <Text id={`c${row.i}`} label="Child's name" req value={row.c.name} onChange={(v) => setRow('children', row.i, 'name', v)} onBlur={() => { touch(`c${row.i}`); setRow('children', row.i, 'name', tidyName(row.c.name)); }} err={show(`c${row.i}`)} />
+                          <Pick id={`ca${row.i}`} label="Age" req value={row.c.age} onChange={(v) => setRow('children', row.i, 'age', v)} options={['Below 1', '1', '2', '3', '4', '5', '6', '7', '8', '9']} err={show(`ca${row.i}`)} />
+                          <div className="sm:col-span-2"><span className="text-sm font-semibold">Food</span><Chips label="Food" options={FOOD} value={row.c.food} onChange={(v) => setRow('children', row.i, 'food', v)} /></div>
+                        </>}
+                      </div>
+                    </div>
+                  </motion.div>
                 ))}
-              </ul>
-            </div>
-            <div className="card p-7">
-              <p className="kicker">{s.regNeedHelp}</p>
-              <ul className="mt-4 space-y-3 text-sm">
-                <li><a href={`mailto:${site.registrationEmail}`} className="flex items-center gap-2 break-all hover:text-brick-500"><Mail size={15} className="shrink-0 text-brick-500" /> {site.registrationEmail}</a></li>
-                <li><a href={`tel:+91${site.contactPhone}`} className="flex items-center gap-2 hover:text-brick-500"><Phone size={15} className="text-brick-500" /> +91 {site.contactPhone} · {site.contactName}</a></li>
-                <li><a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-brick-500"><MessageCircle size={15} className="text-brick-500" /> {s.whatsapp}</a></li>
-              </ul>
-            </div>
-            <a href="/" className="inline-block text-sm text-ink-mute underline underline-offset-2 hover:text-brick-500">{s.back}</a>
+                {f.drivers.map((d, i) => (
+                  <motion.div key={'d' + i} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.4, ease }} className="overflow-hidden">
+                    <div className="mt-4 grid grid-cols-1 gap-3 rounded-2xl border border-ink/10 bg-white/50 p-4 sm:grid-cols-2">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brick-500 sm:col-span-2">Driver {i + 1} · {inr(DRIVER_FEE)}</p>
+                      <Text id={`d${i}`} label="Driver's name" req value={d.name} onChange={(v) => setRow('drivers', i, 'name', v)} onBlur={() => { touch(`d${i}`); setRow('drivers', i, 'name', tidyName(d.name)); }} err={show(`d${i}`)} />
+                      <Text id={`dp${i}`} label="Driver's mobile" type="tel" inputMode="numeric" max={14} value={d.phone} onChange={(v) => setRow('drivers', i, 'phone', v.replace(/[^\d +]/g, ''))} onBlur={() => touch(`dp${i}`)} err={show(`dp${i}`)} />
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+              {f.drivers.length > 0 && (
+                <div className="mt-4"><Text id="vehicle" label="Car number (for the parking pass)" value={f.vehicle} onChange={(v) => set('vehicle', v.toUpperCase())} placeholder="e.g. WB 16 AB 1234" max={16} /></div>
+              )}
+
+              <div className="mt-8 grid grid-cols-1 gap-6 border-t border-ink/10 pt-7 sm:grid-cols-2">
+                <div><span className="text-sm font-semibold">Your food <span className="font-normal text-ink-mute">(for lunch)</span></span><Chips label="Your food" options={FOOD} value={f.food} onChange={(v) => set('food', v)} /></div>
+                <Pick id="stay" label="Do you need a place to stay in Kolkata?" value={f.stay} onChange={(v) => set('stay', v || STAY[0])} options={STAY} placeholder={STAY[0]}
+                  hint="The team may contact you. Please also contact the Accommodation Committee. Charges extra. A place to stay is not guaranteed." />
+                <Text id="needs" label="Any special need?" value={f.needs} onChange={(v) => set('needs', v)} wide placeholder="e.g. wheelchair, help with stairs, diabetic food" max={200} />
+              </div>
+            </Step>
+
+            {/* 6. payment */}
+            <Step id="s6" n={6} title="Payment and proof" done={stepDone('s6')} lead={<>First pay <b className="text-ink">{inr(total)}</b> to the reunion bank account. Then write the details here and attach the screenshot.</>}>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="rounded-[24px] bg-kohl-900 p-6 text-sand-50">
+                  <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300"><Landmark size={14} /> Reunion bank account</p>
+                  <div className="mt-3">{BANK.map(([k, v]) => <CopyRow key={k} k={k} v={v} />)}</div>
+                  <p className="mt-3 text-xs text-sand-200/60">Tap a line to copy it. Pay by UPI, NEFT, IMPS or internet banking.</p>
+                  <p className="mt-3 flex gap-2 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-marigold-300" /> This is the only reunion account. We will never ask for your OTP, PIN, password or card number.</p>
+                </div>
+                <div className="rounded-[24px] border border-ink/10 bg-white/60 p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-kicker text-brick-500">Amount to pay</p>
+                  <ul className="mt-3 space-y-2 text-sm text-ink-soft">
+                    <li className="flex justify-between"><span>{f.category ? CATEGORIES.find((c) => c.id === f.category)!.short : 'Delegate fee'}</span><span>{f.category ? inr(fee) : '—'}</span></li>
+                    {f.guests.length > 0 && <li className="flex justify-between"><span>Guests × {f.guests.length}</span><span>{inr(f.guests.length * GUEST_FEE)}</span></li>}
+                    {f.children.length > 0 && <li className="flex justify-between"><span>Children × {f.children.length}</span><span>Free</span></li>}
+                    {f.drivers.length > 0 && <li className="flex justify-between"><span>Drivers × {f.drivers.length}</span><span>{inr(f.drivers.length * DRIVER_FEE)}</span></li>}
+                  </ul>
+                  <div className="ticket-cut my-4" />
+                  <p className="flex items-baseline justify-between"><span className="font-semibold">Total</span><motion.span key={total} initial={{ scale: 1.15, color: '#a8402e' }} animate={{ scale: 1, color: '#2b2019' }} transition={{ duration: 0.5, ease }} className="font-display text-4xl">{inr(total)}</motion.span></p>
+                  {!f.category && <p className="mt-2 text-xs text-brick-600">Choose your category in step 2 to see the total.</p>}
+                </div>
+              </div>
+              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <Pick id="mode" label="How did you pay?" req value={f.mode} onChange={(v) => set('mode', v)} options={PAY_MODES} err={show('mode')} />
+                <Text id="paid" label="Amount paid (₹)" req type="number" inputMode="numeric" value={f.paid} onChange={(v) => { paidTouched.current = true; set('paid', v.replace(/\D/g, '')); }} onBlur={() => touch('paid')} err={show('paid')} />
+                <label htmlFor="pdate" className="block" data-field="pdate"><Label req>Date of payment</Label>
+                  <input id="pdate" type="date" max={today} min="2026-11-01" value={f.pdate} onChange={(e) => set('pdate', e.target.value)} onBlur={() => touch('pdate')} className={inputCls(!!show('pdate'))} />
+                  <Err msg={show('pdate')} />
+                </label>
+                <Text id="utr" label="Transaction ID / UTR" req value={f.utr} onChange={(v) => set('utr', v.replace(/\s/g, ''))} onBlur={() => touch('utr')} err={show('utr')} max={30} hint="from your bank SMS or UPI app" placeholder="e.g. 403512345678" />
+                <div className="sm:col-span-2" data-field="shot">
+                  <Label req>Payment screenshot</Label>
+                  <ShotDrop pic={photos.shot} busy={busy.shot} onPick={addShot} onClear={() => setPhotos((s) => ({ ...s, shot: undefined }))} err={show('shot')} />
+                </div>
+              </div>
+            </Step>
+
+            {/* 7. memories */}
+            <Step id="s7" n={7} title="Memories, friends and ideas" optional done={false}
+              lead="This is the fun part. Your words may go on the reunion banners, and your old photos and videos into our reunion films.">
+              <div className="grid grid-cols-1 gap-5">
+                <Text id="friends" label="Which friends do you want to see there?" area rows={2} max={500} value={f.friends} onChange={(v) => set('friends', v)}
+                  placeholder="Names and batch, e.g. Dr. A. Ghosh (1988), Dr. P. Das (1988)…" hint="we will tell them you are asking for them" />
+                <Text id="message" label="A message for your friends / batch" area rows={2} max={200} value={f.message} onChange={(v) => set('message', v)} placeholder="One or two lines. We may print it on a banner with your name." />
+                <Text id="ideas" label="What would you love to have at the reunion?" area rows={3} max={1000} value={f.ideas} onChange={(v) => set('ideas', v)} placeholder="A batch photo corner, a hostel tour, a song from our time…" />
+                <Text id="memory" label="Share a memory of your college days" area rows={4} max={2000} value={f.memory} onChange={(v) => set('memory', v)} placeholder="A teacher, a friend, the hostel, a funny day…" />
+
+                <div data-field="old">
+                  <Label hint="up to 6 photos">Old photos from your college days</Label>
+                  <OldPhotos pics={photos.old} busy={busy.old} onAdd={addOld} onRemove={(i) => setPhotos((s) => ({ ...s, old: s.old.filter((_, j) => j !== i) }))} />
+                  <Err msg={photoErr.old} />
+                </div>
+
+                <div>
+                  <Label hint="Google Drive, YouTube or Google Photos links">Old video links</Label>
+                  {f.links.map((l, i) => (
+                    <div key={i} data-field={`l${i}`} className="mt-2">
+                      <div className="flex gap-2">
+                        <span className="mt-1.5 flex h-[50px] w-11 shrink-0 items-center justify-center rounded-2xl bg-sand-200/60 text-ink-mute"><Link2 size={16} /></span>
+                        <input id={`l${i}`} type="url" inputMode="url" value={l} placeholder="https://…" maxLength={500} onBlur={() => touch(`l${i}`)}
+                          onChange={(e) => setF((s) => ({ ...s, links: s.links.map((x, j) => (j === i ? e.target.value : x)) }))} className={inputCls(!!show(`l${i}`))} aria-label={`Video link ${i + 1}`} />
+                        {f.links.length > 1 && <button type="button" aria-label="Remove link" onClick={() => setF((s) => ({ ...s, links: s.links.filter((_, j) => j !== i) }))} className="mt-1.5 flex h-[50px] w-11 shrink-0 items-center justify-center rounded-2xl text-brick-600 hover:bg-brick-500/10"><Trash2 size={16} /></button>}
+                      </div>
+                      <Err msg={show(`l${i}`)} />
+                    </div>
+                  ))}
+                  {f.links.length < 6 && <button type="button" onClick={() => set('links', [...f.links, ''])} className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-brick-600"><Plus size={15} /> Add another link</button>}
+                  <p className="mt-2 text-xs text-ink-mute">Please set the link to “Anyone with the link can view”.</p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 border-t border-ink/10 pt-6">
+                  <div>
+                    <span className="text-sm font-semibold">Would you like to perform on stage?</span>
+                    <Chips multi label="Perform" options={PERFORM} value={f.perform} onChange={(v: string[]) => set('perform', v)} />
+                    {f.perform.length > 0 && <div className="mt-3"><Text id="performNote" label="Tell us a little" value={f.performNote} onChange={(v) => set('performNote', v)} placeholder="e.g. Rabindrasangeet solo, 5 minutes" max={200} /></div>}
+                  </div>
+                  <div>
+                    <span className="text-sm font-semibold">Will you attend the National Symposium?</span>
+                    <Chips label="Symposium" options={['Yes', 'No', 'Not sure']} value={f.symposium} onChange={(v: string) => set('symposium', v)} />
+                  </div>
+                  <Toggle id="paper" checked={f.paper} onChange={(v) => set('paper', v)}>I want to present a paper or poster at the symposium. <span className="text-ink-mute">(The Scientific Sub-committee will write to you.)</span></Toggle>
+                  <Toggle id="volunteer" checked={f.volunteer} onChange={(v) => set('volunteer', v)}>I would like to help the organizing team as a volunteer.</Toggle>
+                </div>
+              </div>
+            </Step>
+
+            {/* 8. confirm */}
+            <Step id="s8" n={8} title="Confirm and send" done={stepDone('s8')}>
+              <div className="space-y-3">
+                <Toggle id="agree" checked={f.agree} onChange={(v) => set('agree', v)} err={show('agree')}>All the details I gave are true. I understand that the <b>receipt comes only after the money is seen in the reunion bank account</b>.</Toggle>
+                <Toggle id="consent" checked={f.consent} onChange={(v) => set('consent', v)} err={show('consent')}>The committee may use my photos, message and memories for the ID card, memento, souvenir, banners, videos and the website.</Toggle>
+                <Toggle id="refund" checked={f.refund} onChange={(v) => set('refund', v)} err={show('refund')}>
+                  I have read the <a href="/refund-and-cancellation-policy" target="_blank" className="font-semibold text-brick-600 underline">refund policy</a> and the <a href="/privacy-policy" target="_blank" className="font-semibold text-brick-600 underline">privacy policy</a>. Fees are not refunded, except if the event is cancelled or I paid twice by mistake.
+                </Toggle>
+              </div>
+
+              <AnimatePresence>
+                {tried && Object.keys(errors).length > 0 && (
+                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 rounded-2xl border border-brick-500/30 bg-brick-500/5 p-4 text-sm text-brick-700" role="alert">
+                    <p className="font-semibold">A few things are missing:</p>
+                    <ul className="mt-1 list-disc pl-5">
+                      {STEP_KEYS.filter(([s]) => !stepDone(s)).map(([s]) => <li key={s}><a href={'#' + s} className="underline">{STEP_NAMES[s]}</a></li>)}
+                    </ul>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              {sendErr && <p className="mt-6 rounded-2xl bg-brick-500/10 p-4 text-sm font-medium text-brick-700" role="alert">{sendErr}</p>}
+
+              <motion.button type="submit" disabled={sending} {...tap} className="btn-marigold mt-8 w-full !py-5 text-lg disabled:cursor-wait disabled:opacity-70">
+                {sending ? <><span className="h-5 w-5 animate-spin rounded-full border-2 border-kohl-900 border-t-transparent" /> Sending your photos… please wait</> : <><Send size={18} /> Submit registration · {inr(total)}</>}
+              </motion.button>
+              <p className="mt-3 text-center text-xs text-ink-mute">Your details go only to the Organizing Committee. Need help? {site.contactName}, +91 {site.contactPhone}</p>
+            </Step>
+          </div>
+
+          {/* sticky slip */}
+          <aside className="hidden lg:sticky lg:top-28 lg:col-span-4 lg:block">
+            <Slip f={f} total={total} stepDone={stepDone} />
           </aside>
+        </form>
+      </div>
+
+      {/* phone: total bar */}
+      <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-sand-50/90 px-4 py-3 backdrop-blur-md transition-transform duration-500 lg:hidden ${bar ? 'translate-y-0' : 'translate-y-full'}`} style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }} aria-hidden={!bar}>
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <div><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-mute">Total to pay</p><p className="font-display text-2xl leading-none">{inr(total)}</p></div>
+          <a href="#s6" className="btn-marigold !px-5 !py-3 text-sm">Pay & finish</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ShotDrop({ pic, busy, onPick, onClear, err }: { pic?: Pic; busy?: boolean; onPick: (f: File) => void; onClear: () => void; err?: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input ref={ref} id="shot" type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onPick(f); e.target.value = ''; }} />
+      <motion.button type="button" whileTap={{ scale: 0.99 }} onClick={() => ref.current?.click()}
+        onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) onPick(f); }}
+        className={`mt-1.5 flex w-full items-center gap-4 rounded-2xl border-2 border-dashed p-4 text-left transition ${pic ? 'border-[#2f6b3a]/50 bg-[#2f6b3a]/5' : err ? 'border-brick-500 bg-white/60' : 'border-ink/20 bg-white/50 hover:border-marigold-500'}`}>
+        {pic?.preview ? <img src={pic.preview} alt="" className="h-16 w-16 rounded-xl object-cover" /> : <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-kohl-900 text-marigold-300">{busy ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-marigold-300 border-t-transparent" /> : <ImagePlus size={22} />}</span>}
+        <span className="min-w-0">
+          <span className="block font-semibold text-ink">{pic ? pic.name : 'Attach the screenshot'}</span>
+          <span className="block text-xs text-ink-mute">{pic ? 'Added. Tap to change.' : 'Photo or PDF of the payment success page (UPI app / bank)'}</span>
+        </span>
+      </motion.button>
+      {pic && <button type="button" onClick={onClear} className="mt-2 flex items-center gap-1 text-xs font-semibold text-brick-600"><Trash2 size={13} /> Remove</button>}
+      <Err msg={err} />
+    </>
+  );
+}
+
+function OldPhotos({ pics, busy, onAdd, onRemove }: { pics: Pic[]; busy?: boolean; onAdd: (f: FileList) => void; onRemove: (i: number) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <div className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-6">
+      <input ref={ref} id="old" type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { if (e.target.files?.length) onAdd(e.target.files); e.target.value = ''; }} />
+      <AnimatePresence initial={false}>
+        {pics.map((p, i) => (
+          <motion.div key={p.preview.slice(-24) + i} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-ink/10">
+            <img src={p.preview} alt={`Old photo ${i + 1}`} className="h-full w-full object-cover" />
+            <button type="button" onClick={() => onRemove(i)} aria-label={`Remove old photo ${i + 1}`} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-kohl-900/80 text-white"><Trash2 size={13} /></button>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+      {pics.length < 6 && (
+        <motion.button type="button" whileTap={{ scale: 0.96 }} onClick={() => ref.current?.click()} className="flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-ink/20 bg-white/50 text-xs font-semibold text-ink-mute transition hover:border-marigold-500">
+          {busy ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-marigold-500 border-t-transparent" /> : <><ImagePlus size={20} /> Add</>}
+        </motion.button>
+      )}
+    </div>
+  );
+}
+
+function Slip({ f, total, stepDone }: { f: Form; total: number; stepDone: (s: string) => boolean }) {
+  const cat = CATEGORIES.find((c) => c.id === f.category);
+  return (
+    <div className="overflow-hidden rounded-[28px] bg-kohl-900 text-sand-50 shadow-2xl shadow-black/30">
+      <div className="p-7">
+        <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">Your registration slip</p>
+        <ul className="mt-5 space-y-2.5 text-sm">
+          <li className="flex justify-between gap-3"><span className="text-sand-200/80">{cat ? cat.short : 'Category not chosen'}</span><span>{cat ? inr(cat.fee) : '—'}</span></li>
+          <li className="flex justify-between gap-3"><span className="text-sand-200/80">Guests × {f.guests.length}</span><span>{inr(f.guests.length * GUEST_FEE)}</span></li>
+          <li className="flex justify-between gap-3"><span className="text-sand-200/80">Children × {f.children.length}</span><span>Free</span></li>
+          <li className="flex justify-between gap-3"><span className="text-sand-200/80">Drivers × {f.drivers.length}</span><span>{inr(f.drivers.length * DRIVER_FEE)}</span></li>
+        </ul>
+        <div className="my-5 h-px bg-white/15" />
+        <div className="flex items-baseline justify-between">
+          <span className="font-semibold">Total</span>
+          <motion.span key={total} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.45, ease }} className="font-display text-4xl text-marigold-300">{inr(total)}</motion.span>
+        </div>
+        <p className="mt-1 text-xs text-sand-200/55">{1 + f.guests.length + f.children.length} {f.guests.length + f.children.length ? 'people' : 'person'}{f.drivers.length ? ` + ${f.drivers.length} driver${f.drivers.length > 1 ? 's' : ''}` : ''}</p>
+      </div>
+      <div className="border-t border-white/10 bg-white/[0.03] p-7">
+        <p className="text-[11px] font-semibold uppercase tracking-kicker text-sand-200/60">Steps</p>
+        <ol className="mt-4 space-y-2.5">
+          {STEP_KEYS.map(([s], i) => {
+            const ok = s === 's7' ? true : stepDone(s);
+            return (
+              <li key={s}>
+                <a href={'#' + s} className="flex items-center gap-3 text-sm text-sand-200/85 hover:text-marigold-300">
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition-colors ${ok ? 'bg-[#4f9a5d] text-white' : 'bg-white/10 text-sand-200/70'}`}>{ok ? <Check size={13} strokeWidth={3} /> : i + 1}</span>
+                  {STEP_NAMES[s]}
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <div className="flex items-center gap-2 border-t border-white/10 px-7 py-4 text-xs text-sand-200/60"><ShieldCheck size={14} className="text-marigold-300" /> Sent safely to the Organizing Committee only</div>
+    </div>
+  );
+}
+
+function Done({ d, preview }: { d: { ref: string; email: string; total: number; name: string }; preview: boolean }) {
+  return (
+    <section id="form" className="scroll-mt-28 px-5 pb-28 pt-4">
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="card mx-auto max-w-3xl overflow-hidden p-0 text-center">
+        <div className="bg-kohl-900 px-6 py-12 text-sand-50">
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 18 }}
+            className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-marigold-400 text-kohl-900"><BadgeCheck size={40} /></motion.span>
+          <h2 className="mt-6 font-display text-4xl font-semibold tracking-tight md:text-5xl">Thank you, {d.name}.</h2>
+          <p className="mt-3 text-sand-200/80">We have your registration. See you at Belgachia on 10 January!</p>
+        </div>
+        <div className="p-8 md:p-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-ink-mute">Your registration number</p>
+          <p className="mt-2 select-all font-display text-4xl tracking-wide text-brick-600 md:text-5xl">{d.ref}</p>
+          <p className="mt-2 text-sm text-ink-mute">Please take a screenshot of this page.</p>
+          <ul className="mx-auto mt-8 max-w-lg space-y-3 text-left text-[15px] text-ink-soft">
+            <li className="flex gap-3"><Mail size={18} className="mt-0.5 shrink-0 text-brick-500" /> An e-mail is on its way to <b className="break-all text-ink">{d.email}</b>. Check the spam folder too.</li>
+            <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{inr(d.total)}</b> in the bank. Then the receipt comes by e-mail.</li>
+            <li className="flex gap-3"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brick-500" /> Collect your ID card (and your guests’ cards) at the registration desk on the day.</li>
+          </ul>
+          {preview && <p className="mt-8 rounded-2xl bg-marigold-200/50 p-3 text-sm text-ink-soft">Preview only: nothing was sent from this page.</p>}
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <motion.a {...tap} href="/" className="btn-marigold">Back to the reunion page</motion.a>
+            <motion.a {...tap} href={wa} target="_blank" rel="noopener noreferrer" className="btn-ghost text-ink"><MessageCircle size={16} /> WhatsApp us</motion.a>
+          </div>
         </div>
       </motion.div>
     </section>
   );
 }
 
+function Help() {
+  return (
+    <section className="px-5 pb-24">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 rounded-[28px] border border-ink/10 bg-white/40 p-7 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p className="kicker">Need help?</p>
+          <p className="mt-2 font-display text-2xl">We are happy to help you fill the form.</p>
+        </div>
+        <ul className="flex flex-col gap-2 text-sm md:items-end">
+          <li><a href={`mailto:${site.registrationEmail}`} className="flex items-center gap-2 hover:text-brick-500"><Mail size={15} className="text-brick-500" /> {site.registrationEmail}</a></li>
+          <li><a href={`tel:+91${site.contactPhone}`} className="flex items-center gap-2 hover:text-brick-500"><Phone size={15} className="text-brick-500" /> +91 {site.contactPhone} · {site.contactName}, {site.contactRole}</a></li>
+          <li><a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-brick-500"><MessageCircle size={15} className="text-brick-500" /> WhatsApp</a></li>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><MotionConfig reducedMotion="user"><Shell><Register /></Shell></MotionConfig></React.StrictMode>
+  <React.StrictMode>
+    <MotionConfig reducedMotion="user">
+      <Shell overHero hideFloating>
+        <Hero />
+        <Welcome />
+        <About />
+        <Register />
+        <Help />
+      </Shell>
+    </MotionConfig>
+  </React.StrictMode>
 );

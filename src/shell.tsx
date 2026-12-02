@@ -237,7 +237,7 @@ function FloatingSponsor() {
   );
 }
 
-function Frame({ children, overHero }: { children: ReactNode; overHero: boolean }) {
+function Frame({ children, overHero, hideFloating }: { children: ReactNode; overHero: boolean; hideFloating?: boolean }) {
   useSmoothScroll();
   return (
     <>
@@ -245,12 +245,12 @@ function Frame({ children, overHero }: { children: ReactNode; overHero: boolean 
       <Header overHero={overHero} />
       <main id="main" className="grain">{children}</main>
       <Footer />
-      <FloatingRegister />
-      <FloatingSponsor />
+      {!hideFloating && <FloatingRegister />}
+      {!hideFloating && <FloatingSponsor />}
     </>
   );
 }
 
-export function Shell({ children, overHero = false }: { children: ReactNode; overHero?: boolean }) {
-  return <LangProvider><Frame overHero={overHero}>{children}</Frame></LangProvider>;
+export function Shell({ children, overHero = false, hideFloating = false }: { children: ReactNode; overHero?: boolean; hideFloating?: boolean }) {
+  return <LangProvider><Frame overHero={overHero} hideFloating={hideFloating}>{children}</Frame></LangProvider>;
 }
