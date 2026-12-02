@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sponsorship &amp; advertisement booking · 54th Veterinary Reunion</title>
+  <meta name="description" content="Book a souvenir advertisement, exhibition stall, banner or sponsorship for the 54th Veterinary Reunion, Sunday 10 January 2027, Belgachia, Kolkata. Pay to the reunion bank account and attach the proof." />
+  <meta name="theme-color" content="#a8321e" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://bengalvets.org/sponsor" />
+  <meta property="og:title" content="Sponsorship &amp; advertisement booking · 54th Veterinary Reunion" />
+  <meta property="og:description" content="Book a souvenir advertisement, exhibition stall, banner or sponsorship for the 54th Veterinary Reunion, Sunday 10 January 2027, Belgachia, Kolkata. Pay to the reunion bank account and attach the proof." />
+  <meta property="og:image" content="https://bengalvets.org/og.jpg" />
+  <meta property="og:url" content="https://bengalvets.org/sponsor" />
+</head>
+<body>
+
+<div class="top band"><div class="in">
+  <a class="home" href="/">← bengalvets.org</a>
+  <p>54th Reunion of Past &amp; Present Students · Bengal Veterinary College (C.U.) &amp; Faculty of Veterinary &amp; Animal Sciences (BCKV &amp; WBUAFS) · and National Symposium</p>
+  <h1>Sponsorship and advertisement booking</h1>
+  <div class="meta"><span>Sunday, 10 January 2027</span><span>WBUAFS Main Campus, 37 &amp; 68 Kshudiram Bose Sarani, Belgachia, Kolkata 700037</span></div>
+</div></div>
+
+<div class="main band">
+<form id="f" novalidate>
+ <section class="card">
+  <h2><span class="step">1</span>Your organisation</h2>
+  <p class="lead">These details go on your receipt.</p>
+  <div class="grid">
+   <div><label for="org">Company / organisation name <span class="req">*</span></label><input id="org" name="org" required></div>
+   <div><label for="kind">Type</label><select id="kind" name="kind"><option>Company</option><option>Institution / Association</option><option>Individual</option></select></div>
+   <div><label for="person">Contact person <span class="req">*</span></label><input id="person" name="person" required></div>
+   <div><label for="desig">Designation</label><input id="desig" name="desig"></div>
+   <div><label for="phone">Mobile / WhatsApp <span class="req">*</span></label><input id="phone" name="phone" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,15}"></div>
+   <div><label for="email">E-mail <span class="req">*</span></label><input id="email" name="email" type="email" required></div>
+   <div class="wide"><label for="addr">Billing address <span class="req">*</span></label><textarea id="addr" name="addr" required></textarea></div>
+   <div><label for="gst">GSTIN (if any)</label><input id="gst" name="gst" maxlength="15" class="upper"></div>
+   <div><label for="pan">PAN (if any)</label><input id="pan" name="pan" maxlength="10" class="upper"></div>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2><span class="step">2</span>What would you like to book?</h2>
+  <p class="lead">Tick one or more. For items marked "Negotiable", write the amount you offer.</p>
+  <div class="items" id="items"></div>
+ </section>
+
+ <section class="card">
+  <h2><span class="step">3</span>Advertisement matter</h2>
+  <div class="grid">
+   <div><label for="matter">Artwork</label><select id="matter" name="matter"><option>Will send by e-mail</option><option>Upload now</option><option>Not needed (no advertisement)</option></select></div>
+   <div id="artBox" hidden><label for="art">Artwork file (PDF, JPG or PNG, up to 10 MB)</label><input id="art" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>
+  </div>
+  <p class="lead mt12">Send print-ready artwork (300 dpi, CMYK, PDF or JPG) to <b>sponsorship@bengalvets.org</b>. Exhibition stall: 8 × 10 ft. Banner: 7 × 3 ft.</p>
+ </section>
+
+ <section class="card">
+  <h2><span class="step">4</span>Payment and proof</h2>
+  <p class="lead">Pay online to the bank account below first. Then give the transaction ID and attach the screenshot. Both are required.</p>
+  <dl class="bank" id="bank"></dl>
+  <div class="grid mt16">
+   <div><label for="mode">Payment mode <span class="req">*</span></label><select id="mode" name="mode" required><option value="">Choose</option><option>NEFT</option><option>RTGS</option><option>IMPS</option><option>UPI</option><option>Cheque / DD deposited in bank</option></select></div>
+   <div><label for="paid">Amount paid (₹) <span class="req">*</span></label><input id="paid" name="paid" type="number" min="1" step="1" inputmode="numeric" required></div>
+   <div><label for="pdate">Payment date <span class="req">*</span></label><input id="pdate" name="pdate" type="date" required></div>
+   <div><label for="utr">Transaction ID / UTR / cheque no. <span class="req">*</span></label><input id="utr" name="utr" required minlength="6"></div>
+  </div>
+  <label for="shot" class="mt16">Payment screenshot or bank slip <span class="req">*</span></label>
+  <div class="drop" id="drop">Tap to attach the screenshot (JPG, PNG or PDF, up to 5 MB)</div>
+  <input id="shot" type="file" accept=".jpg,.jpeg,.png,.pdf" hidden>
+ </section>
+
+ <section class="card">
+  <h2><span class="step">5</span>Confirm</h2>
+  <label class="check"><input type="checkbox" id="agree" required>We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.</label>
+  <label class="check mt10"><input type="checkbox" id="agree2" required>Advertisements and stalls are confirmed after payment. Payments are not refunded unless the event is cancelled or the same payment is made twice.</label>
+  <div class="mt18"><button class="btn" type="submit">Submit booking</button></div>
+  <div class="err" id="err" role="alert"></div>
+ </section>
+</form>
+
+<aside><div class="slip" id="slip">
+ <header><b>Your booking slip</b><small>Updates as you tick items</small></header>
+ <ul id="lines"><li class="empty">Nothing chosen yet</li></ul>
+ <div class="tot"><span>Total</span><b id="total">₹0</b></div>
+ <p class="note" id="nego"></p>
+ <p class="note">Questions: sponsorship@bengalvets.org · Office Secretary Dr. Sourav Chandra, 94333 30888</p>
+</div></aside>
+</div>
+
+<footer class="band"><div class="foot-in">Organizing Committee, 54th Reunion · bengalvets.org · contact@bengalvets.org</div></footer>
+<script type="module" src="/src/sponsor.ts"></script>
+</body>
+</html>
