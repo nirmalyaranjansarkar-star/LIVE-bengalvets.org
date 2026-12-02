@@ -1,0 +1,86 @@
+@import '@fontsource/manrope/latin-400.css';
+@import '@fontsource/manrope/latin-500.css';
+@import '@fontsource/manrope/latin-600.css';
+@import '@fontsource/manrope/latin-700.css';
+@import '@fontsource/fraunces/latin-600.css';
+@import '@fontsource/fraunces/latin-700.css';
+
+/* VOICE occasion-meets-work: a formal booking form for companies, warm but exact
+   IDEA the printed souvenir contract form of the reunion, rebuilt as a live booking slip
+   PICTURE the live "booking slip" receipt beside the form, totalling as items are picked
+   COLOUR sandstone ground, BVC brick red, marigold accent, deep brown ink
+   TYPE Fraunces 700 display + Manrope text
+   LAYOUT laptop: form left, sticky slip right; phone: title, slip summary bar, form */
+:root{color-scheme:light;
+--bg:light-dark(#f4ead9,#1b1411);--panel:light-dark(#fffaf1,#261c17);--ink:light-dark(#2a1a12,#f3e6d6);--mute:light-dark(#6f5848,#c2ab97);
+--line:light-dark(#e3d2bb,#3d2e25);--brick:light-dark(#a8321e,#e2694f);--brick2:light-dark(#7d2414,#f08a6e);--gold:light-dark(#e8a317,#f2b53a);--ok:light-dark(#2f6b3a,#7cc58a);--soft:light-dark(#f8e3c6,#33241b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--brick);color:#fff7ec;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:2rem}
+.top .in,.main{max-width:1180px;margin:0 auto}
+.top p{margin:.2rem 0;color:#ffe9cf}
+h1{font:700 clamp(32px,4.6vw,48px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:.4rem 0 .6rem}
+h2{font:700 22px/1.2 Fraunces,Georgia,serif;margin:0 0 .3rem}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font-weight:600}
+.meta span:first-child{white-space:nowrap}
+.main{display:grid;gap:28px;padding-block:28px 64px}
+@media(min-width:960px){.main{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.card .lead{color:var(--mute);margin:0 0 14px;font-size:15px}
+.step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2a1a12;font-weight:700;margin-right:8px;font-size:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.req{color:var(--brick)}
+input,select,textarea{width:100%;font:16px Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.bad{border-color:var(--brick)!important}
+.items{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+.item:hover{border-color:var(--gold)}
+.item.on{border-color:var(--brick);background:var(--soft)}
+.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--brick)}
+.item b{display:block}.item small{color:var(--mute);font-size:13px}
+.price{font-weight:700;white-space:nowrap;text-align:right}
+.extra{grid-column:1/-1;display:none;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.item.on .extra{display:grid}
+.extra input{padding:8px 10px}
+.bank{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;background:var(--soft);border-radius:12px;padding:14px 16px;font-size:15px}
+.bank dt{color:var(--mute)}.bank dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mute);cursor:pointer}
+.drop.has{border-color:var(--ok);color:var(--ok);font-weight:600}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px}
+.check input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--brick)}
+.btn{display:inline-block;border:0;border-radius:12px;padding:14px 26px;font:700 17px Manrope,sans-serif;background:var(--brick);color:#fff;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{background:var(--brick2);transform:translateY(-2px)}.btn:active{transform:scale(.98)}
+.err{color:var(--brick);font-weight:600;margin-top:10px}
+aside{position:sticky;top:16px}
+.slip{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.slip header{background:var(--ink);color:var(--bg);padding:16px 20px}
+.slip header b{font:700 20px Fraunces,Georgia,serif}
+.slip ul{list-style:none;margin:0;padding:8px 20px;min-height:90px}
+.slip li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.slip li span:last-child{white-space:nowrap;font-weight:600}
+.slip .empty{color:var(--mute);border:0}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px;border-top:3px double var(--line)}
+.tot b{font:700 30px Fraunces,Georgia,serif;color:var(--brick);font-variant-numeric:tabular-nums}
+.note{padding:0 20px 18px;color:var(--mute);font-size:13px}
+.done{text-align:center;padding:40px 22px}
+.done h2{font-size:30px;color:var(--ok)}
+.ref{display:inline-block;margin:10px 0;padding:8px 16px;border-radius:10px;background:var(--soft);font-weight:700;font-size:20px;letter-spacing:.03em}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding-block:22px}
+@media(max-width:959px){aside{position:static;order:-1}.slip ul{display:none}.slip.open ul{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.wide{grid-column:1/-1}
+.upper{text-transform:uppercase}
+.mt12{margin-top:12px}
+.mt16{margin-top:16px}
+.mt10{margin-top:10px}
+.mt18{margin-top:18px}
+.item label{margin:0;cursor:pointer}
+.slip header small{display:block;font-size:13px;opacity:.8}
+.foot-in{max-width:1180px;margin:0 auto}
+.home{display:inline-block;color:#ffe9cf;font-weight:600;text-decoration:none;margin-bottom:.6rem}.home:hover{color:#fff}
+.done .pv{color:var(--mute);font-size:14px}
+.btn:disabled{opacity:.7;cursor:wait;transform:none}
