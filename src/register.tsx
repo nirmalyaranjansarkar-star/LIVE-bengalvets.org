@@ -15,7 +15,7 @@ import {
 import './index.css';
 
 /* Google Apps Script web app (Sheet + Drive + Gmail). Empty = preview mode: the form works but nothing is sent. */
-const ENDPOINT = '';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbye9HE6xS2yv1r6W1syzQ-YrnPlb94Nux8hb9-W3s2zwf-U0xwm37whxUINH4AS077ang/exec';
 
 /* ───────────── helpers ───────────── */
 const inr = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -886,7 +886,7 @@ function Register() {
               <div className="mt-8 grid grid-cols-1 gap-6 border-t border-ink/10 pt-7 sm:grid-cols-2">
                 <div><span className="text-sm font-semibold">Your food <span className="font-normal text-ink-mute">(for lunch)</span></span><Chips label="Your food" options={FOOD} value={f.food} onChange={(v) => set('food', v)} /></div>
                 <Pick id="stay" label="Do you need a place to stay in Kolkata?" value={f.stay} onChange={(v) => set('stay', v || STAY[0])} options={STAY} placeholder={STAY[0]}
-                  hint="the team will contact you; charges extra" />
+                  hint="The team may contact you. Please also contact the Accommodation Committee. Charges extra. A place to stay is not guaranteed." />
                 <Text id="needs" label="Any special need?" value={f.needs} onChange={(v) => set('needs', v)} wide placeholder="e.g. wheelchair, help with stairs, diabetic food" max={200} />
               </div>
             </Step>
