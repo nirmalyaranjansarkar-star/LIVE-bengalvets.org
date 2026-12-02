@@ -4,7 +4,7 @@ import {
   CalendarPlus, MapPin, Music2, Play, X, ArrowUpRight, ArrowRight, Navigation, Mail, ChevronLeft, ChevronRight, Sparkles,
 } from 'lucide-react';
 import {
-  site, logos, fees, officeBearers, subCommittees, programme, lastReunion, sponsorTiers, sponsors, gallery, videos, heroSlides,
+  site, logos, fees, addOnFees, officeBearers, subCommittees, programme, lastReunion, sponsorTiers, sponsors, gallery, videos, heroSlides,
 } from './content';
 import { Shell, Logo, ease, tap, REGISTER } from './shell';
 import { useLang, bnDigits, type Lang } from './i18n';
@@ -269,6 +269,23 @@ function Fees() {
           </motion.a>
         ))}
       </div>
+      <motion.div variants={item} className="mt-6 rounded-[24px] border border-ink/10 bg-sand-50/80 p-6 shadow-[0_24px_50px_-34px_rgba(60,35,20,.5)] md:p-7">
+        <div className="flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-6">
+          <p className="text-sm font-semibold text-brick-500">{s.addOnTitle}</p>
+          <p className="text-sm text-ink-mute">{s.addOnNote}</p>
+        </div>
+        <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {addOnFees.map((f) => (
+            <li key={f.label} className="flex items-baseline justify-between gap-4 rounded-2xl bg-sand-200/60 px-5 py-4">
+              <span className="text-sm font-medium leading-snug">{lang === 'bn' ? f.bn : f.label}</span>
+              <span className="shrink-0 text-right">
+                <span className="block font-display text-2xl font-medium tabular-nums">{f.amount ? `₹${money(f.amount, lang)}` : s.free}</span>
+                {f.amount > 0 && <span className="block text-xs text-ink-mute">{s.perHead}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </motion.div>
       <motion.p variants={item} className="mt-8 text-sm text-ink-mute">
         <a href="/refund-and-cancellation-policy" className="underline underline-offset-2 hover:text-brick-500">{s.refundLink}</a>
       </motion.p>
@@ -430,7 +447,7 @@ function Videos() {
 
 /* ───── 09 sponsors ───── */
 function Sponsors() {
-  const { s } = useLang();
+  const { s, lang } = useLang();
   return (
     <Section id="sponsors" className="!pt-0">
       <Heading n="09" kicker={s.spKicker} title={s.spTitle} aside={s.spText} />
@@ -439,15 +456,19 @@ function Sponsors() {
       )}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {sponsorTiers.map((t) => (
-          <motion.div key={t.name} variants={item} className="card p-7">
-            <p className="font-display text-2xl font-medium">{t.name}</p>
-            <p className="mt-2 text-ink-soft">{t.text}</p>
-          </motion.div>
+          <motion.a key={t.name} href="/sponsor" variants={item} {...tap} className="card group block p-7">
+            <p className="font-display text-2xl font-medium">{lang === 'bn' ? t.bn : t.name}</p>
+            <p className="mt-2 text-ink-soft">{lang === 'bn' ? t.textBn : t.text}</p>
+            <p className="mt-5 flex items-center gap-1.5 text-sm font-semibold text-brick-500">{s.spForm} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></p>
+          </motion.a>
         ))}
       </div>
-      <motion.a variants={item} {...tap} href={`mailto:${site.sponsorshipEmail}?subject=Sponsorship%20%E2%80%94%2054th%20Reunion`} className="btn-ghost mt-8 text-brick-600 hover:bg-brick-500/5">
-        <Mail size={18} /> {s.enquire} · {site.sponsorshipEmail}
-      </motion.a>
+      <motion.div variants={item} className="mt-8 flex flex-wrap items-center gap-3">
+        <motion.a {...tap} href="/sponsor" className="btn-marigold btn-pulse">{s.becomeSponsor} <ArrowRight size={18} /></motion.a>
+        <a href={`mailto:${site.sponsorshipEmail}?subject=Sponsorship%20%E2%80%94%2054th%20Reunion`} className="btn-ghost text-brick-600 hover:bg-brick-500/5">
+          <Mail size={18} /> {s.enquire} · {site.sponsorshipEmail}
+        </a>
+      </motion.div>
     </Section>
   );
 }
