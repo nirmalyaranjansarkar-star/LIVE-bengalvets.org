@@ -26,8 +26,12 @@ export function Logo({ src, alt, size }: { src: string; alt: string; size: strin
 function useSmoothScroll() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.085, anchors: { offset: -110 } });
-    return () => lenis.destroy();
+    /* lerp 0.1: smooth but quick to settle (long forms felt slow at 0.085);
+       allowNestedScroll: boxes that scroll by themselves (long text boxes, lists) scroll first;
+       touch keeps the phone's own native scrolling, which is the smoothest there. */
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 1, allowNestedScroll: true, anchors: { offset: -110 } });
+    (window as any).__lenis = lenis;
+    return () => { lenis.destroy(); delete (window as any).__lenis; };
   }, []);
 }
 

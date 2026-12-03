@@ -3,8 +3,9 @@ import ReactDOM from 'react-dom/client';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   CalendarDays, MapPin, Mic2, Users, Camera, ImagePlus, Check, CheckCircle2, Copy, Plus, Minus, Trash2,
-  Mail, Phone, MessageCircle, ShieldCheck, Sparkles, Landmark, Send, AlertCircle, Link2, Heart, Car, BadgeCheck,
+  Mail, Phone, MessageCircle, ShieldCheck, Sparkles, Landmark, Send, AlertCircle, Link2, Heart, Car, BadgeCheck, Crop, XCircle,
 } from 'lucide-react';
+import { CropModal, loadBitmap, loadSource, type CropKind, type Pic, type Src } from './photo-crop';
 import { Shell, Logo, ease, tap, wa } from './shell';
 import { site, logos } from './content';
 import {
@@ -38,15 +39,15 @@ const store = {
   del(k: string) { try { window.localStorage.removeItem(k); } catch { /* private mode */ } },
 };
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-type Pic = { name: string; type: string; data: string; preview: string; w: number; h: number; size: number };
+/* One smooth scroll for the whole page: goes through Lenis when it runs, so the two never fight. */
+const smoothTo = (target: HTMLElement | number, offset = 0) => {
+  const lenis = (window as any).__lenis;
+  if (lenis && !reduced()) { lenis.scrollTo(target, { offset, duration: 1.1 }); return; }
+  const y = typeof target === 'number' ? target : target.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({ top: y + offset, behavior: reduced() ? 'auto' : 'smooth' });
+};
 
 /* Shrink a photo in the browser before upload (CSP-safe: no blob: URLs). */
-async function loadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
-  try { return await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions); } catch { /* fall back */ }
-  const url: string = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(file); });
-  return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('decode')); i.src = url; });
-}
 async function processImage(file: File, maxSide: number, quality = 0.86, minSide = 0): Promise<Pic> {
   if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) throw new Error('Please choose a photo (JPG or PNG).');
   if (file.size > 25 * 1024 * 1024) throw new Error('This file is too big (over 25 MB).');
@@ -280,8 +281,8 @@ function Counter({ label, sub, value, onChange, max, price, icon }: { label: str
   );
 }
 
-function PhotoDrop({ id, label, hint, pic, onPick, onClear, err, busy, tall, small }: {
-  id: string; label: string; hint: string; pic?: Pic; onPick: (f: File) => void; onClear: () => void; err?: string; busy?: boolean; tall?: boolean; small?: boolean;
+function PhotoDrop({ id, label, hint, pic, onPick, onClear, onAdjust, err, busy, tall, small }: {
+  id: string; label: string; hint: string; pic?: Pic; onPick: (f: File) => void; onClear: () => void; onAdjust?: () => void; err?: string; busy?: boolean; tall?: boolean; small?: boolean;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -311,7 +312,10 @@ function PhotoDrop({ id, label, hint, pic, onPick, onClear, err, busy, tall, sma
       {pic && !small && (
         <div className="mt-2 flex items-center justify-between text-xs text-ink-mute">
           <span className="flex items-center gap-1 text-[#2f6b3a]"><CheckCircle2 size={14} /> Added ({pic.w}×{pic.h})</span>
-          <button type="button" onClick={onClear} className="flex items-center gap-1 font-semibold text-brick-600 hover:underline"><Trash2 size={13} /> Remove</button>
+          <span className="flex items-center gap-3">
+            {onAdjust && <button type="button" onClick={onAdjust} className="flex items-center gap-1 font-semibold text-ink hover:underline"><Crop size={13} /> Crop / turn</button>}
+            <button type="button" onClick={onClear} className="flex items-center gap-1 font-semibold text-brick-600 hover:underline"><Trash2 size={13} /> Remove</button>
+          </span>
         </div>
       )}
       <Err msg={err} />
@@ -577,12 +581,24 @@ function Register() {
   const setRow = (key: 'guests' | 'children' | 'drivers', i: number, k: string, v: string) =>
     setF((s) => ({ ...s, [key]: (s[key] as any[]).map((r, j) => (j === i ? { ...r, [k]: v } : r)) }));
 
-  const addPhoto = async (slot: string, file: File, opts: { max: number; q?: number; min?: number }, put: (p: Pic) => void) => {
+  /* ID, memento and guest photos open the cropper first (move, zoom, turn) */
+  const srcs = useRef<Record<string, Src>>({});
+  const [crop, setCrop] = useState<null | { slot: string; src: Src; kind: CropKind; max: number; q: number; put: (p: Pic) => void }>(null);
+  const pickToCrop = async (slot: string, file: File, kind: CropKind, opts: { max: number; q: number; min?: number }, put: (p: Pic) => void) => {
     setBusy((b) => ({ ...b, [slot]: true })); setPhotoErr((e) => ({ ...e, [slot]: '' }));
-    try { put(await processImage(file, opts.max, opts.q, opts.min)); }
+    try { const src = await loadSource(file, opts.min); srcs.current[slot] = src; setCrop({ slot, src, kind, max: opts.max, q: opts.q, put }); }
     catch (x: any) { setPhotoErr((e) => ({ ...e, [slot]: x?.message || 'Could not read this photo.' })); }
     finally { setBusy((b) => ({ ...b, [slot]: false })); }
   };
+  const reCrop = (slot: string, kind: CropKind, opts: { max: number; q: number }, put: (p: Pic) => void) => {
+    const src = srcs.current[slot]; if (src) setCrop({ slot, src, kind, ...opts, put });
+  };
+  const ID_OPTS = { max: 1200, q: 0.9, min: 300 };
+  const MEMENTO_OPTS = { max: 2400, q: 0.92, min: 600 };
+  const GUEST_OPTS = { max: 1000, q: 0.88 };
+  const putId = (p: Pic) => setPhotos((s) => ({ ...s, id: p }));
+  const putMemento = (p: Pic) => setPhotos((s) => ({ ...s, memento: p }));
+
   const addShot = async (file: File) => {
     setBusy((b) => ({ ...b, shot: true })); setPhotoErr((e) => ({ ...e, shot: '' }));
     try {
@@ -605,9 +621,10 @@ function Register() {
     const first = Object.keys(errors)[0];
     if (!first) return;
     const el = document.querySelector(`[data-field="${first === 'idPhoto' ? 'idPhoto' : first}"]`) || document.getElementById(first);
-    el?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
-    const input = el?.querySelector('input,select,textarea,button') as HTMLElement | null;
-    setTimeout(() => input?.focus({ preventScroll: true }), 450);
+    if (!el) return;
+    smoothTo(el as HTMLElement, -Math.round(window.innerHeight * 0.3));
+    const input = el.querySelector('input,select,textarea,button') as HTMLElement | null;
+    setTimeout(() => input?.focus({ preventScroll: true }), 900);
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -655,7 +672,7 @@ function Register() {
       }
       store.del(DRAFT);
       setDone({ ref, email: data.email, total, name: fullName });
-      window.scrollTo({ top: document.getElementById('form')!.offsetTop - 120, behavior: reduced() ? 'auto' : 'smooth' });
+      smoothTo(document.getElementById('form')!, -120);
     } catch (x: any) {
       setSendErr(`Could not send. Please check your internet and try again. If it still fails, e-mail ${site.registrationEmail}. (${x?.message || 'error'})`);
     } finally { setSending(false); }
@@ -817,23 +834,26 @@ function Register() {
             </Step>
 
             {/* 4. photos */}
-            <Step id="s4" n={4} title="Your two photos" done={stepDone('s4')} lead="Both are needed. One goes on your delegate ID card. The other goes on your memento, so choose one you love.">
+            <Step id="s4" n={4} title="Your two photos" done={stepDone('s4')} lead="Both are needed. One goes on your delegate ID card. The other is printed on your memento, so please give your best, clear photo. After you choose a photo, you can crop it, move it, zoom and turn it.">
               <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_1fr_auto]">
                 <div>
-                  <PhotoDrop id="idPhoto" label="Photo for ID card" hint="Face clearly seen, front view, plain background (like a passport photo)" tall pic={photos.id} busy={busy.id}
-                    onPick={(file) => addPhoto('idPhoto', file, { max: 1200, q: 0.9, min: 300 }, (p) => setPhotos((s) => ({ ...s, id: p })))}
-                    onClear={() => setPhotos((s) => ({ ...s, id: undefined }))} err={show('idPhoto')} />
+                  <PhotoDrop id="idPhoto" label="Photo for ID card" hint="Face clearly seen, front view, plain background (like a passport photo)" tall pic={photos.id} busy={busy.idPhoto}
+                    onPick={(file) => pickToCrop('idPhoto', file, 'id', ID_OPTS, putId)}
+                    onAdjust={() => reCrop('idPhoto', 'id', ID_OPTS, putId)}
+                    onClear={() => { delete srcs.current.idPhoto; setPhotos((s) => ({ ...s, id: undefined })); }} err={show('idPhoto')} />
                 </div>
                 <div>
-                  <PhotoDrop id="memento" label="Photo for memento" hint="A good, clear photo of you. Big size is best (it will be printed)" tall pic={photos.memento} busy={busy.memento}
-                    onPick={(file) => addPhoto('memento', file, { max: 2400, q: 0.92, min: 600 }, (p) => setPhotos((s) => ({ ...s, memento: p })))}
-                    onClear={() => setPhotos((s) => ({ ...s, memento: undefined }))} err={show('memento')} />
+                  <PhotoDrop id="memento" label="Photo for memento" hint="Your best, clear photo. It will be printed on your memento" tall pic={photos.memento} busy={busy.memento}
+                    onPick={(file) => pickToCrop('memento', file, 'memento', MEMENTO_OPTS, putMemento)}
+                    onAdjust={() => reCrop('memento', 'memento', MEMENTO_OPTS, putMemento)}
+                    onClear={() => { delete srcs.current.memento; setPhotos((s) => ({ ...s, memento: undefined })); }} err={show('memento')} />
                 </div>
                 <div className="md:w-[260px]">
                   <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-ink-mute">Your ID card (preview)</p>
                   <IdCard f={f} pic={photos.id} />
                 </div>
               </div>
+              <PhotoTips />
             </Step>
 
             {/* 5. who is coming */}
@@ -850,7 +870,7 @@ function Register() {
                     <div className="mt-4 grid grid-cols-[72px_1fr] gap-4 rounded-2xl border border-ink/10 bg-white/50 p-4 sm:grid-cols-[88px_1fr]">
                       <PhotoDrop id={`${row.kind}p${row.i}`} label="Photo" hint="optional" small
                         pic={row.kind === 'g' ? photos.guests[row.i] : photos.children[row.i]} busy={busy[`${row.kind}p${row.i}`]}
-                        onPick={(file) => addPhoto(`${row.kind}p${row.i}`, file, { max: 1000, q: 0.88 }, (p) => setPhotos((s) => {
+                        onPick={(file) => pickToCrop(`${row.kind}p${row.i}`, file, 'guest', GUEST_OPTS, (p) => setPhotos((s) => {
                           const key = row.kind === 'g' ? 'guests' : 'children'; const arr = [...s[key]]; arr[row.i] = p; return { ...s, [key]: arr };
                         }))}
                         onClear={() => {}} err={photoErr[`${row.kind}p${row.i}`]} />
@@ -1020,7 +1040,32 @@ function Register() {
           <a href="#s6" className="btn-marigold !px-5 !py-3 text-sm">Pay & finish</a>
         </div>
       </div>
+
+      <AnimatePresence>
+        {crop && (
+          <CropModal key={crop.slot} src={crop.src} kind={crop.kind} maxOut={crop.max} quality={crop.q}
+            onCancel={() => setCrop(null)}
+            onDone={(p) => { crop.put(p); setTouched((t) => ({ ...t, [crop.slot]: true })); setCrop(null); }} />
+        )}
+      </AnimatePresence>
     </section>
+  );
+}
+
+/* What makes a good photo (shown under the two photo boxes) */
+function PhotoTips() {
+  const good = ['Clear face, good light, looking at the camera', 'A sharp, recent photo straight from your phone camera', 'Plain background is best for the ID card'];
+  const bad = ['No group photo, no sunglasses', 'No photo of a printed photo', 'No small, blurry copy from WhatsApp'];
+  return (
+    <div className="mt-6 rounded-2xl border border-marigold-400/40 bg-marigold-200/30 p-5 md:p-6">
+      <p className="flex items-start gap-2 font-semibold text-ink"><Sparkles size={18} className="mt-0.5 shrink-0 text-marigold-600" /> Your memento photo will be printed. Please give a good photo.</p>
+      <p lang="bn" className="mt-1 pl-[26px] text-sm text-brick-600">ভালো, পরিষ্কার ছবি দাও। এই ছবি তোমার মেমেন্টোতে ছাপা হবে।</p>
+      <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm text-ink-soft md:grid-cols-2">
+        <ul className="space-y-1.5">{good.map((t) => <li key={t} className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#2f6b3a]" />{t}</li>)}</ul>
+        <ul className="space-y-1.5">{bad.map((t) => <li key={t} className="flex gap-2"><XCircle size={16} className="mt-0.5 shrink-0 text-brick-500" />{t}</li>)}</ul>
+      </div>
+      <p className="mt-4 flex gap-2 border-t border-marigold-400/30 pt-3 text-sm text-ink-soft"><Crop size={16} className="mt-0.5 shrink-0 text-ink" />After choosing a photo, you can crop it, move it, zoom and turn it.</p>
+    </div>
   );
 }
 
