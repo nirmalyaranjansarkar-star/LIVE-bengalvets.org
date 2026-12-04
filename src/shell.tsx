@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Lenis from 'lenis';
-import { Menu, X, Phone, Mail, MessageCircle, MapPin, ShieldCheck, ArrowUpRight, TrainFront, CarTaxiFront, Bus, Navigation } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Menu, X, ChevronDown, Phone, Mail, MessageCircle, MapPin, ShieldCheck, ArrowUpRight, TrainFront, CarTaxiFront, Bus, Navigation } from 'lucide-react';
 import { site, logos, legalPages, mapEmbed } from './content';
 import { LangProvider, useLang, reach, reachExtra } from './i18n';
 
@@ -51,9 +52,50 @@ export function LangToggle({ dark }: { dark?: boolean }) {
   );
 }
 
+/* ───── sub-committees (menu) ───── */
+export const SUBCOMMITTEES: { en: string; bn: string; href: string }[] = [
+  { en: 'Finance, Accounts & Audit', bn: 'অর্থ, হিসাব ও অডিট', href: '/finance' },
+  { en: 'Reception', bn: 'অভ্যর্থনা', href: '' },
+  { en: 'Registration', bn: 'রেজিস্ট্রেশন', href: '' },
+  { en: 'Refreshment', bn: 'আপ্যায়ন', href: '' },
+  { en: 'Pandal & Decoration', bn: 'প্যান্ডেল ও সাজসজ্জা', href: '' },
+  { en: 'IT', bn: 'আইটি', href: '' },
+];
+
+function SubMenu({ solid }: { solid: boolean }) {
+  const { lang } = useLang();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true"
+        className={`inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium transition-colors ${solid ? 'text-ink-soft hover:text-brick-500' : 'text-white/85 hover:text-white'}`}>
+        {lang === 'bn' ? 'উপসমিতি' : 'Sub-committees'} <ChevronDown size={14} className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.25, ease }}
+            className="absolute left-1/2 top-full z-50 w-72 -translate-x-1/2 pt-3">
+            <div className="rounded-2xl border border-ink/10 bg-sand-50 p-2 shadow-[0_24px_50px_-24px_rgba(43,32,25,.55)]">
+              {SUBCOMMITTEES.map((c) => c.href ? (
+                <a key={c.en} href={c.href} className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-ink/5">
+                  {lang === 'bn' ? c.bn : c.en}<ArrowUpRight size={14} className="text-brick-500" />
+                </a>
+              ) : (
+                <span key={c.en} className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm text-ink-mute">
+                  {lang === 'bn' ? c.bn : c.en}<span className="text-[11px] uppercase tracking-wider">{lang === 'bn' ? 'শীঘ্রই' : 'soon'}</span>
+                </span>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 /* ───── header ───── */
 function Header({ overHero }: { overHero: boolean }) {
-  const { s } = useLang();
+  const { s, lang } = useLang();
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -80,12 +122,13 @@ function Header({ overHero }: { overHero: boolean }) {
             {logos.map((l) => <Logo key={l.src} src={l.sm} alt="" size="h-9 w-9" />)}
             <span className={`ml-2 hidden font-display text-lg font-semibold sm:block ${solid ? 'text-ink' : 'text-white'}`}>54<sup className="text-[10px]">th</sup> Reunion</span>
           </a>
-          <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
+          <nav className="hidden items-center gap-5 whitespace-nowrap xl:flex" aria-label="Main">
             {nav.map(([t, href]) => (
               <a key={href} href={href} className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${solid ? 'text-ink-soft hover:text-brick-500' : 'text-white/85 hover:text-white'}`}>
                 {href === '/sponsor' && <span className="blink-dot h-1.5 w-1.5 rounded-full bg-marigold-400" aria-hidden="true" />}{t}
               </a>
             ))}
+            <SubMenu solid={solid} />
           </nav>
           <div className="flex items-center gap-3">
             <LangToggle dark={!solid} />
@@ -102,6 +145,12 @@ function Header({ overHero }: { overHero: boolean }) {
               <div className="flex flex-col gap-1 px-5 py-4">
                 {nav.map(([t, href]) => (
                   <a key={href} href={href} onClick={() => setMenu(false)} className="rounded-xl px-3 py-3 text-ink hover:bg-ink/5">{t}</a>
+                ))}
+                <p className="mt-2 px-3 text-[11px] font-semibold uppercase tracking-kicker text-ink-mute">{lang === 'bn' ? 'উপসমিতি' : 'Sub-committees'}</p>
+                {SUBCOMMITTEES.map((c) => c.href ? (
+                  <a key={c.en} href={c.href} onClick={() => setMenu(false)} className="rounded-xl px-3 py-3 font-semibold text-ink hover:bg-ink/5">{lang === 'bn' ? c.bn : c.en}</a>
+                ) : (
+                  <span key={c.en} className="flex justify-between rounded-xl px-3 py-2 text-ink-mute">{lang === 'bn' ? c.bn : c.en}<span className="text-[11px] uppercase tracking-wider">{lang === 'bn' ? 'শীঘ্রই' : 'soon'}</span></span>
                 ))}
                 <a href={REGISTER} className="btn-marigold mt-2">{s.registerYourself}</a>
               </div>
@@ -212,7 +261,7 @@ function Footer() {
           </div>
         </div>
         <div className="mx-auto mt-12 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-sand-200/55 md:flex-row">
-          <p>© 2026–2027 {site.legalName}. All rights reserved. · <a href="/ground-plan/" className="hover:text-marigold-300">{lang === 'bn' ? 'পুনর্মিলন মাঠের নকশা' : 'Reunion ground plan'}</a></p>
+          <p>© 2026–2027 {site.legalName}. All rights reserved. · <a href="/ground-plan/" className="hover:text-marigold-300">{lang === 'bn' ? 'পুনর্মিলন মাঠের নকশা' : 'Reunion ground plan'}</a> · <a href="/finance" className="hover:text-marigold-300">{lang === 'bn' ? 'অর্থ, হিসাব ও অডিট' : 'Finance, Accounts & Audit'}</a></p>
           <p className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-marigold-300" /> {s.secureLine}</p>
         </div>
       </div>
@@ -253,6 +302,16 @@ function Frame({ children, overHero, hideFloating }: { children: ReactNode; over
       {!hideFloating && <FloatingSponsor />}
     </>
   );
+}
+
+/* Header + footer only, for pages that draw their own body (the finance page). The footer is portalled
+   into a slot after the page so nothing above it moves when this mounts. */
+export function SiteChrome({ footEl }: { footEl: HTMLElement }) {
+  return <LangProvider><ChromeInner footEl={footEl} /></LangProvider>;
+}
+function ChromeInner({ footEl }: { footEl: HTMLElement }) {
+  useSmoothScroll();
+  return <><Header overHero={false} />{createPortal(<Footer />, footEl)}</>;
 }
 
 export function Shell({ children, overHero = false, hideFloating = false }: { children: ReactNode; overHero?: boolean; hideFloating?: boolean }) {

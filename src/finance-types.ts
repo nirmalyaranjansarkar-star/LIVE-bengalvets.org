@@ -25,6 +25,9 @@ export interface Stream { key: string; label: string; sub: string; count: number
 
 export interface BudgetLine { head: string; planned: number; spent: number; note?: string }
 
+export interface AccountCard { kicker: string; title: string; figures: { label: string; value: number }[]; note?: string }
+export interface Accounts { cards: AccountCard[]; steps: string[]; status: [string, string][] }
+
 export interface FinanceData {
   updated: string;
   updatedISO: string;
@@ -35,4 +38,5 @@ export interface FinanceData {
   liaisons: Liaison[];
   companies: Company[];
   budget: BudgetLine[];
+  accounts: Accounts;
 }

@@ -31,13 +31,3 @@
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'none'; upgrade-insecure-requests
   X-Robots-Tag: noindex, nofollow
   Cache-Control: public, max-age=600
-
-/finance
-  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
-  Cache-Control: no-cache
-  Referrer-Policy: no-referrer
-
-/finance.html
-  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
-  Cache-Control: no-cache
-  Referrer-Policy: no-referrer
