@@ -1,7 +1,9 @@
 /* Talks to the "54th Reunion – ID cards & gate" Google Apps Script web app. */
 
 /** Web app URL of the ID-card backend. Empty = not set up yet. */
-export const GATE_ENDPOINT: string = (import.meta.env.VITE_GATE_ENDPOINT as string) || '';
+/** Apps Script web app of the sheet "54th Reunion – ID cards & gate" (deployment "Gate scanner v1"). */
+const LIVE_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxqjZ_yVwFrQ4iWOEBjx8q82nRu4Wed40mWRXa_WUIqPZCz9KL1uDmHwX4TCaMj6fjFjw/exec';
+export const GATE_ENDPOINT: string = (import.meta.env.VITE_GATE_ENDPOINT as string) || LIVE_ENDPOINT;
 
 export class ApiError extends Error {
   login: boolean;
