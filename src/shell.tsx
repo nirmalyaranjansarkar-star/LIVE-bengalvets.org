@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { Menu, X, ChevronDown, Phone, Mail, MessageCircle, MapPin, ShieldCheck, ArrowUpRight, TrainFront, CarTaxiFront, Bus, Navigation } from 'lucide-react';
 import { site, logos, legalPages, mapEmbed } from './content';
 import { LangProvider, useLang, reach, reachExtra } from './i18n';
+import { ThanksTicker } from './sponsor-strips';
 
 export const ease = [0.16, 1, 0.3, 1] as const;
 export const tap = { whileHover: { scale: 1.02, y: -2 }, whileTap: { scale: 0.98 } };
@@ -116,6 +117,7 @@ function Header({ overHero }: { overHero: boolean }) {
         <span className="hidden opacity-80 sm:inline">— {s.barText}</span>
         <ArrowUpRight size={14} aria-hidden="true" />
       </a>
+      {overHero && <ThanksTicker />}
       <div className={`transition-[background-color,box-shadow,border-color] duration-500 ${solid ? 'border-b border-ink/10 bg-sand-50/85 shadow-[0_20px_40px_-30px_rgba(43,32,25,.5)] backdrop-blur-md' : 'border-b border-transparent bg-gradient-to-b from-kohl-950/60 to-transparent'}`}>
         <div className="mx-auto flex h-[66px] max-w-7xl items-center justify-between gap-4 px-5">
           <a href="/" className="flex items-center gap-1.5" aria-label="54th Reunion — home">

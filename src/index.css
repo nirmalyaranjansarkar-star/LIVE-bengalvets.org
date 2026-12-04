@@ -57,6 +57,9 @@ html[lang='bn'] body { line-height: 1.7; }
 /* marquee band */
 @keyframes marquee { to { transform: translateX(-50%); } }
 .marquee { animation: marquee 38s linear infinite; }
+@keyframes marquee-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.marquee-r { animation: marquee-r 45s linear infinite; }
+.marquee-slow { animation: marquee 70s linear infinite; }
 
 /* ── hero: 6 photos, 6 s each, crossfade + slow Ken Burns, all CSS ── */
 .hero-slide { opacity: 0; will-change: opacity, transform; animation: kb-a 36s linear infinite; }
@@ -99,7 +102,7 @@ html[lang='bn'] body { line-height: 1.7; }
 
 @media (prefers-reduced-motion: reduce) {
   html:not(.lenis) { scroll-behavior: auto; }
-  .blink-dot, .blink-text, .btn-pulse, .marquee, .hero-bar > i { animation: none; }
+  .blink-dot, .blink-text, .btn-pulse, .marquee, .marquee-r, .marquee-slow, .hero-bar > i { animation: none; }
   .hero-slide { animation: none; }
   .hero-slide:nth-child(1) { opacity: 1; }
 }
