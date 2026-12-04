@@ -25,3 +25,8 @@
 /54th-reunion.ics
   Content-Type: text/calendar; charset=utf-8
   Content-Disposition: attachment; filename="54th-Veterinary-Reunion.ics"
+
+/mail/*
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=2592000
