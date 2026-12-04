@@ -17,6 +17,7 @@ export default defineConfig({
         notfound: resolve(__dirname, '404.html'),
         register: resolve(__dirname, 'register.html'),
         sponsor: resolve(__dirname, 'sponsor.html'),
+        songs: resolve(__dirname, 'songs.html'),
         ...Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])),
       },
     },
