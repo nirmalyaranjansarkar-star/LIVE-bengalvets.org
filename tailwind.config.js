@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 // v4 palette: "Belgachia heritage" — sandstone canvas, BVC brick red, marigold accent, warm kohl dark.
 export default {
-  content: ['./index.html', './register.html', './songs.html', './src/**/*.{ts,tsx}'],
+  content: ['./index.html', './register.html', './songs.html', './finance.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {

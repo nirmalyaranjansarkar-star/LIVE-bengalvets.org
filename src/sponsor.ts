@@ -52,27 +52,34 @@ const render=()=>{
 $("items").addEventListener("input",render);$("items").addEventListener("change",render);
 $("items").addEventListener("click",e=>{const it=e.target.closest(".item");if(!it||e.target.closest("input,select,label,.extra"))return;const cb=$("c_"+it.dataset.id);cb.checked=!cb.checked;render();});
 $("paid").addEventListener("input",()=>$("paid").dataset.touched=1);
-$("matter").addEventListener("change",()=>$("artBox").hidden=$("matter").value!=="Upload now");
 $("slip").addEventListener("click",()=>$("slip").classList.toggle("open"));
 $("pdate").max=new Date().toISOString().slice(0,10);
 const toB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:String(r.result).split(",")[1]});r.onerror=no;r.readAsDataURL(f);});
+const MB=1024*1024;
+const checkLogo=()=>{const f=$("logo").files[0];if(f&&f.size>2*MB){$("logo").value="";$("err").textContent="The logo is over 2 MB. Please choose a smaller file.";}};
+$("logo").addEventListener("change",checkLogo);
+$("ads").addEventListener("change",()=>{const fs=[...$("ads").files];let msg="";
+ if(fs.length>5)msg="Please choose up to 5 files.";else if(fs.some(f=>f.size>5*MB))msg="One file is over 5 MB. Please choose smaller files.";
+ if(msg){$("ads").value="";$("adsNote").textContent=msg;$("adsNote").classList.add("bad");}else{$("adsNote").textContent=fs.length?fs.length+" file(s) attached: "+fs.map(f=>f.name).join(", "):"";$("adsNote").classList.remove("bad");}});
 $("drop").addEventListener("click",()=>$("shot").click());
 $("shot").addEventListener("change",()=>{const f=$("shot").files[0];const d=$("drop");if(!f)return;if(f.size>5*1024*1024){d.textContent="File is over 5 MB. Please attach a smaller one.";d.classList.remove("has");$("shot").value="";return;}d.textContent="Attached: "+f.name;d.classList.add("has");});
 $("f").addEventListener("submit",async e=>{
  e.preventDefault();$("err").textContent="";
  const need=["org","person","phone","email","addr","mode","paid","pdate","utr"];let bad=[];
  need.forEach(id=>{const el=$(id);const ok=el.checkValidity()&&String(el.value).trim();el.classList.toggle("bad",!ok);if(!ok)bad.push(el.previousElementSibling?.textContent.replace("*","").trim()||id);});
+ const ab=$("about");const abOk=ab.value.trim().length>=20;ab.classList.toggle("bad",!abOk);if(!abOk)bad.push("about your company (a few lines)");
  if(!chosen().length)bad.push("at least one item");
  if(!$("shot").files[0]){bad.push("payment screenshot");$("drop").classList.add("bad");}else $("drop").classList.remove("bad");
  if(!$("agree").checked||!$("agree2").checked)bad.push("both confirm boxes");
  if(bad.length){$("err").textContent="Please fill: "+bad.join(", ")+".";return;}
  const ref="BVR54-SP-"+Date.now().toString(36).toUpperCase().slice(-6);
- const data={ref,submitted:new Date().toISOString()};need.concat(["kind","desig","gst","pan","matter"]).forEach(id=>data[id]=$(id).value.trim());
+ const data={ref,submitted:new Date().toISOString()};need.concat(["kind","desig","gst","pan","matter","about"]).forEach(id=>data[id]=$(id).value.trim());
  data.items=chosen();data.total=data.items.reduce((s,x)=>s+x.amount,0);
  const btn=e.submitter||document.querySelector(".btn");btn.disabled=true;btn.textContent="Sending…";
  try{
   data.screenshot=await toB64($("shot").files[0]);
-  if($("matter").value==="Upload now"&&$("art").files[0])data.artwork=await toB64($("art").files[0]);
+  if($("logo").files[0])data.logo=await toB64($("logo").files[0]);
+  const ads=[...$("ads").files].slice(0,5);if(ads.length){data.ads=await Promise.all(ads.map(toB64));data.artwork=data.ads[0];}
   if(ENDPOINT){const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});const j=await r.json();if(!j.ok)throw new Error(j.error||"Server error");}
   $("f").innerHTML=`<section class="card done"><h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
   window.scrollTo({top:0,behavior:"smooth"});

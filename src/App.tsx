@@ -7,6 +7,7 @@ import {
   site, logos, fees, addOnFees, officeBearers, subCommittees, programme, lastReunion, sponsorTiers, sponsors, gallery, videos, heroSlides,
 } from './content';
 import { Shell, Logo, ease, tap, REGISTER } from './shell';
+import { SponsorStrips } from './sponsor-strips';
 import { useLang, bnDigits, type Lang } from './i18n';
 
 const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } };
@@ -452,9 +453,7 @@ function Sponsors() {
   return (
     <Section id="sponsors" className="!pt-0">
       <Heading n="09" kicker={s.spKicker} title={s.spTitle} aside={s.spText} />
-      {sponsors.length > 0 && (
-        <motion.div variants={item} className="mb-8 flex flex-wrap items-center gap-8">{sponsors.map((sp) => <img key={sp.name} src={sp.logo} alt={sp.name} className="h-14 w-auto" loading="lazy" />)}</motion.div>
-      )}
+      <SponsorStrips />
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {sponsorTiers.map((t) => (
           <motion.a key={t.name} href="/sponsor" variants={item} {...tap} className="card group block p-7">

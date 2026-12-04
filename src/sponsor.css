@@ -209,3 +209,7 @@ html{scroll-behavior:smooth;scroll-padding-top:70px}
 .faq summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font:700 22px/1 Fraunces,Georgia,serif;color:var(--brick);transition:transform .25s cubic-bezier(.16,1,.3,1)}
 .faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
 .faq details p{margin:0 0 16px;color:var(--mute)}
+.grid .full{grid-column:1/-1}
+.hint{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink-2,#5b5046)}
+.hint.bad{color:var(--brick)}
+input[type=file]{padding:8px;background:transparent}

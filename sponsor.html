@@ -195,12 +195,15 @@
  </section>
 
  <section class="card">
-  <h2><span class="step">3</span>Advertisement matter</h2>
+  <h2><span class="step">3</span>About you and your advertisement</h2>
   <div class="grid">
+   <div class="full"><label for="about">About your company: what you do, and what you want to promote or advertise *</label><textarea id="about" name="about" rows="4" minlength="20" maxlength="1500" required placeholder="For example: We make feed supplements for dairy cattle. We want to show our new calf starter to veterinarians."></textarea></div>
    <div><label for="matter">Artwork</label><select id="matter" name="matter"><option>Will send by e-mail</option><option>Upload now</option><option>Not needed (no advertisement)</option></select></div>
-   <div id="artBox" hidden><label for="art">Artwork file (PDF, JPG or PNG, up to 10 MB)</label><input id="art" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>
+   <div class="full"><label for="logo">Company logo (optional · PNG, JPG, SVG or WebP, up to 2 MB)</label><input id="logo" type="file" accept=".png,.jpg,.jpeg,.svg,.webp">
+    <p class="hint">Why we ask: we thank every sponsor on the reunion website. Your logo will move slowly in the <b>“We are thankful to our sponsors”</b> band at the top of the home page and in the <b>“54th Reunion sponsored by”</b> carousel. We will tell you when it is up.</p></div>
+   <div class="full"><label for="ads">Advertisement material (optional · flex, banner or page designs · up to 5 files · PDF, JPG or PNG · up to 5 MB each)</label><input id="ads" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"><p class="hint" id="adsNote"></p></div>
   </div>
-  <p class="lead mt12">Send print-ready artwork (300 dpi, CMYK, PDF or JPG) to <b>sponsorship@bengalvets.org</b>. Exhibition stall: 8 × 10 ft. Banner: 7 × 3 ft.</p>
+  <p class="lead mt12">Print-ready artwork: 300 dpi, CMYK, PDF or JPG. You can also send it to <b>sponsorship@bengalvets.org</b>. Exhibition stall: 8 × 10 ft. Banner: 7 × 3 ft.</p>
  </section>
 
  <section class="card">
