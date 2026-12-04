@@ -347,6 +347,7 @@ function Song() {
             <div className="min-w-0 flex-1">
               <p className="font-display text-2xl font-medium">{name}</p>
               {url ? <audio controls preload="none" src={url} className="mt-3 w-full" /> : <p className="mt-1 text-ink-mute">{s.releasing}</p>}
+              {url && <a href="/songs" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brick-500 hover:text-brick-700">{s.songPage} <ArrowRight size={14} /></a>}
             </div>
           </motion.div>
         ))}

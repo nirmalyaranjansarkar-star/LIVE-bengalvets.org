@@ -7,7 +7,7 @@ export const t = {
   en: {
     registerYourself: 'Register Yourself',
     register: 'Register',
-    nav: { about: 'About', venue: 'Venue', programme: 'Programme', fees: 'Fees', sponsor: 'Sponsor', committee: 'Committee', gallery: 'Gallery', videos: 'Videos', reach: 'How to reach', contact: 'Contact' },
+    nav: { about: 'About', venue: 'Venue', programme: 'Programme', fees: 'Fees', sponsor: 'Sponsor', committee: 'Committee', gallery: 'Gallery', songs: 'Songs', videos: 'Videos', reach: 'How to reach', contact: 'Contact' },
     barText: '54th Reunion · Sunday, 10th January 2027 · Belgachia',
     heroKicker: 'Homecoming · Since 1893',
     heroTitle1: 'The 54th Reunion of',
@@ -51,6 +51,7 @@ export const t = {
     themeSong: 'Theme Song',
     jingle: 'Jingle',
     releasing: 'Releasing soon',
+    songPage: 'Lyrics, sing-along and MP3 download',
     galKicker: 'Memories & campus',
     galTitle: 'Gallery',
     showAll: (n: number) => `Show all ${n} photos`,
@@ -95,7 +96,7 @@ export const t = {
   bn: {
     registerYourself: 'নাম নথিভুক্ত করুন',
     register: 'রেজিস্ট্রেশন',
-    nav: { about: 'পরিচিতি', venue: 'স্থান', programme: 'অনুষ্ঠান', fees: 'ফি', sponsor: 'স্পনসর', committee: 'কমিটি', gallery: 'গ্যালারি', videos: 'ভিডিও', reach: 'কীভাবে পৌঁছাবেন', contact: 'যোগাযোগ' },
+    nav: { about: 'পরিচিতি', venue: 'স্থান', programme: 'অনুষ্ঠান', fees: 'ফি', sponsor: 'স্পনসর', committee: 'কমিটি', gallery: 'গ্যালারি', songs: 'গান', videos: 'ভিডিও', reach: 'কীভাবে পৌঁছাবেন', contact: 'যোগাযোগ' },
     barText: '৫৪তম পুনর্মিলন · রবিবার, ১০ জানুয়ারি ২০২৭ · বেলগাছিয়া',
     heroKicker: 'ঘরে ফেরা · ১৮৯৩ থেকে',
     heroTitle1: 'প্রাক্তন ও বর্তমান ছাত্রছাত্রীদের',
@@ -139,6 +140,7 @@ export const t = {
     themeSong: 'থিম সং',
     jingle: 'জিঙ্গল',
     releasing: 'শীঘ্রই আসছে',
+    songPage: 'গানের কথা, সঙ্গে গাওয়া আর MP3 ডাউনলোড',
     galKicker: 'স্মৃতি ও ক্যাম্পাস',
     galTitle: 'গ্যালারি',
     showAll: (n: number) => `সব ${n}টি ছবি দেখুন`,

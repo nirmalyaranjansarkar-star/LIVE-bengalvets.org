@@ -64,7 +64,7 @@ function Header({ overHero }: { overHero: boolean }) {
   const solid = scrolled || menu || !overHero;
   const nav: [string, string][] = [
     [s.nav.about, '/#about'], [s.nav.venue, '/#venue'], [s.nav.fees, '/#fees'], [s.nav.sponsor, '/sponsor'], [s.nav.committee, '/#committee'],
-    [s.nav.gallery, '/#gallery'], [s.nav.videos, '/#videos'], [s.nav.reach, '#reach'],
+    [s.nav.gallery, '/#gallery'], [s.nav.songs, '/songs'], [s.nav.videos, '/#videos'], [s.nav.reach, '#reach'],
   ];
   return (
     <header className="fixed inset-x-0 top-0 z-40">

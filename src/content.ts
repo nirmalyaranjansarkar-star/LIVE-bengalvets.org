@@ -41,7 +41,7 @@ export const site = {
   // Paste the Google Form / Easebuzz link here when ready. Empty = "opens shortly" pop-up.
   registrationUrl: '',
   // Paste audio links (mp3) here when the songs are ready. Empty = "Releasing soon".
-  themeSongUrl: '',
+  themeSongUrl: '/audio/fire-aay-belgachia-54th-reunion-theme.mp3',
   jingleUrl: '',
 };
 
