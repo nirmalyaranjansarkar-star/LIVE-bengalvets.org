@@ -18,6 +18,7 @@ export default defineConfig({
         register: resolve(__dirname, 'register.html'),
         sponsor: resolve(__dirname, 'sponsor.html'),
         songs: resolve(__dirname, 'songs.html'),
+        finance: resolve(__dirname, 'finance.html'),
         ...Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])),
       },
     },
