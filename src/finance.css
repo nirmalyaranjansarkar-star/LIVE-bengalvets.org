@@ -2,7 +2,9 @@
 @import '@fontsource/manrope/latin-600.css';
 @import '@fontsource/manrope/latin-700.css';
 @import '@fontsource/fraunces/latin-600.css';
-body{margin:0;background:#f2e8d5;color:#2b2019}
+body{margin:0;color:#2b2019;background:#f3e7d0;
+  background-image:radial-gradient(900px 500px at 0% 0%,rgba(245,185,66,.28),transparent 60%),radial-gradient(800px 600px at 100% 30%,rgba(31,122,122,.12),transparent 60%),radial-gradient(900px 700px at 0% 90%,rgba(138,63,116,.10),transparent 60%);
+  background-attachment:fixed}
 .fin{
   --paper:#f6f1e6; --card:#fbf8f1; --ink:#2a251f; --ink-2:#5f574c; --ink-3:#6e6457;
   --line:#e6dece; --track:#ece4d4;
@@ -14,7 +16,7 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 }
 .fin{
   max-width:780px;margin:0 auto;padding:132px 16px 56px;color:var(--ink);background:transparent;
-  font:16px/1.6 Manrope,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font:16px/1.65 Manrope,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (min-width:720px){.fin{padding:150px 24px 72px}}
 .fin *{box-sizing:border-box}
@@ -40,7 +42,7 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 .fin .kpi span{display:block}
 /* accounts */
 .fin .acard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 8px;margin:0 0 12px}
-.fin .acard h3{font:600 19px/1.3 Fraunces,Georgia,serif;margin:2px 0 12px}
+.fin .acard h3{font:600 19px/1.3 Fraunces,"Noto Serif Bengali",Georgia,serif;margin:2px 0 12px}
 .fin .agrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
 .fin .steps{list-style:decimal;margin:0 0 8px;padding-left:20px;color:var(--ink-2);font-size:15px}
 .fin .steps li{margin:4px 0}
@@ -50,7 +52,7 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 .fin .modal[open]{animation:fin-pop .35s var(--ease)}
 @keyframes fin-pop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 .fin .mbox{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px 16px;box-shadow:0 30px 60px -30px rgba(40,25,10,.6)}
-.fin .mbox h3{font:600 24px/1.2 Fraunces,Georgia,serif;margin:4px 0 8px;padding-right:30px}
+.fin .mbox h3{font:600 24px/1.2 Fraunces,"Noto Serif Bengali",Georgia,serif;margin:4px 0 8px;padding-right:30px}
 .fin .mbox .x{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:22px;line-height:1;cursor:pointer}
 .fin .mbox .mini{margin:12px 0 4px}
 .fin .mfoot{border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
@@ -61,7 +63,7 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 /* masthead */
 .fin .mast{padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .fin .kick{margin:0;font:600 12px/1.4 Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-.fin h1{font:600 clamp(30px,6.4vw,46px)/1.08 Fraunces,Georgia,serif;letter-spacing:-.015em;margin:.35rem 0 .55rem;color:var(--ink)}
+.fin h1{font:600 clamp(30px,6.4vw,46px)/1.08 Fraunces,"Noto Serif Bengali",Georgia,serif;letter-spacing:-.015em;margin:.35rem 0 .55rem;color:var(--ink)}
 .fin .lede{margin:0;color:var(--ink-2);font-size:17px}
 .fin .stamp{margin:.9rem 0 0;font-size:13px;color:var(--ink-3)}
 .fin .stamp b{color:var(--ink-2);font-weight:600}
@@ -69,7 +71,7 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 /* sections */
 .fin .sec{padding:34px 0 6px;border-bottom:1px solid var(--line)}
 .fin .sec:last-child{border-bottom:0}
-.fin h2{font:600 clamp(22px,4.4vw,28px)/1.2 Fraunces,Georgia,serif;margin:0 0 .25rem;letter-spacing:-.01em}
+.fin h2{font:600 clamp(22px,4.4vw,28px)/1.2 Fraunces,"Noto Serif Bengali",Georgia,serif;margin:0 0 .25rem;letter-spacing:-.01em}
 .fin .hint{margin:0 0 1.1rem;color:var(--ink-2);font-size:15px}
 .fin .num{font-variant-numeric:tabular-nums}
 
@@ -81,14 +83,14 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 .fin .hero{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 18px 18px;margin-top:22px;
   box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px -18px rgba(70,50,20,.25)}
 .fin .hero-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
-.fin .big{font:600 clamp(38px,10vw,58px)/1 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.fin .big{font:600 clamp(38px,10vw,58px)/1 Fraunces,"Noto Serif Bengali",Georgia,serif;letter-spacing:-.02em}
 .fin .big small{font:500 15px/1.3 Manrope,sans-serif;color:var(--ink-2);display:block;margin-top:.45rem;letter-spacing:0}
 .fin .days{flex:none;text-align:center;width:88px}
 .fin .days svg{width:88px;height:88px;display:block}
 .fin .days .lab{font-size:12px;color:var(--ink-3);margin-top:2px}
 .fin .ring-bg{fill:none;stroke:var(--track);stroke-width:7}
 .fin .ring-fg{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s var(--ease)}
-.fin .ring-txt{font:600 26px Fraunces,Georgia,serif;fill:var(--ink)}
+.fin .ring-txt{font:600 26px Fraunces,"Noto Serif Bengali",Georgia,serif;fill:var(--ink)}
 .fin .ring-sub{font:600 9px Manrope,sans-serif;fill:var(--ink-3);letter-spacing:.08em}
 
 /* the main bar: received | promised | rest (2px gaps, rounded ends) */
@@ -102,7 +104,7 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 .fin .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media (min-width:560px){.fin .kpis{grid-template-columns:repeat(4,1fr)}}
 .fin .kpi{background:var(--paper);border-radius:10px;padding:10px 12px}
-.fin .kpi b{display:block;font:600 20px/1.2 Fraunces,Georgia,serif}
+.fin .kpi b{display:block;font:600 20px/1.2 Fraunces,"Noto Serif Bengali",Georgia,serif}
 .fin .kpi span{font-size:12.5px;color:var(--ink-2)}
 
 /* rows with small bars */
@@ -123,11 +125,11 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 /* ranking */
 .fin .rank{display:grid;grid-template-columns:34px 1fr auto;gap:2px 10px;padding:13px 2px;border-bottom:1px dashed var(--line);align-items:center}
 .fin .rank:last-child{border-bottom:0}
-.fin .medal{font:600 15px Fraunces,Georgia,serif;color:var(--ink-3);text-align:center}
+.fin .medal{font:600 15px Fraunces,"Noto Serif Bengali",Georgia,serif;color:var(--ink-3);text-align:center}
 .fin .medal.m1,.fin .medal.m2,.fin .medal.m3{font-size:20px}
 .fin .rank .nm{font-weight:600;line-height:1.3}
 .fin .rank .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--ink-3)}
-.fin .rank .pc{font:600 20px Fraunces,Georgia,serif;text-align:right}
+.fin .rank .pc{font:600 20px Fraunces,"Noto Serif Bengali",Georgia,serif;text-align:right}
 .fin .rank .mini,.fin .rank .s{grid-column:2/-1}
 .fin .rank .s{font-size:13px;color:var(--ink-2)}
 
@@ -157,7 +159,7 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 /* detail card */
 .fin .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 6px;animation:fin-fade .45s var(--ease)}
 @keyframes fin-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.fin .card h3{font:600 21px/1.25 Fraunces,Georgia,serif;margin:0 0 4px}
+.fin .card h3{font:600 21px/1.25 Fraunces,"Noto Serif Bengali",Georgia,serif;margin:0 0 4px}
 .fin .dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:12px 0}
 .fin .dl dt{color:var(--ink-3);font-size:14px}
 .fin .dl dd{margin:0;font-weight:600}
@@ -172,9 +174,105 @@ body{margin:0;background:#f2e8d5;color:#2b2019}
 .fin .sbar .v{font-weight:600;font-size:14px;text-align:right;white-space:nowrap}
 
 .fin .empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--r);padding:16px;color:var(--ink-2);margin:0 0 10px}
-.fin .closed{font:600 22px/1.4 Fraunces,Georgia,serif;text-align:center;padding:60px 10px}
+.fin .closed{font:600 22px/1.4 Fraunces,"Noto Serif Bengali",Georgia,serif;text-align:center;padding:60px 10px}
 
 .fin .foot-note{margin:0 0 .6rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;font-size:15px}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
 /* view only: nothing to print */
+
+
+/* ================= colour + Bengali refresh (Dec 2026) ================= */
+/* each section has its own colour (--a); tints are mixed from it */
+.fin .c-streams{--a:#9c6200}.fin .c-team{--a:#1c7272}.fin .c-promises{--a:#b0482a}.fin .c-paid{--a:#1f7a52}.fin .c-sectors{--a:#4655a6}
+.fin .c-waiting{--a:#8a3f74}.fin .c-find{--a:#3d5a6c}.fin .c-accounts{--a:#24507a}.fin .c-budget{--a:#5f6d1f}
+.fin [class*=" c-"]{--ad:color-mix(in srgb,var(--a) 78%,#000);--at:color-mix(in srgb,var(--a) 9%,#fffdf8);--al:color-mix(in srgb,var(--a) 24%,#e8dfcf)}
+html[lang="bn"] .fin{line-height:1.75}
+html[lang="bn"] .fin .kick{letter-spacing:.02em;text-transform:none;font-size:13px}
+html[lang="bn"] .fin h1{letter-spacing:0;line-height:1.25}
+html[lang="bn"] .fin h2{letter-spacing:0;line-height:1.35}
+
+/* masthead: rangoli ribbon, title, big language switch */
+.fin .mast{border-bottom:0;padding-bottom:6px;position:relative}
+.fin .mast::before{content:"";display:block;height:6px;border-radius:6px;margin:0 0 16px;
+  background:linear-gradient(90deg,#9c6200 0 11%,#1c7272 11% 22%,#b0482a 22% 33%,#1f7a52 33% 44%,#4655a6 44% 55%,#8a3f74 55% 66%,#3d5a6c 66% 77%,#24507a 77% 88%,#5f6d1f 88%)}
+.fin .mast-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
+.fin .mast .kick{color:#7a4a12}
+.fin .lang{display:inline-flex;padding:4px;border-radius:999px;background:#2a1d17;box-shadow:0 8px 22px -10px rgba(42,29,23,.7),0 0 0 1px rgba(255,255,255,.06) inset}
+.fin .lang button{border:0;background:transparent;color:#f3e2d6;font-weight:700;font-size:15px;min-height:40px;padding:0 18px;border-radius:999px;cursor:pointer;
+  transition:background .25s var(--ease),color .25s var(--ease),transform .15s var(--ease)}
+.fin .lang button[data-lang="bn"]{font-family:"Noto Sans Bengali",Manrope,sans-serif;font-size:16px}
+.fin .lang button:hover{color:#fff}
+.fin .lang button:active{transform:scale(.96)}
+.fin .lang button[aria-pressed="true"]{background:#f5b942;color:#2a1d17;box-shadow:0 2px 8px -2px rgba(245,185,66,.7)}
+.fin .lang button:focus-visible{outline:2px solid #f5b942;outline-offset:2px}
+.fin .tip{display:inline-block;margin:.9rem 0 0;padding:6px 12px;border-radius:12px;background:rgba(245,185,66,.22);border:1px solid rgba(156,98,0,.25);font-size:14px;color:#4a3410}
+.fin .tip u{text-decoration-color:#b0482a;text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* sticky section chips: numbered, each in its section colour; the one on screen fills */
+.fin .jump{top:96px;padding-top:12px;padding-bottom:12px;margin-top:10px;background:linear-gradient(#f3e7d0 78%,rgba(243,231,208,0))}
+.fin .jump .tab{display:inline-flex;align-items:center;gap:7px;padding:5px 14px 5px 5px;background:#fffdf8;color:var(--ad);border-color:var(--al);box-shadow:0 2px 6px -4px rgba(60,40,20,.4)}
+.fin .jump .tab i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--a);color:#fff;font-size:12.5px;font-weight:700}
+.fin .jump .tab[aria-current="true"]{background:var(--a);border-color:var(--a);color:#fff;transform:translateY(-1px);box-shadow:0 8px 16px -8px var(--a)}
+.fin .jump .tab[aria-current="true"] i{background:#fff;color:var(--a)}
+
+/* in short */
+.fin .inshort{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:#fffdf8;border:1px solid #ead9b8;border-left:6px solid #f5b942;font-size:16.5px;
+  box-shadow:0 10px 24px -20px rgba(70,50,20,.6)}
+.fin .inshort .tg{color:#1f7a52}
+.fin .inshort .tb{color:#b0482a}
+
+/* hero: dark warm card */
+.fin .hero{position:relative;overflow:hidden;color:#fff;border:0;border-radius:22px;padding:22px 18px 18px;margin-top:16px;
+  background:radial-gradient(500px 260px at 100% 0%,rgba(245,185,66,.35),transparent 60%),linear-gradient(140deg,#2e1822 0%,#5c2620 55%,#8a3a24 100%);
+  box-shadow:0 24px 50px -26px rgba(60,20,10,.75)}
+.fin .hero .cap{display:block;font:700 12.5px/1.3 Manrope,"Noto Sans Bengali",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f5c66a;margin-bottom:8px}
+html[lang="bn"] .fin .hero .cap{letter-spacing:.02em;font-size:14px}
+.fin .hero .big{color:#fff}
+.fin .hero .big small{color:#f3e2d6}
+.fin .hero .big small b{color:#fff}
+.fin .hero .pcg{display:inline-block;background:#f5b942;color:#2a1d17;border-radius:999px;padding:0 9px;font-weight:800}
+.fin .hero .ring-bg{stroke:rgba(255,255,255,.16)}
+.fin .hero .ring-fg{stroke:#f5b942}
+.fin .hero .ring-txt{fill:#fff}
+.fin .hero .ring-sub{fill:#f5c66a}
+.fin .hero .days .lab{color:#f3e2d6}
+.fin .hero .bar{height:18px}
+.fin .hero .bar .g{background:#4fd08f}.fin .hero .bar .p{background:#f5b942}.fin .hero .bar .e{background:rgba(255,255,255,.16)}
+.fin .hero .legend{color:#f3e2d6}
+.fin .hero .dot.g{background:#4fd08f}.fin .hero .dot.p{background:#f5b942}.fin .hero .dot.e{background:rgba(255,255,255,.22);box-shadow:none}
+.fin .hero .kpi{position:relative;background:rgba(255,255,255,.09);color:#fff;border-top:3px solid var(--k);padding:12px 12px 10px;border-radius:14px;backdrop-filter:blur(4px)}
+.fin .hero .kpi.k1{--k:#f5c66a}.fin .hero .kpi.k2{--k:#f5b942}.fin .hero .kpi.k3{--k:#4fd08f}.fin .hero .kpi.k4{--k:#ff9a7a}
+.fin .hero .kpi .ki{font-size:20px;line-height:1;margin-bottom:6px}
+.fin .hero .kpi b{color:#fff}
+.fin .hero .kpi span:last-child{color:#f3e2d6}
+.fin .hero button.kpi:hover{background:rgba(255,255,255,.16);box-shadow:0 12px 24px -14px rgba(0,0,0,.6)}
+.fin .hero button.kpi:focus-visible{outline:2px solid #f5b942;outline-offset:2px}
+
+/* sections: coloured cards with a numbered head */
+.fin .sec{background:#fffdf8;border:1px solid var(--al);border-radius:22px;margin:22px 0;padding:0 0 8px;overflow:hidden;
+  box-shadow:0 18px 40px -30px rgba(70,50,20,.55);scroll-margin-top:160px}
+.fin .sec:last-child{border-bottom:1px solid var(--al)}
+.fin .sec-head{display:flex;gap:12px;align-items:flex-start;padding:16px 16px 14px;border-top:6px solid var(--a);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--a) 17%,#fffdf8),var(--at))}
+.fin .sec-head .badge{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--a);color:#fff;font:700 17px/1 Manrope,"Noto Sans Bengali",sans-serif;
+  box-shadow:0 6px 14px -6px var(--a)}
+.fin .sec-head .ico{flex:none;font-size:26px;line-height:36px}
+.fin .sec-head h2{color:var(--ad);margin:2px 0 4px}
+.fin .sec-head .hint{margin:0;color:#4f463b}
+.fin .sec-body{padding:10px 16px 6px}
+@media (min-width:720px){.fin .sec-head{padding:20px 22px 16px}.fin .sec-body{padding:12px 22px 8px}}
+.fin .sec .row,.fin .sec .rank{border-bottom-color:var(--al)}
+.fin .sec .tap:hover,.fin .sec .sbar:hover{background:var(--at)}
+.fin .sec .lnk:hover{color:var(--a);text-decoration-color:var(--a)}
+.fin .sec .more{color:var(--a)}
+.fin .sec .tab[aria-pressed="true"]{background:var(--a);border-color:var(--a);color:#fff}
+.fin .sec .sel:focus-visible{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 22%,transparent)}
+.fin .sec .card,.fin .sec .acard,.fin .sec .empty{background:var(--at);border-color:var(--al)}
+.fin .sec .kpi.still{background:#fffdf8;border:1px solid var(--al)}
+.fin .sec .acard h3,.fin .sec .card h3{color:var(--ad)}
+.fin .rank .pc{color:var(--ad)}
+.fin .rv{transform:translateY(18px)}
+.fin .foot-note{margin-top:26px;border-left:6px solid #8a3f74;background:#fffdf8}
+.fin .sec .mini .e{background:color-mix(in srgb,var(--a) 12%,#efe7d8)}
+.fin .row.tap{border-radius:0}

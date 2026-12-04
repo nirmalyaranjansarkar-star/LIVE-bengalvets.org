@@ -309,7 +309,7 @@ function Frame({ children, overHero, hideFloating }: { children: ReactNode; over
 /* Header + footer only, for pages that draw their own body (the finance page). The footer is portalled
    into a slot after the page so nothing above it moves when this mounts. */
 export function SiteChrome({ footEl }: { footEl: HTMLElement }) {
-  return <LangProvider><ChromeInner footEl={footEl} /></LangProvider>;
+  return <LangProvider storageKey="lang-fin" fallback="bn"><ChromeInner footEl={footEl} /></LangProvider>;
 }
 function ChromeInner({ footEl }: { footEl: HTMLElement }) {
   useSmoothScroll();

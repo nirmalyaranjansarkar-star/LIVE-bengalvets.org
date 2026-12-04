@@ -221,17 +221,27 @@ export type Dict = (typeof t)['en'];
 const LangCtx = createContext<{ lang: Lang; s: Dict; setLang: (l: Lang) => void }>({ lang: 'en', s: t.en, setLang: () => {} });
 export const useLang = () => useContext(LangCtx);
 
-function readLang(): Lang {
-  try { const v = localStorage.getItem('lang'); return v === 'bn' ? 'bn' : 'en'; } catch { return 'en'; }
+function readLang(key: string, fallback: Lang): Lang {
+  try { const v = localStorage.getItem(key); return v === 'bn' ? 'bn' : v === 'en' ? 'en' : fallback; } catch { return fallback; }
 }
 
-export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(readLang);
+/* storageKey/fallback let one page (finance) keep its own default (Bengali).
+   A 'site-lang' window event keeps the header switch and the page switch in step. */
+export function LangProvider({ children, storageKey = 'lang', fallback = 'en' }: { children: ReactNode; storageKey?: string; fallback?: Lang }) {
+  const [lang, setLangState] = useState<Lang>(() => readLang(storageKey, fallback));
   useEffect(() => { document.documentElement.lang = lang === 'bn' ? 'bn' : 'en'; }, [lang]);
-  const setLang = (l: Lang) => { setLangState(l); try { localStorage.setItem('lang', l); } catch { /* ignore */ } };
+  useEffect(() => {
+    const on = (e: Event) => { const l = (e as CustomEvent<Lang>).detail; if (l === 'bn' || l === 'en') setLangState(l); };
+    window.addEventListener('site-lang', on);
+    return () => window.removeEventListener('site-lang', on);
+  }, []);
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    try { localStorage.setItem(storageKey, l); } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent('site-lang', { detail: l }));
+  };
   return <LangCtx.Provider value={{ lang, s: t[lang] as Dict, setLang }}>{children}</LangCtx.Provider>;
 }
 
-// Bengali digits for numbers shown in Bengali
 export const bnDigits = (v: string | number, lang: Lang) =>
   lang === 'bn' ? String(v).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : String(v);
