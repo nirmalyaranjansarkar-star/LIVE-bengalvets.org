@@ -1,47 +1,100 @@
 import { DATA } from './finance-data';
+import { BN } from './finance-bn';
 import type { Company, Liaison } from './finance-types';
 
 /* bengalvets.org/finance — Sub-committee: Finance, Accounts & Audit.
-   Plain DOM inside the site's React shell (header + footer). Data comes from src/finance-data.ts,
-   made twice a day by the sponsor database script. No network calls. */
+   Plain DOM inside the site's header + footer. Bengali by default, English on the switch.
+   Data comes from src/finance-data.ts, made twice a day by the sponsor database script. No network calls. */
 
 const DAY = 86400000;
+export type Lang = 'bn' | 'en';
+const KEY = 'lang-fin';
+export const readFinLang = (): Lang => { try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'bn'; } catch { return 'bn'; } };
+let lang: Lang = readFinLang();
+
+/* ---------- words ---------- */
+const L = (en: string, bn: string) => (lang === 'bn' ? bn : en);
+const DIG = '০১২৩৪৫৬৭৮৯';
+const bd = (s: string) => (lang === 'bn' ? s.replace(/\d/g, (d) => DIG[+d]) : s);
+const tr = (s: string) => {
+  if (lang !== 'bn' || !s) return s;
+  if (BN[s]) return BN[s];
+  const m = s.match(/^(\d+) booked · (\d+) leads$/);
+  if (m) return bd(`${m[1]}টি বুক হয়েছে · ${m[2]}টি কথা চলছে`);
+  return s;
+};
+const MON_BN = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 
 /* ---------- helpers ---------- */
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-const inr = (n: number) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+const inr = (n: number) => bd('₹' + Math.round(n || 0).toLocaleString('en-IN'));
 const lakh = (n: number) => {
-  if (!n) return '₹0';
+  if (!n) return bd('₹0');
   if (Math.abs(n) < 100000) return inr(n);
   const v = n / 100000;
-  return '₹' + (Number.isInteger(v) ? v.toString() : v.toFixed(2).replace(/0$/, '')) + ' L';
+  return bd('₹' + (Number.isInteger(v) ? v.toString() : v.toFixed(2).replace(/0$/, ''))) + L(' L', ' লাখ');
 };
+const num = (n: number) => bd(String(n));
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
-const ordinal = (i: number) => i + (['th', 'st', 'nd', 'rd'][((i % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][i % 100] || 'th');
+const pc = (a: number, b: number) => bd(pct(a, b) + '%');
+const ordinal = (i: number) => (lang === 'bn' ? bd(String(i)) : i + (['th', 'st', 'nd', 'rd'][((i % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][i % 100] || 'th'));
 const istDate = (iso: string) => new Date(iso + 'T00:00:00+05:30').getTime();
 const daysAgo = (iso: string) => (iso ? Math.max(0, Math.floor((Date.now() - istDate(iso)) / DAY)) : -1);
-const nice = (iso: string) => (iso ? new Date(iso + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '');
-const chip = (st: string) => `<span class="chip ${esc(st.replace(/\s/g, ''))}">${esc(st)}</span>`;
+const nice = (iso: string) => {
+  if (!iso) return '';
+  const d = new Date(iso + 'T12:00:00+05:30');
+  return lang === 'bn' ? bd(String(d.getDate())) + ' ' + MON_BN[d.getMonth()] : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+};
+const ago = (d: number) => (d === 0 ? L('today', 'আজ') : lang === 'bn' ? bd(String(d)) + ' দিন' : d === 1 ? '1 day' : d + ' days');
+const updatedText = () => {
+  if (lang !== 'bn') return DATA.updated;
+  const d = new Date(DATA.updatedISO);
+  const ist = new Date(d.getTime() + (330 + d.getTimezoneOffset()) * 60000);
+  const h = ist.getHours(), m = ist.getMinutes();
+  const part = h < 5 ? 'রাত' : h < 12 ? 'সকাল' : h < 16 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
+  return bd(`${ist.getDate()} ${MON_BN[ist.getMonth()]} ${ist.getFullYear()}, ${part} ${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`);
+};
+const chip = (st: string) => `<span class="chip ${esc(st.replace(/[^A-Za-z]/g, ''))}">${esc(tr(st))}</span>`;
 const short = (name: string) => DATA.liaisons.find((l) => l.n === name)?.sh || name.replace(/^Dr\.\s*/, '');
+const nCo = (n: number) => (lang === 'bn' ? bd(n + 'টি সংস্থা') : `${n} ${n === 1 ? 'company' : 'companies'}`);
 /* links inside the page: a company opens its card, a person or a sector opens its list */
 const coLink = (c: Company) => `<button type="button" class="lnk" data-co="${esc(c.id)}">${esc(c.n)}</button>`;
 const personLink = (name: string, label?: string) => name
-  ? `<button type="button" class="lnk soft" data-person="${esc(name)}">${esc(label ?? short(name))}</button>` : '<span class="muted">no contact yet</span>';
-const sectorLink = (s: string) => `<button type="button" class="lnk soft" data-sector="${esc(s)}">${esc(s)}</button>`;
-const go = (id: string, label: string) => `<button type="button" class="lnk" data-go="${esc(id)}">${label}</button>`;
+  ? `<button type="button" class="lnk soft" data-person="${esc(name)}">${esc(label ?? short(name))}</button>` : `<span class="muted">${L('no contact yet', 'যোগাযোগকারী এখনও ঠিক হয়নি')}</span>`;
+const sectorLink = (s: string) => `<button type="button" class="lnk soft" data-sector="${esc(s)}">${esc(tr(s))}</button>`;
 
 /** a 3-part bar: received | promised-not-yet-received | rest. Widths are set later by CSSOM (CSP-safe). */
 const bar = (got: number, prom: number, whole: number, cls = 'mini') => {
   const w = whole || 1;
-  return `<div class="${cls}" role="img" aria-label="${esc(inr(got))} received, ${esc(inr(prom))} promised, of ${esc(inr(whole))}">` +
+  return `<div class="${cls}" role="img" aria-label="${esc(L(`${inr(got)} received, ${inr(prom)} promised, of ${inr(whole)}`, `${inr(whole)}-এর মধ্যে ${inr(prom)} কথা দেওয়া, ${inr(got)} এসেছে`))}">` +
     `<i class="g" data-w="${Math.min(100, (got / w) * 100)}"></i><i class="p" data-w="${Math.min(100, (Math.max(0, prom - got) / w) * 100)}"></i><i class="e"></i></div>`;
 };
+const showAll = (n: number) => L(`Show all ${n}`, `সব ${bd(String(n))}টি দেখুন`);
 /** show the first n rows, with a 'Show all' button for the rest */
 const clip = (rows: string[], n: number) => rows.length <= n
   ? `<div class="rows">${rows.join('')}</div>`
-  : `<div class="clip"><div class="rows">${rows.map((r, i) => (i >= n ? r.replace('<div class="row">', '<div class="row x">') : r)).join('')}</div><button type="button" class="more" data-more="${rows.length}">Show all ${rows.length}</button></div>`;
-const sec = (id: string, title: string, hint: string, body: string) =>
-  `<section class="sec rv" id="${id}"><h2>${title}</h2>${hint ? `<p class="hint">${hint}</p>` : ''}${body}</section>`;
+  : `<div class="clip"><div class="rows">${rows.map((r, i) => (i >= n ? r.replace('<div class="row">', '<div class="row x">') : r)).join('')}</div><button type="button" class="more" data-more="${rows.length}">${showAll(rows.length)}</button></div>`;
+
+/* sections: number, icon, colour class, title, one-line help */
+type Sec = { id: string; icon: string; en: string; bn: string };
+const SECS: Sec[] = [
+  { id: 'streams', icon: '🪙', en: 'Streams', bn: 'আয়ের পথ' },
+  { id: 'team', icon: '🤝', en: 'Team', bn: 'আমাদের দল' },
+  { id: 'promises', icon: '📜', en: 'Promises', bn: 'প্রতিশ্রুতি' },
+  { id: 'paid', icon: '🙏', en: 'Received', bn: 'টাকা এসেছে' },
+  { id: 'sectors', icon: '🧭', en: 'Sectors', bn: 'ক্ষেত্র' },
+  { id: 'waiting', icon: '⏳', en: 'Waiting', bn: 'অপেক্ষায়' },
+  { id: 'find', icon: '🔎', en: 'Find', bn: 'খুঁজুন' },
+  { id: 'accounts', icon: '📒', en: 'Accounts & audit', bn: 'হিসাব ও অডিট' },
+  { id: 'budget', icon: '🧾', en: 'Budget', bn: 'বাজেট' },
+];
+const sec = (id: string, title: string, hint: string, body: string) => {
+  const i = SECS.findIndex((s) => s.id === id);
+  return `<section class="sec rv c-${id}" id="${id}" aria-labelledby="h-${id}">
+    <div class="sec-head"><span class="badge" aria-hidden="true">${bd(String(i + 1))}</span><span class="ico" aria-hidden="true">${SECS[i].icon}</span>
+      <div><h2 id="h-${id}">${title}</h2>${hint ? `<p class="hint">${hint}</p>` : ''}</div></div>
+    <div class="sec-body">${body}</div></section>`;
+};
 const grow = (root: ParentNode) => {
   root.querySelectorAll<HTMLElement>('[data-w]').forEach((el) => {
     const w = parseFloat(el.dataset.w || '0');
@@ -54,17 +107,38 @@ const order = (a: Company, b: Company) => b.p - a.p || STATUS_ORDER.indexOf(a.st
 /** smooth scroll that respects the fixed site header (uses Lenis when the site has it on) */
 function scrollToEl(el: Element) {
   const lenis = (window as any).__lenis;
-  if (lenis) lenis.scrollTo(el, { offset: -128 });
-  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 128, behavior: 'smooth' });
+  if (lenis) lenis.scrollTo(el, { offset: -150 });
+  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 150, behavior: 'smooth' });
+}
+
+/** language switch shared with the site header (the header listens for 'site-lang') */
+export function setFinLang(l: Lang) {
+  try { localStorage.setItem(KEY, l); } catch { /* ignore */ }
+  window.dispatchEvent(new CustomEvent('site-lang', { detail: l }));
 }
 
 export function mountFinance(root: HTMLElement) {
   /* view only: no copy, right-click, drag or print of the figures */
   const stop = (e: Event) => { if (!(e.target instanceof HTMLSelectElement)) e.preventDefault(); };
   ['contextmenu', 'copy', 'cut', 'dragstart'].forEach((t) => root.addEventListener(t, stop));
+  let first = true;
+  const draw = () => { render(root, first); first = false; };
+  window.addEventListener('site-lang', (e) => {
+    const l = (e as CustomEvent).detail as Lang;
+    if (l === lang) return;
+    lang = l;
+    try { localStorage.setItem(KEY, l); } catch { /* ignore */ }
+    const y = window.scrollY;
+    draw();
+    window.scrollTo(0, y);
+  });
+  draw();
+}
 
+function render(root: HTMLElement, first: boolean) {
+  document.documentElement.lang = lang;
   if (Date.now() >= Date.parse(DATA.closes)) {
-    root.innerHTML = '<p class="closed">This page is closed.<br>Thank you for making the 54th Reunion happen. 🌸</p>';
+    root.innerHTML = `<p class="closed">${L('This page is closed.<br>Thank you for making the 54th Reunion happen. 🌸', 'এই পাতা বন্ধ হয়েছে।<br>৫৪তম পুনর্মিলন সফল করার জন্য সবাইকে ধন্যবাদ। 🌸')}</p>`;
     return;
   }
 
@@ -80,83 +154,97 @@ export function mountFinance(root: HTMLElement) {
   const span = Math.max(1, Math.round((event - istDate('2026-11-30')) / DAY));
   const circ = 2 * Math.PI * 38;
 
-  /* --- masthead + section chips --- */
-  const NAV: [string, string][] = [['streams', 'Streams'], ['team', 'Team'], ['promises', 'Promises'], ['paid', 'Received'], ['sectors', 'Sectors'],
-    ['waiting', 'Waiting'], ['find', 'Find a company'], ['accounts', 'Accounts & audit'], ['budget', 'Budget']];
+  /* --- masthead, language switch, section chips --- */
+  const toggle = `<div class="lang" role="group" aria-label="ভাষা / Language">
+      <button type="button" data-lang="bn" aria-pressed="${lang === 'bn'}">বাংলা</button>
+      <button type="button" data-lang="en" aria-pressed="${lang === 'en'}">English</button></div>`;
   const mast = `<header class="mast">
-      <p class="kick">Sub-committee · Finance, Accounts &amp; Audit</p>
-      <h1>Finance, Accounts &amp; Audit</h1>
-      <p class="lede">Where the money for the 54th Reunion comes from, where it stands today, and how it is kept. Tap any name or amount to see more.</p>
-      <p class="stamp">Last updated <b>${esc(DATA.updated)}</b> · updated twice a day, about 9 AM and 4 PM</p>
+      <div class="mast-top"><p class="kick">${L('Sub-committee · Finance, Accounts &amp; Audit', 'সাব-কমিটি · অর্থ, হিসাব ও অডিট')}</p>${toggle}</div>
+      <h1>${L('Finance, Accounts &amp; Audit', 'অর্থ, হিসাব ও অডিট')}</h1>
+      <p class="lede">${L('Where the money for the 54th Reunion comes from, where it stands today, and how it is kept.',
+        '৫৪তম পুনর্মিলনের টাকা কোথা থেকে আসছে, আজ কোথায় দাঁড়িয়ে, আর কীভাবে রাখা হচ্ছে।')}</p>
+      <p class="tip">👆 ${L('Tap any <u>underlined</u> name or amount to see more.', 'যেকোনো <u>দাগ টানা</u> নাম বা টাকার অঙ্কে চাপ দিলে বিস্তারিত দেখা যাবে।')}</p>
+      <p class="stamp">🕘 ${L('Last updated', 'শেষ আপডেট')} <b>${esc(updatedText())}</b> · ${L('updated twice a day, about 9 AM and 4 PM', 'রোজ দু’বার আপডেট হয়, সকাল ৯টা ও বিকেল ৪টে নাগাদ')}</p>
     </header>
-    <nav class="jump" aria-label="On this page">${NAV.map(([id, t]) => `<button type="button" class="tab" data-go="${id}">${t}</button>`).join('')}</nav>`;
+    <nav class="jump" aria-label="${L('On this page', 'এই পাতায়')}">${SECS.map((s, i) => `<button type="button" class="tab c-${s.id}" data-go="${s.id}"><i aria-hidden="true">${bd(String(i + 1))}</i>${L(s.en, s.bn)}</button>`).join('')}</nav>`;
+
+  /* --- in short --- */
+  const short1 = `<p class="inshort"><b>${L('In short:', 'এক কথায়:')}</b> ${L(
+    `we need <b>${lakh(T)}</b>. <b>${lakh(promised)}</b> has been promised so far, and <b class="tg">${lakh(received)}</b> of it is in the bank. <b class="tb">${lakh(left)}</b> is still to be raised, with <b>${daysLeft} days</b> to go.`,
+    `দরকার <b>${lakh(T)}</b>। এখনও পর্যন্ত <b>${lakh(promised)}</b> দেওয়ার কথা পাওয়া গেছে, তার মধ্যে <b class="tg">${lakh(received)}</b> ব্যাঙ্কে এসেছে। আরও <b class="tb">${lakh(left)}</b> তুলতে হবে, হাতে আর <b>${num(daysLeft)} দিন</b>।`)}</p>`;
 
   /* --- 1. hero --- */
-  const hero = `<section class="hero rv" id="glance" aria-label="Fund at a glance">
+  const hero = `<section class="hero rv" id="glance" aria-label="${L('Fund at a glance', 'এক নজরে তহবিল')}">
     <div class="hero-top">
-      <div class="big num">${lakh(promised)}<small>promised so far, out of our target of <b>${lakh(T)}</b> (${pct(promised, T)}%)</small></div>
-      <div class="days" role="img" aria-label="${daysLeft} days to the reunion">
+      <div class="big num"><span class="cap">${L('Promised so far', 'এখনও পর্যন্ত প্রতিশ্রুতি')}</span>${lakh(promised)}<small>${L(`out of our target of <b>${lakh(T)}</b>`, `লক্ষ্য <b>${lakh(T)}</b>-এর মধ্যে`)} · <b class="pcg">${pc(promised, T)}</b></small></div>
+      <div class="days" role="img" aria-label="${L(`${daysLeft} days to the reunion`, `পুনর্মিলনের আর ${num(daysLeft)} দিন বাকি`)}">
         <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="ring-bg" cx="44" cy="44" r="38"/>
           <circle class="ring-fg" id="ring" cx="44" cy="44" r="38" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}"/>
-          <text class="ring-txt" x="44" y="48" text-anchor="middle">${daysLeft}</text><text class="ring-sub" x="44" y="62" text-anchor="middle">DAYS</text></svg>
-        <div class="lab">to 10 January</div>
+          <text class="ring-txt" x="44" y="48" text-anchor="middle">${num(daysLeft)}</text><text class="ring-sub" x="44" y="62" text-anchor="middle">${L('DAYS', 'দিন')}</text></svg>
+        <div class="lab">${L('to 10 January', '১০ জানুয়ারি পর্যন্ত')}</div>
       </div>
     </div>
     ${bar(received, promised, Math.max(T, promised), 'bar')}
-    <div class="legend"><span><i class="dot g"></i>In bank ${lakh(received)}</span><span><i class="dot p"></i>Promised, not yet paid ${lakh(promised - received)}</span><span><i class="dot e"></i>Still to raise ${lakh(left)}</span></div>
+    <div class="legend"><span><i class="dot g"></i>${L('In bank', 'ব্যাঙ্কে এসেছে')} ${lakh(received)}</span><span><i class="dot p"></i>${L('Promised, not yet paid', 'কথা দিয়েছে, এখনও দেয়নি')} ${lakh(promised - received)}</span><span><i class="dot e"></i>${L('Still to raise', 'আরও তুলতে হবে')} ${lakh(left)}</span></div>
     <div class="kpis">
-      <button type="button" class="kpi" data-go="streams"><b class="num">${lakh(T)}</b><span>Our target →</span></button>
-      <button type="button" class="kpi" data-go="promises"><b class="num">${lakh(promised)}</b><span>Promised →</span></button>
-      <button type="button" class="kpi" data-go="paid"><b class="num">${lakh(received)}</b><span>Received in bank →</span></button>
-      <button type="button" class="kpi" data-go="waiting"><b class="num">${lakh(left)}</b><span>Still to raise →</span></button>
+      <button type="button" class="kpi k1" data-go="streams"><span class="ki" aria-hidden="true">🎯</span><b class="num">${lakh(T)}</b><span>${L('Our target', 'আমাদের লক্ষ্য')} →</span></button>
+      <button type="button" class="kpi k2" data-go="promises"><span class="ki" aria-hidden="true">📜</span><b class="num">${lakh(promised)}</b><span>${L('Promised', 'প্রতিশ্রুতি')} →</span></button>
+      <button type="button" class="kpi k3" data-go="paid"><span class="ki" aria-hidden="true">🏦</span><b class="num">${lakh(received)}</b><span>${L('In the bank', 'ব্যাঙ্কে এসেছে')} →</span></button>
+      <button type="button" class="kpi k4" data-go="waiting"><span class="ki" aria-hidden="true">⛰️</span><b class="num">${lakh(left)}</b><span>${L('Still to raise', 'আরও তুলতে হবে')} →</span></button>
     </div>
   </section>`;
 
   /* --- 2. streams --- */
   const sMax = Math.max(...S.map((s) => s.promised), 1);
   const streamGo: Record<string, string> = { sponsorship: 'promises', stall: 'promises', registration: '', souvenir: '', banner: '', district: '' };
-  const streams = sec('streams', 'Money from every stream', 'Each way money comes in, side by side. Tap a stream to see who gave.',
+  const giver = (s: { key: string; count: number }) => (lang === 'bn' ? bd(s.count + (s.key === 'registration' ? ' জন প্রতিনিধি' : ' জন দাতা'))
+    : `${s.count} ${s.key === 'registration' ? 'delegates' : s.count === 1 ? 'giver' : 'givers'}`);
+  const streams = sec('streams', L('Money from every stream', 'কোন পথে কত টাকা'), L('Each way money comes in, side by side. Tap a stream to see who gave.', 'টাকা আসার প্রতিটি পথ পাশাপাশি। কে দিল দেখতে একটি সারিতে চাপ দিন।'),
     `<div class="rows">${S.map((s) => `<div class="row${streamGo[s.key] && s.promised ? ' tap' : ''}"${streamGo[s.key] && s.promised ? ` data-go="${streamGo[s.key]}" role="button" tabindex="0"` : ''}>
-      <div class="t">${esc(s.label)}<small>${esc(s.sub)}</small></div>
+      <div class="t">${esc(tr(s.label))}<small>${esc(tr(s.sub))}</small></div>
       <div class="v num">${s.promised ? lakh(s.promised) : '<span class="muted">—</span>'}</div>
       ${s.promised ? bar(s.received, s.promised, sMax) : ''}
-      <div class="s">${s.promised ? `${s.count} ${s.key === 'registration' ? 'delegates' : s.count === 1 ? 'giver' : 'givers'} · ${lakh(s.received)} in bank` : ''}${s.note ? `${s.promised ? ' · ' : ''}${esc(s.note)}` : ''}${s.key === 'registration' ? ' · <a class="lnk" href="/register">Register</a>' : ''}${['souvenir', 'banner'].includes(s.key) ? ' · <a class="lnk" href="/sponsor#tariffs">Book one</a>' : ''}</div>
+      <div class="s">${s.promised ? `${giver(s)} · ${lakh(s.received)} ${L('in bank', 'ব্যাঙ্কে')}` : ''}${s.note ? `${s.promised ? ' · ' : ''}${esc(tr(s.note))}` : ''}${s.key === 'registration' ? ` · <a class="lnk" href="/register">${L('Register', 'নাম লেখান')}</a>` : ''}${['souvenir', 'banner'].includes(s.key) ? ` · <a class="lnk" href="/sponsor#tariffs">${L('Book one', 'বুক করুন')}</a>` : ''}</div>
     </div>`).join('')}</div>`);
 
   /* --- 3. team ranking --- */
   const ranked = [...DATA.liaisons].sort((a, b) => (b.t ? b.p / b.t : -1) - (a.t ? a.p / a.t : -1) || b.p - a.p);
   const medal = (i: number) => (i < 3 ? `<div class="medal m${i + 1}">${['🥇', '🥈', '🥉'][i]}</div>` : `<div class="medal">${ordinal(i + 1)}</div>`);
-  const team = sec('team', 'Our team', 'Who is bringing in how much. Rank is by the share of each person’s target that is promised. Targets are rough. Tap a name to see the companies.',
+  const team = sec('team', L('Our team', 'আমাদের দল'), L('Who is bringing in how much. Rank is by the share of each person’s target that is promised. Targets are rough. Tap a name to see the companies.',
+    'কে কত টাকা আনছেন। নিজের লক্ষ্যের কত ভাগ প্রতিশ্রুতি এসেছে, সেই হিসাবে ক্রম। লক্ষ্যগুলি আনুমানিক। নামে চাপ দিলে সংস্থাগুলি দেখা যাবে।'),
     `<div>${ranked.map((l: Liaison, i) => `<div class="rank tap" data-person="${esc(l.n)}" role="button" tabindex="0">
       ${l.t ? medal(i) : '<div class="medal">·</div>'}
-      <div class="nm">${esc(l.n)}<small>${esc(l.sh)} · ${l.c} ${l.c === 1 ? 'company' : 'companies'}</small></div>
-      <div class="pc num">${l.t ? pct(l.p, l.t) + '%' : '—'}</div>
+      <div class="nm">${esc(l.n)}<small>${esc(l.sh)} · ${nCo(l.c)}</small></div>
+      <div class="pc num">${l.t ? pc(l.p, l.t) : '—'}</div>
       ${l.t ? bar(l.r, l.p, Math.max(l.t, l.p)) : ''}
-      <div class="s">${lakh(l.p)} promised${l.t ? ` of ${lakh(l.t)}` : ''} · ${lakh(l.r)} in bank</div>
+      <div class="s">${L(`${lakh(l.p)} promised${l.t ? ` of ${lakh(l.t)}` : ''} · ${lakh(l.r)} in bank`, `${l.t ? `${lakh(l.t)}-এর মধ্যে ` : ''}${lakh(l.p)} প্রতিশ্রুতি · ${lakh(l.r)} ব্যাঙ্কে`)}</div>
     </div>`).join('')}</div>
-    <div class="pick"><label for="pickP">See one person’s companies</label>
-      <select id="pickP" class="sel"><option value="">Choose a name</option>${ranked.map((l) => `<option value="${esc(l.n)}">${esc(l.n)}</option>`).join('')}<option value="__none">No contact person yet</option></select></div>
+    <div class="pick"><label for="pickP">${L('See one person’s companies', 'একজনের সংস্থাগুলি দেখুন')}</label>
+      <select id="pickP" class="sel"><option value="">${L('Choose a name', 'নাম বাছুন')}</option>${ranked.map((l) => `<option value="${esc(l.n)}">${esc(l.n)}</option>`).join('')}<option value="__none">${L('No contact person yet', 'যোগাযোগকারী এখনও ঠিক হয়নি')}</option></select></div>
     <div id="outP"></div>`);
 
   /* --- 4. biggest promises --- */
   const top = C.filter((c) => c.p > 0).sort((a, b) => b.p - a.p);
   const tMax = Math.max(...top.map((c) => c.p), 1);
-  const promises = sec('promises', 'Biggest promises', 'Who promised the most, and how much of it has reached the bank.',
+  const promises = sec('promises', L('Biggest promises', 'সবচেয়ে বড় প্রতিশ্রুতি'), L('Who promised the most, and how much of it has reached the bank.', 'কে সবচেয়ে বেশি দেওয়ার কথা দিয়েছেন, আর তার কতটা ব্যাঙ্কে পৌঁছেছে।'),
     top.length ? clip(top.map((c) => `<div class="row">
       <div class="t">${coLink(c)}<small>${personLink(c.l)}</small></div>
       <div class="v num"><button type="button" class="lnk amt" data-co="${esc(c.id)}">${lakh(c.p)}</button></div>
       ${bar(c.r, c.p, tMax)}
-      <div class="s">${pct(c.r, c.p)}% paid${c.g === 'Stall' ? ' · stall' : ''}${c.lc ? ` · promised ${nice(c.lc)}` : ''}</div>
-    </div>`), 6) : '<p class="empty">No promises yet.</p>');
+      <div class="s">${L(`${pc(c.r, c.p)} paid`, `${pc(c.r, c.p)} দেওয়া হয়েছে`)}${c.g === 'Stall' ? ` · ${tr('Stall').toLowerCase()}` : ''}${c.lc ? ` · ${L('promised', 'কথা দিয়েছেন')} ${nice(c.lc)}` : ''}</div>
+    </div>`), 6) : `<p class="empty">${L('No promises yet.', 'এখনও কোনো প্রতিশ্রুতি নেই।')}</p>`);
 
   /* --- 5. received, thank you --- */
   const paid = C.filter((c) => c.r > 0).sort((a, b) => b.r - a.r);
-  const thanks = sec('paid', 'Money received · thank you', `${paid.length} ${paid.length === 1 ? 'giver has' : 'givers have'} paid ${lakh(paid.reduce((a, c) => a + c.r, 0))}. A receipt goes out once the bank confirms. Tap an amount for details.`,
+  const paidSum = lakh(paid.reduce((a, c) => a + c.r, 0));
+  const thanks = sec('paid', L('Money received · thank you', 'টাকা এসেছে · ধন্যবাদ'),
+    L(`${paid.length} ${paid.length === 1 ? 'giver has' : 'givers have'} paid ${paidSum}. A receipt goes out once the bank confirms. Tap an amount for details.`,
+      `${num(paid.length)} জন দাতা ${paidSum} দিয়েছেন। ব্যাঙ্ক নিশ্চিত করলে রসিদ পাঠানো হয়। বিস্তারিত দেখতে টাকার অঙ্কে চাপ দিন।`),
     paid.length ? `<div class="rows">${paid.map((c) => `<div class="row">
       <div class="t">${coLink(c)}<small>${personLink(c.l)}</small></div>
       <div class="v num"><button type="button" class="lnk amt" data-co="${esc(c.id)}">${inr(c.r)}</button></div>
-      <div class="s">${[c.pr || c.pm, c.pc ? `In bank: ${c.pc}` : '', c.rc ? `Receipt ${c.rc}` : ''].filter(Boolean).map(esc).join(' · ')}</div>
-    </div>`).join('')}</div>` : '<p class="empty">No money received yet.</p>');
+      <div class="s">${[c.pr ? bd(c.pr.replace(/^Cheque/, tr('Cheque'))) : tr(c.pm), c.pc ? `${L('In bank', 'ব্যাঙ্কে')}: ${tr(c.pc)}` : '', c.rc ? `${L('Receipt', 'রসিদ')} ${c.rc}` : ''].filter(Boolean).map(esc).join(' · ')}</div>
+    </div>`).join('')}</div>` : `<p class="empty">${L('No money received yet.', 'এখনও কোনো টাকা আসেনি।')}</p>`);
 
   /* --- 6. sectors --- */
   const sRows = [...new Set(C.map((c) => c.s))].map((s) => {
@@ -164,13 +252,13 @@ export function mountFinance(root: HTMLElement) {
     return { s, n: cs.length, p: cs.reduce((a, c) => a + c.p, 0), r: cs.reduce((a, c) => a + c.r, 0), yes: cs.filter((c) => c.p > 0).length };
   }).sort((a, b) => b.p - a.p || b.n - a.n);
   const secMax = Math.max(...sRows.map((r) => r.p), 1);
-  const sectorHtml = sec('sectors', 'By sector', 'Tap a sector to see its companies.',
+  const sectorHtml = sec('sectors', L('By sector', 'ক্ষেত্র অনুযায়ী'), L('Tap a sector to see its companies.', 'কোনো ক্ষেত্রে চাপ দিলে তার সংস্থাগুলি দেখা যাবে।'),
     `<div>${sRows.map((r) => `<div class="sbar" data-sector="${esc(r.s)}" role="button" tabindex="0">
-      <div class="nm">${esc(r.s)}<small>${r.yes} of ${r.n} promised</small></div>
+      <div class="nm">${esc(tr(r.s))}<small>${L(`${r.yes} of ${r.n} promised`, bd(`${r.n}টির মধ্যে ${r.yes}টি কথা দিয়েছে`))}</small></div>
       ${bar(r.r, r.p, secMax)}
       <div class="v num">${r.p ? lakh(r.p) : '<span class="muted">—</span>'}</div></div>`).join('')}</div>
-    <div class="pick"><label for="pickS">Sector</label>
-      <select id="pickS" class="sel"><option value="">Choose a sector</option>${sRows.map((r) => `<option>${esc(r.s)}</option>`).join('')}</select></div>
+    <div class="pick"><label for="pickS">${L('Sector', 'ক্ষেত্র')}</label>
+      <select id="pickS" class="sel"><option value="">${L('Choose a sector', 'ক্ষেত্র বাছুন')}</option>${sRows.map((r) => `<option value="${esc(r.s)}">${esc(tr(r.s))}</option>`).join('')}</select></div>
     <div id="outS"></div>`);
 
   /* --- 7. waiting for an answer --- */
@@ -178,47 +266,52 @@ export function mountFinance(root: HTMLElement) {
     .map((c) => ({ c, d: daysAgo(c.lc) }))
     .sort((a, b) => b.d - a.d || a.c.n.localeCompare(b.c.n));
   const notYet = C.filter((c) => c.st === 'Not yet').length;
-  const wait = sec('waiting', 'Waiting for an answer', `${waiting.length} companies have our letter but have not promised yet. ${notYet} more are still to be contacted. Longest wait first.`,
-    `<div class="tabs" role="group" aria-label="Filter">
-      <button type="button" class="tab" data-f="all" aria-pressed="true">All</button>
-      <button type="button" class="tab" data-f="week" aria-pressed="false">Over a week</button>
-      <button type="button" class="tab" data-f="talk" aria-pressed="false">Talking</button>
-      <button type="button" class="tab" data-f="none" aria-pressed="false">Not contacted</button></div>
+  const wait = sec('waiting', L('Waiting for an answer', 'উত্তরের অপেক্ষায়'),
+    L(`${waiting.length} companies have our letter but have not promised yet. ${notYet} more are still to be contacted. Longest wait first.`,
+      bd(`${waiting.length}টি সংস্থা আমাদের চিঠি পেয়েছে, এখনও কথা দেয়নি। আরও ${notYet}টির সঙ্গে যোগাযোগ বাকি। যারা সবচেয়ে বেশি দিন অপেক্ষায়, তারা আগে।`)),
+    `<div class="tabs" role="group" aria-label="${L('Filter', 'বাছাই')}">
+      <button type="button" class="tab" data-f="all" aria-pressed="true">${L('All', 'সব')}</button>
+      <button type="button" class="tab" data-f="week" aria-pressed="false">${L('Over a week', 'এক সপ্তাহের বেশি')}</button>
+      <button type="button" class="tab" data-f="talk" aria-pressed="false">${L('Talking', 'কথা চলছে')}</button>
+      <button type="button" class="tab" data-f="none" aria-pressed="false">${L('Not contacted', 'যোগাযোগ হয়নি')}</button></div>
     <div id="outW"></div>`);
 
   /* --- 8. find a company --- */
   const byName = [...C].sort((a, b) => a.n.localeCompare(b.n));
-  const find = sec('find', 'Find a company', 'Pick any company to see its details.',
-    `<div class="pick"><label for="pickC">Company</label>
-      <select id="pickC" class="sel"><option value="">Choose a company</option>${byName.map((c) => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('')}</select></div>`);
+  const find = sec('find', L('Find a company', 'সংস্থা খুঁজুন'), L('Pick any company to see its details.', 'যেকোনো সংস্থা বাছলে তার বিস্তারিত দেখা যাবে।'),
+    `<div class="pick"><label for="pickC">${L('Company', 'সংস্থা')}</label>
+      <select id="pickC" class="sel"><option value="">${L('Choose a company', 'সংস্থা বাছুন')}</option>${byName.map((c) => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('')}</select></div>`);
 
   /* --- 9. accounts & audit --- */
   const A = DATA.accounts;
-  const accounts = sec('accounts', 'Accounts &amp; audit', 'How the reunion’s money is kept and checked. Figures come from the bank statements and the General Body.',
+  const accounts = sec('accounts', L('Accounts &amp; audit', 'হিসাব ও অডিট'), L('How the reunion’s money is kept and checked. Figures come from the bank statements and the General Body.',
+    'পুনর্মিলনের টাকা কীভাবে রাখা ও যাচাই করা হয়। অঙ্কগুলি ব্যাঙ্ক স্টেটমেন্ট ও সাধারণ সভা থেকে নেওয়া।'),
     `${A.cards.map((k) => `<div class="acard">
-        <p class="kick">${esc(k.kicker)}</p><h3>${esc(k.title)}</h3>
-        <div class="agrid">${k.figures.map((f) => `<div class="kpi still"><b class="num">${inr(f.value)}</b><span>${esc(f.label)}</span></div>`).join('')}</div>
-        ${k.note ? `<p class="s">${esc(k.note)}</p>` : ''}
+        <p class="kick">${esc(tr(k.kicker))}</p><h3>${esc(tr(k.title))}</h3>
+        <div class="agrid">${k.figures.map((f) => `<div class="kpi still"><b class="num">${inr(f.value)}</b><span>${esc(tr(f.label))}</span></div>`).join('')}</div>
+        ${k.note ? `<p class="s">${esc(tr(k.note))}</p>` : ''}
       </div>`).join('')}
-      <div class="acard"><p class="kick">Audit trail</p><h3>How every rupee is checked</h3>
-        <ol class="steps">${A.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
-        <dl class="dl">${A.status.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <div class="acard"><p class="kick">${L('Audit trail', 'অডিটের ধাপ')}</p><h3>${L('How every rupee is checked', 'প্রতিটি টাকা কীভাবে যাচাই হয়')}</h3>
+        <ol class="steps">${A.steps.map((s) => `<li>${esc(tr(s))}</li>`).join('')}</ol>
+        <dl class="dl">${A.status.map(([k, v]) => `<dt>${esc(tr(k))}</dt><dd>${esc(tr(v))}</dd>`).join('')}</dl>
       </div>`);
 
   /* --- 10. budget --- */
   const B = DATA.budget;
   const bPlan = B.reduce((a, b) => a + b.planned, 0);
   const bMax = Math.max(...B.map((b) => b.planned), 1);
-  const budget = sec('budget', 'Budget', B.length ? `Planned spending ${lakh(bPlan)}. Money in against money out.` : '',
-    B.length ? `<div class="rows">${B.map((b) => `<div class="row"><div class="t">${esc(b.head)}</div><div class="v num">${lakh(b.planned)}</div>
-      ${bar(b.spent, b.spent, bMax)}<div class="s">${lakh(b.spent)} spent${b.note ? ' · ' + esc(b.note) : ''}</div></div>`).join('')}</div>`
-      : '<p class="empty">The budget will show here after the Organising Committee fixes it.</p>');
+  const budget = sec('budget', L('Budget', 'বাজেট'), B.length ? L(`Planned spending ${lakh(bPlan)}. Money in against money out.`, `পরিকল্পিত খরচ ${lakh(bPlan)}। আয় বনাম ব্যয়।`) : '',
+    B.length ? `<div class="rows">${B.map((b) => `<div class="row"><div class="t">${esc(tr(b.head))}</div><div class="v num">${lakh(b.planned)}</div>
+      ${bar(b.spent, b.spent, bMax)}<div class="s">${lakh(b.spent)} ${L('spent', 'খরচ হয়েছে')}${b.note ? ' · ' + esc(tr(b.note)) : ''}</div></div>`).join('')}</div>`
+      : `<p class="empty">${L('The budget will show here after the Organising Committee fixes it.', 'সাংগঠনিক কমিটি বাজেট ঠিক করলে এখানে দেখা যাবে।')}</p>`);
 
-  const note = `<aside class="foot-note">🌸 Something wrong, or new news? Write it in the WhatsApp group <b>“Sponsors &amp; Advertisement”</b>. It is added at the next update (about 9 AM or 4 PM).
-      Want to give? <a class="lnk" href="/sponsor">Fill the sponsorship form</a>.</aside>`;
+  const note = `<aside class="foot-note">🌸 ${L('Something wrong, or new news? Write it in the WhatsApp group <b>“Sponsors &amp; Advertisement”</b>. It is added at the next update (about 9 AM or 4 PM).',
+      'কিছু ভুল আছে, বা নতুন খবর? হোয়াটসঅ্যাপ গ্রুপ <b>“Sponsors &amp; Advertisement”</b>-এ লিখুন। পরের আপডেটে (সকাল ৯টা বা বিকেল ৪টে নাগাদ) যোগ হবে।')}
+      ${L('Want to give?', 'দিতে চান?')} <a class="lnk" href="/sponsor">${L('Fill the sponsorship form', 'স্পনসরশিপ ফর্ম পূরণ করুন')}</a>.</aside>`;
 
-  root.innerHTML = `${mast}<div class="app">${hero + streams + team + promises + thanks + sectorHtml + wait + find + accounts + budget}</div>${note}
+  root.innerHTML = `${mast}<div class="app">${short1 + hero + streams + team + promises + thanks + sectorHtml + wait + find + accounts + budget}</div>${note}
     <dialog class="modal" id="coModal" aria-labelledby="coTitle"><div class="mbox" id="coBox"></div></dialog>`;
+  const inner = root;
 
   requestAnimationFrame(() => {
     const ring = root.querySelector<SVGCircleElement>('#ring');
@@ -229,16 +322,16 @@ export function mountFinance(root: HTMLElement) {
   const list = (cs: Company[], showWho = true) => cs.length
     ? clip(cs.map((c) => `<div class="row"><div class="t">${coLink(c)}${showWho ? `<small>${personLink(c.l)}</small>` : ''}</div>
         <div class="v num">${c.p ? lakh(c.p) : chip(c.st)}</div>
-        <div class="s">${c.p ? chip(c.st) + ' ' : ''}${esc(c.t)}${c.g === 'Stall' ? ' · stall' : ''}${c.lc ? ` · last contact ${nice(c.lc)}` : ''}${c.g53 ? ` · gave ${lakh(c.g53)} last year` : ''}</div></div>`), 8)
-    : '<p class="empty">Nothing here yet.</p>';
+        <div class="s">${c.p ? chip(c.st) + ' ' : ''}${esc(tr(c.t))}${c.g === 'Stall' ? ` · ${tr('Stall')}` : ''}${c.lc ? ` · ${L('last contact', 'শেষ যোগাযোগ')} ${nice(c.lc)}` : ''}${c.g53 ? ` · ${L(`gave ${lakh(c.g53)} last year`, `গত বছর ${lakh(c.g53)} দিয়েছিল`)}` : ''}</div></div>`), 8)
+    : `<p class="empty">${L('Nothing here yet.', 'এখানে এখনও কিছু নেই।')}</p>`;
 
-  const $ = <T extends Element>(sel: string) => root.querySelector(sel) as T;
+  const $ = <E extends Element>(sel: string) => inner.querySelector(sel) as E;
   const pickP = $<HTMLSelectElement>('#pickP');
   const outP = $<HTMLElement>('#outP');
   const showPerson = (v: string) => {
     pickP.value = v;
     const cs = C.filter((c) => (v === '__none' ? !c.l : c.l === v)).sort(order);
-    outP.innerHTML = v ? `<div class="card"><h3>${esc(v === '__none' ? 'No contact person yet' : v)}</h3>${list(cs, false)}</div>` : '';
+    outP.innerHTML = v ? `<div class="card"><h3>${esc(v === '__none' ? L('No contact person yet', 'যোগাযোগকারী এখনও ঠিক হয়নি') : v)}</h3>${list(cs, false)}</div>` : '';
     grow(outP);
   };
   pickP.addEventListener('change', () => showPerson(pickP.value));
@@ -248,7 +341,7 @@ export function mountFinance(root: HTMLElement) {
   const showSector = (s: string) => {
     pickS.value = s;
     const cs = C.filter((c) => c.s === s).sort(order);
-    outS.innerHTML = s ? `<div class="card"><h3>${esc(s)}</h3>${list(cs)}</div>` : '';
+    outS.innerHTML = s ? `<div class="card"><h3>${esc(tr(s))}</h3>${list(cs)}</div>` : '';
   };
   pickS.addEventListener('change', () => showSector(pickS.value));
 
@@ -260,13 +353,13 @@ export function mountFinance(root: HTMLElement) {
       : waiting.filter((w) => (filter === 'week' ? w.d >= 7 : filter === 'talk' ? w.c.st === 'Talking' : true));
     outW.innerHTML = rows.length ? clip(rows.map(({ c, d }) => `<div class="row">
         <div class="t">${coLink(c)}<small>${personLink(c.l)}</small></div>
-        <div class="v">${d >= 0 ? `<span class="chip ${d >= 14 ? 'age2' : d >= 7 ? 'age1' : ''}">${d === 0 ? 'today' : d === 1 ? '1 day' : d + ' days'}</span>` : chip(c.st)}</div>
-        <div class="s">${esc(c.st)} · ${sectorLink(c.s)}${c.lc ? ` · last contact ${nice(c.lc)}` : ''}${c.g53 ? ` · gave ${lakh(c.g53)} last year` : ''}</div></div>`), 10)
-      : '<p class="empty">None in this list. 🌸</p>';
+        <div class="v">${d >= 0 ? `<span class="chip ${d >= 14 ? 'age2' : d >= 7 ? 'age1' : ''}">${ago(d)}</span>` : chip(c.st)}</div>
+        <div class="s">${esc(tr(c.st))} · ${sectorLink(c.s)}${c.lc ? ` · ${L('last contact', 'শেষ যোগাযোগ')} ${nice(c.lc)}` : ''}${c.g53 ? ` · ${L(`gave ${lakh(c.g53)} last year`, `গত বছর ${lakh(c.g53)} দিয়েছিল`)}` : ''}</div></div>`), 10)
+      : `<p class="empty">${L('None in this list.', 'এই তালিকায় কেউ নেই।')} 🌸</p>`;
   };
-  root.querySelectorAll<HTMLButtonElement>('#waiting .tab').forEach((b) => b.addEventListener('click', () => {
+  inner.querySelectorAll<HTMLButtonElement>('#waiting .tab').forEach((b) => b.addEventListener('click', () => {
     filter = b.dataset.f || 'all';
-    root.querySelectorAll('#waiting .tab').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    inner.querySelectorAll('#waiting .tab').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     drawWait();
   }));
   drawWait();
@@ -279,21 +372,21 @@ export function mountFinance(root: HTMLElement) {
     if (!c) return;
     const d = daysAgo(c.lc);
     const rows: [string, string][] = [
-      ['Sector', `${c.s}${c.t && c.t !== c.s ? ' · ' + c.t : ''}`],
-      ['They give', c.g + (c.k ? ` (${c.k} stall${c.k > 1 ? 's' : ''})` : '')],
-      ['Promised', c.p ? inr(c.p) : '—'],
-      ['Received', c.r ? inr(c.r) : '—'],
-      ['Last contact', c.lc ? `${nice(c.lc)} (${d === 0 ? 'today' : d + (d === 1 ? ' day' : ' days') + ' ago'})` : '—'],
-      ['Gave last year', c.g53 ? inr(c.g53) : '—'],
+      [L('Sector', 'ক্ষেত্র'), `${tr(c.s)}${c.t && c.t !== c.s ? ' · ' + tr(c.t) : ''}`],
+      [L('They give', 'কী দেবেন'), tr(c.g) + (c.k ? L(` (${c.k} stall${c.k > 1 ? 's' : ''})`, bd(` (${c.k}টি স্টল)`)) : '')],
+      [L('Promised', 'প্রতিশ্রুতি'), c.p ? inr(c.p) : '—'],
+      [L('Received', 'এসেছে'), c.r ? inr(c.r) : '—'],
+      [L('Last contact', 'শেষ যোগাযোগ'), c.lc ? `${nice(c.lc)} (${d === 0 ? L('today', 'আজ') : L(`${ago(d)} ago`, `${ago(d)} আগে`)})` : '—'],
+      [L('Gave last year', 'গত বছর দিয়েছিল'), c.g53 ? inr(c.g53) : '—'],
     ];
-    if (c.pm || c.pr) rows.push(['Payment', c.pr || c.pm]);
-    if (c.pc) rows.push(['In bank', c.pc]);
-    if (c.rc) rows.push(['Receipt', c.rc]);
-    box.innerHTML = `<button type="button" class="x" data-close aria-label="Close">×</button>
-      <p class="kick">${esc(c.s)} · ${esc(c.id)}</p><h3 id="coTitle">${esc(c.n)}</h3>${chip(c.st)}
+    if (c.pm || c.pr) rows.push([L('Payment', 'জমার ধরন'), c.pr ? bd(c.pr.replace(/^Cheque/, tr('Cheque'))) : tr(c.pm)]);
+    if (c.pc) rows.push([L('In bank', 'ব্যাঙ্কে'), tr(c.pc)]);
+    if (c.rc) rows.push([L('Receipt', 'রসিদ'), c.rc]);
+    box.innerHTML = `<button type="button" class="x" data-close aria-label="${L('Close', 'বন্ধ করুন')}">×</button>
+      <p class="kick">${esc(tr(c.s))} · ${esc(c.id)}</p><h3 id="coTitle">${esc(c.n)}</h3>${chip(c.st)}
       ${c.p ? bar(c.r, c.p, c.p) : ''}
-      <dl class="dl"><dt>Our contact</dt><dd>${personLink(c.l, c.l || '')}</dd>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-      <div class="mfoot">${sectorLink(c.s)} <span class="muted">·</span> <a class="lnk" href="/sponsor">Sponsorship form</a></div>`;
+      <dl class="dl"><dt>${L('Our contact', 'আমাদের যোগাযোগকারী')}</dt><dd>${personLink(c.l, c.l || '')}</dd>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <div class="mfoot">${sectorLink(c.s)} <span class="muted">·</span> <a class="lnk" href="/sponsor">${L('Sponsorship form', 'স্পনসরশিপ ফর্ম')}</a></div>`;
     grow(box);
     if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
   };
@@ -301,36 +394,56 @@ export function mountFinance(root: HTMLElement) {
   modal.addEventListener('click', (e) => { if (e.target === modal) closeCo(); });
   $<HTMLSelectElement>('#pickC').addEventListener('change', (e) => { const v = (e.target as HTMLSelectElement).value; if (v) openCo(v); });
 
-  /* --- one click handler for every link on the page --- */
+  /* --- one click handler for every link on the page (on a fresh wrapper each render) --- */
   const act = (t: HTMLElement) => {
-    const el = t.closest<HTMLElement>('[data-co],[data-person],[data-sector],[data-go],[data-more],[data-close]');
-    if (!el || !root.contains(el)) return false;
-    const { co, person, sector, go: target, more } = el.dataset;
+    const el = t.closest<HTMLElement>('[data-co],[data-person],[data-sector],[data-go],[data-more],[data-close],[data-lang]');
+    if (!el || !inner.contains(el)) return false;
+    const { co, person, sector, go: target, more, lang: l } = el.dataset;
+    if (l) { if (l !== lang) setFinLang(l as Lang); return true; }
     if (el.hasAttribute('data-close')) { closeCo(); return true; }
     if (more) {
       const wrap = el.parentElement as HTMLElement;
       const open = wrap.classList.toggle('open');
-      el.textContent = open ? 'Show less' : `Show all ${more}`;
+      el.textContent = open ? L('Show less', 'কম দেখুন') : showAll(+more);
       grow(wrap);
       return true;
     }
     if (co) { openCo(co); return true; }
     if (person) { closeCo(); showPerson(person); scrollToEl(outP); return true; }
     if (sector) { closeCo(); showSector(sector); scrollToEl(outS); return true; }
-    if (target) { const s = target === 'top' ? root : root.querySelector('#' + target); if (s) scrollToEl(s); return true; }
+    if (target) { const s = inner.querySelector('#' + target); if (s) scrollToEl(s); return true; }
     return false;
   };
-  root.addEventListener('click', (e) => { if (act(e.target as HTMLElement)) e.preventDefault(); });
-  root.addEventListener('keydown', (e) => {
+  const onClick = (e: Event) => { if (act(e.target as HTMLElement)) e.preventDefault(); };
+  const onKey = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement;
     if ((e.key === 'Enter' || e.key === ' ') && t.getAttribute('role') === 'button' && act(t)) e.preventDefault();
-  });
+  };
+  const prev = (root as any).__fin as { onClick: EventListener; onKey: EventListener; io?: IntersectionObserver; spy?: IntersectionObserver } | undefined;
+  if (prev) {
+    root.removeEventListener('click', prev.onClick); root.removeEventListener('keydown', prev.onKey);
+    prev.io?.disconnect(); prev.spy?.disconnect();
+  }
+  root.addEventListener('click', onClick);
+  root.addEventListener('keydown', onKey as EventListener);
 
-  /* reveal + grow bars when sections come into view */
-  const io = 'IntersectionObserver' in window
+  /* reveal + grow bars when sections come into view (no animation again after a language switch) */
+  const hasIO = 'IntersectionObserver' in window;
+  const io = hasIO && first
     ? new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add('in'); grow(e.target); io?.unobserve(e.target); }
       }), { rootMargin: '0px 0px -8% 0px' })
-    : null;
+    : undefined;
   root.querySelectorAll('.rv').forEach((el) => (io ? io.observe(el) : (el.classList.add('in'), grow(el))));
+
+  /* the chip of the section on screen lights up in that section's colour */
+  const jump = $<HTMLElement>('.jump');
+  const spy = hasIO ? new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const b = jump.querySelector<HTMLElement>(`[data-go="${e.target.id}"]`);
+    jump.querySelectorAll('.tab').forEach((x) => x.removeAttribute('aria-current'));
+    if (b) { b.setAttribute('aria-current', 'true'); jump.scrollTo({ left: b.offsetLeft - 16, behavior: 'smooth' }); }
+  }), { rootMargin: '-35% 0px -60% 0px' }) : undefined;
+  root.querySelectorAll('.sec').forEach((el) => spy?.observe(el));
+  (root as any).__fin = { onClick, onKey, io, spy };
 }
