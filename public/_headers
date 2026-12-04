@@ -25,3 +25,9 @@
 /54th-reunion.ics
   Content-Type: text/calendar; charset=utf-8
   Content-Disposition: attachment; filename="54th-Veterinary-Reunion.ics"
+
+/ground-plan/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'none'; upgrade-insecure-requests
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=600
