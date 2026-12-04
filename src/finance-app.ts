@@ -87,7 +87,7 @@ export function mountFinance(root: HTMLElement) {
       <p class="kick">Sub-committee · Finance, Accounts &amp; Audit</p>
       <h1>Finance, Accounts &amp; Audit</h1>
       <p class="lede">Where the money for the 54th Reunion comes from, where it stands today, and how it is kept. Tap any name or amount to see more.</p>
-      <p class="stamp">Last updated <b>${esc(DATA.updated)}</b> · updated twice a day, 7:30–8 AM and 3–4 PM</p>
+      <p class="stamp">Last updated <b>${esc(DATA.updated)}</b> · updated twice a day, about 9 AM and 4 PM</p>
     </header>
     <nav class="jump" aria-label="On this page">${NAV.map(([id, t]) => `<button type="button" class="tab" data-go="${id}">${t}</button>`).join('')}</nav>`;
 
@@ -214,7 +214,7 @@ export function mountFinance(root: HTMLElement) {
       ${bar(b.spent, b.spent, bMax)}<div class="s">${lakh(b.spent)} spent${b.note ? ' · ' + esc(b.note) : ''}</div></div>`).join('')}</div>`
       : '<p class="empty">The budget will show here after the Organising Committee fixes it.</p>');
 
-  const note = `<aside class="foot-note">🌸 Something wrong, or new news? Write it in the WhatsApp group <b>“Sponsors &amp; Advertisement”</b>. It is added at the next update (7:30–8 AM or 3–4 PM).
+  const note = `<aside class="foot-note">🌸 Something wrong, or new news? Write it in the WhatsApp group <b>“Sponsors &amp; Advertisement”</b>. It is added at the next update (about 9 AM or 4 PM).
       Want to give? <a class="lnk" href="/sponsor">Fill the sponsorship form</a>.</aside>`;
 
   root.innerHTML = `${mast}<div class="app">${hero + streams + team + promises + thanks + sectorHtml + wait + find + accounts + budget}</div>${note}
