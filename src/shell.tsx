@@ -212,7 +212,7 @@ function Footer() {
           </div>
         </div>
         <div className="mx-auto mt-12 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-sand-200/55 md:flex-row">
-          <p>© 2026–2027 {site.legalName}. All rights reserved.</p>
+          <p>© 2026–2027 {site.legalName}. All rights reserved. · <a href="/ground-plan/" className="hover:text-marigold-300">{lang === 'bn' ? 'পুনর্মিলন মাঠের নকশা' : 'Reunion ground plan'}</a></p>
           <p className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-marigold-300" /> {s.secureLine}</p>
         </div>
       </div>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Reunion Ground Plan · 54th Veterinary Reunion</title>
+<meta name="description" content="Working ground plan of the 54th Veterinary Reunion, Bengal Veterinary College Ground, Belgachia: stage, seating, stalls, food court and 3D views for the organising team and vendors.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#a8321e">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="plan.css?v=1">
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>54th Reunion ground plan</h1>
+    <p>Bengal Veterinary College Ground, Belgachia (22.6086, 88.3880). About 190 × 190 ft, just west of the AVD building. Sunday 10 January 2027, morning to night. Drag to turn, scroll or pinch to zoom, tap a view below.</p>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<section class="stagewrap">
+  <div id="v3d"><div id="loading">Loading the 3D ground…</div>
+    <div class="hud">
+      <div class="cap" id="cap"><b>Bird's eye from the south-west</b><span>The whole ground.</span></div>
+      <div class="tog">
+        <button id="tCanopy" aria-pressed="true">Canopy</button>
+        <button id="tLabels" aria-pressed="true">Labels</button>
+        <button id="tNight" aria-pressed="false">Night</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <div class="views" id="views" role="toolbar" aria-label="Camera views"></div>
+  <div class="seg" id="seg" aria-label="Seating plan"></div>
+  <p class="note" id="segnote"></p>
+  <p class="note"><a href="/" style="color:inherit">← Back to bengalvets.org</a> · Working draft for the organising team and vendors, 4 December 2026.</p>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div class="card plan">
+    <h2>Site plan, to scale</h2>
+    <div class="scroll"><div id="plan2d"></div></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div>
+    <h2>Can 1,500 guests sit at tables of 4?</h2>
+    <div id="capacity"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="card"><h2>Side view: can everyone see the stage?</h2>
+  <p class="note" style="margin-top:0">Cut through the middle of the hall, west on the left, stage on the right. Heights are stretched 1.2× so they read.</p>
+  <div class="scroll"><div id="section2d"></div></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>What each vendor must build</h2>
+  <div class="specs" id="specs"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+  <div class="card">
+    <h3>Lanyard (gala pass) colours</h3>
+    <div class="chips" id="lanyards"></div>
+    <p class="note">Every pass has a QR code and a photo-free name. Only maroon and yellow passes enter the seating area; blue passes stay at the stalls; green passes go everywhere.</p>
+  </div>
+  <div class="card">
+    <h3>Uniforms</h3>
+    <div class="chips" id="uniforms"></div>
+  </div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">
+  <p>All sizes are in feet. The ground size (190 × 190 ft) and the gate place (20 ft gate, 70 ft from the east end of the south wall) come from the committee. On the satellite photo the ground looks a little longer north to south than east to west, so please tape-measure all four sides before the pandal is marked out. The AVD building is drawn just east of the south-east corner, with its door into the ground. Stall size 8 × 10 ft is from the sponsor brochure. LED sizes are standard rental cabinets (500 × 500 mm, P3.9 outdoor) sold by Kolkata vendors; prices must be quoted by them.</p>
+</div></footer>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="plan.js?v=1"></script>
+</body>
+</html>

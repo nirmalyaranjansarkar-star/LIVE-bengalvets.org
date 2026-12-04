@@ -1,0 +1,69 @@
+@font-face{font-family:Fraunces;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Fraunces;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fraunces-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Manrope;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+
+/* VOICE work: a site plan pandal vendors and the committee can read and argue over
+   IDEA a decorator's site drawing for a Bengal pandal: brick and marigold of the reunion print set
+   PICTURE the live 3D ground itself, with view buttons; then a dimensioned 2D plan
+   COLOUR brick #a8321e leads, marigold #e8a317 marks, grass green for the ground, cream panels
+   TYPE Fraunces for titles, Manrope for text
+   LAYOUT laptop: title strip, 3D model full width with views under it; phone: same order, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#17110e);--ink:light-dark(#22160f,#f3e9dc);--mute:light-dark(#6d5a4b,#bfae9c);--brick:#a8321e;--brick2:light-dark(#6e2012,#e0745c);--mari:#e8a317;--panel:light-dark(#ffffff,#221914);--line:light-dark(#e7dccb,#3a2c23);--ok:#2f7d3a;--bad:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,44px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px)}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:12px}
+h3{font-size:20px;margin:0 0 6px}
+.top{background:var(--brick);color:#fff7ea;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:end}
+.top p{margin:8px 0 0;color:#ffe9c7;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.kpi{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font:700 26px/1.1 Fraunces,serif;color:#ffd77a;white-space:nowrap}
+.kpi span{font-size:13px;color:#ffe9c7}
+.stagewrap{background:#cfe3f2;position:relative}
+#v3d{position:relative;height:min(74vh,720px);min-height:420px}
+#v3d canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.hud .cap{pointer-events:auto;background:rgba(255,250,242,.94);color:#22160f;border-radius:10px;padding:8px 12px;max-width:520px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.hud .cap b{font-family:Fraunces,serif;font-size:18px;display:block}
+.hud .cap span{font-size:14px}
+.tog{pointer-events:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
+.tog button,.views button,.seg button{font:600 14px Manrope,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 13px;cursor:pointer;min-height:38px}
+.tog button{background:rgba(255,250,242,.94);color:#22160f;border-color:rgba(0,0,0,.12)}
+.tog button[aria-pressed=true],.views button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--brick);color:#fff;border-color:var(--brick)}
+.views{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:thin}
+.views button{white-space:nowrap;flex:0 0 auto}
+.views button i{font-style:normal;color:var(--mari);margin-right:4px}
+.note{font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.plan svg{width:100%;height:auto;display:block;background:#e9f1df;border-radius:10px}
+.cap-table{width:100%;border-collapse:collapse;font-size:15px}
+.cap-table th,.cap-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.cap-table td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.verdict{border-left:5px solid var(--bad);padding:10px 14px;background:light-dark(#fff1ee,#2b1612);border-radius:8px;margin:0 0 14px}
+.verdict.good{border-color:var(--ok);background:light-dark(#eef8ef,#132416)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.specs ul{margin:6px 0 0;padding-left:18px}.specs li{margin:3px 0}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:4px 14px;font-size:14px;margin-top:10px}
+.legend span{display:flex;gap:8px;align-items:center}
+.legend i{width:14px;height:14px;border-radius:3px;flex:0 0 14px;border:1px solid rgba(0,0,0,.2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-size:14px}
+.chip i{width:22px;height:22px;border-radius:50%}
+.scroll{overflow-x:auto}
+footer{color:var(--mute);font-size:14px}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font:600 16px Manrope,sans-serif;color:#22160f}
+@media(max-width:860px){.top .wrap,.grid2{grid-template-columns:minmax(0,1fr)}#v3d{height:62vh}}
+@media(max-width:600px){.hud .cap{max-width:100%}.cap-table{font-size:14px}}
+@media print{.views,.tog{display:none}}
