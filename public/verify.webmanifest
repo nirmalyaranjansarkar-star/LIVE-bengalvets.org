@@ -1,0 +1,15 @@
+{
+  "name": "Gate check · 54th Reunion",
+  "short_name": "Gate check",
+  "description": "Scan 54th Reunion ID cards and meal tokens.",
+  "start_url": "/verify",
+  "scope": "/verify",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0908",
+  "theme_color": "#0b0908",
+  "icons": [
+    { "src": "/gate-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/gate-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
