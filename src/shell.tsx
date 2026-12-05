@@ -56,6 +56,7 @@ export function LangToggle({ dark }: { dark?: boolean }) {
 /* ───── sub-committees (menu) ───── */
 export const SUBCOMMITTEES: { en: string; bn: string; href: string }[] = [
   { en: 'Finance, Accounts & Audit', bn: 'অর্থ, হিসাব ও অডিট', href: '/finance' },
+  { en: 'Accommodation', bn: 'থাকার ব্যবস্থা', href: '/accommodation' },
   { en: 'Reception', bn: 'অভ্যর্থনা', href: '' },
   { en: 'Registration', bn: 'রেজিস্ট্রেশন', href: '' },
   { en: 'Refreshment', bn: 'আপ্যায়ন', href: '' },
@@ -263,7 +264,7 @@ function Footer() {
           </div>
         </div>
         <div className="mx-auto mt-12 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-sand-200/55 md:flex-row">
-          <p>© 2026–2027 {site.legalName}. All rights reserved. · <a href="/ground-plan/" className="hover:text-marigold-300">{lang === 'bn' ? 'পুনর্মিলন মাঠের নকশা' : 'Reunion ground plan'}</a> · <a href="/finance" className="hover:text-marigold-300">{lang === 'bn' ? 'অর্থ, হিসাব ও অডিট' : 'Finance, Accounts & Audit'}</a></p>
+          <p>© 2026–2027 {site.legalName}. All rights reserved. · <a href="/ground-plan/" className="hover:text-marigold-300">{lang === 'bn' ? 'পুনর্মিলন মাঠের নকশা' : 'Reunion ground plan'}</a> · <a href="/finance" className="hover:text-marigold-300">{lang === 'bn' ? 'অর্থ, হিসাব ও অডিট' : 'Finance, Accounts & Audit'}</a> · <a href="/accommodation" className="hover:text-marigold-300">{lang === 'bn' ? 'থাকার ব্যবস্থা' : 'Accommodation'}</a></p>
           <p className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-marigold-300" /> {s.secureLine}</p>
         </div>
       </div>
@@ -308,8 +309,8 @@ function Frame({ children, overHero, hideFloating }: { children: ReactNode; over
 
 /* Header + footer only, for pages that draw their own body (the finance page). The footer is portalled
    into a slot after the page so nothing above it moves when this mounts. */
-export function SiteChrome({ footEl }: { footEl: HTMLElement }) {
-  return <LangProvider storageKey="lang-fin" fallback="bn"><ChromeInner footEl={footEl} /></LangProvider>;
+export function SiteChrome({ footEl, storageKey = 'lang-fin' }: { footEl: HTMLElement; storageKey?: string }) {
+  return <LangProvider storageKey={storageKey} fallback="bn"><ChromeInner footEl={footEl} /></LangProvider>;
 }
 function ChromeInner({ footEl }: { footEl: HTMLElement }) {
   useSmoothScroll();
