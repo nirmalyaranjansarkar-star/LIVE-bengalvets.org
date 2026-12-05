@@ -19,6 +19,8 @@ export default defineConfig({
         sponsor: resolve(__dirname, 'sponsor.html'),
         songs: resolve(__dirname, 'songs.html'),
         finance: resolve(__dirname, 'finance.html'),
+        verify: resolve(__dirname, 'verify.html'),
+        pass: resolve(__dirname, 'pass.html'),
         ...Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])),
       },
     },
