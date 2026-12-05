@@ -33,6 +33,9 @@ for(let i=0;i<4;i++)STALLS.push(['A'+(i+10),158+i*8,0,166+i*8,10,'S']);         
 [138,146,154,170,178].forEach((x,i)=>STALLS.push(['B'+(i+9),x,18,x+8,28,'N']));       // B9–B13 east (gap 162–170)
 const REG=[];for(let i=0;i<3;i++)REG.push(['R'+(i+1),74+i*10,-12,84+i*10,0]);for(let i=0;i<3;i++)REG.push(['R'+(i+4),136+i*10,-12,146+i*10,0]);
 const COUNTERS=['Paan','Ice cream','Pizza (live)','Fuchka','Fuchka','Snacks','Snacks','Water & soft drinks','Tea & coffee','Tea & coffee'];
+const BINS=[[55,162.5],[85,162.5],[95,162.5],[123,162.5],[133,162.5],[161,162.5],[50,184],[150,184],[119,30],[119,71],[119,129],[119,156],[50,71],[50,129],[29,14],[104,14],[186,14],[107,-6],[133,-6],[18,156],[46.5,144],[46,105],[24,25],[19,48]];
+const BASINS=[[50.5,164],[50.5,167],[50.5,170],[50.5,173],[86.5,167.5],[89,167.5],[91.5,167.5],[124.5,167.5],[127,167.5],[129.5,167.5],[4,25],[8,25],[18.5,34],[18.5,38],[172,197],[175,197],[22,149],[137.5,8.5]];
+const METER=[169,-8,177,-1],BACKUP=[204,171,216,179];
 const CTR=COUNTERS.map((n,i)=>[n,52+i*9,188,60+i*9,195]);   // live counters, backs on the refill path
 const BUFFET=[['Non-veg 1',56,166,84,169,'nveg'],['Veg',94,166,122,169,'veg'],['Non-veg 2',132,166,160,169,'nveg']];
 const REFILL=[48,195,168,200];      // staff-only refill path behind the live counters, into the kitchen
@@ -90,10 +93,12 @@ const SPECS=[
 ['Seating (plan C)',['Front blocks: round tables 42 in (3.5 ft) with 4 chairs on a 9 × 9 ft grid. Cloths alternate maroon and marigold.','Back blocks: chairs in rows, 3 ft row pitch.','Cross aisle 12 ft wide runs from the entry pen straight north to the food court. Two side aisles 6 ft wide run toward the stage.','9 ft free strip in front of the stage for photographers and dancing.','Sound & light desk 10 × 10 ft in the middle of the back blocks.']],
 ['Food court (north side)',['Three main food rows side by side, facing the hall: Non-veg 1 · Veg (middle) · Non-veg 2. Each row is 28 ft long (3–4 tables with chafing dishes), served from behind.','A 4 ft staff aisle runs behind the three rows straight into the kitchen, so trays are refilled from the back and guests never meet the refill trolleys.','10 live counters (8 ft each) along the north wall, west to east: paan, ice cream, live pizza, fuchka ×2, snacks ×2, water & soft drinks, tea & coffee ×2. Tea & coffee sit nearest the kitchen for hot water.','A 5 ft staff-only refill path runs behind all the live counters along the north wall, from the kitchen to the west end.','Waiter pick-up counter at the kitchen west door. Waiters carry food to the tables all day; the programme never stops for lunch.','Hand-wash basins and plate return at the east end, next to the kitchen.']],
 ['Kitchen (north-east, behind the stage)',['32 × 60 ft, fully closed with tin/tarpaulin walls and a roof. No guests inside.','Three doors on the west side: refill path, buffet staff aisle, waiter pick-up.','Cooking, washing, store, gas cylinder cage (outside the wall line), cold boxes.','Supplies come in before 7 AM through the main gate.']],
-['Company stalls',[`${STALLS.length} stalls, each 8 ft front × 10 ft deep (octanorm frame, fascia board with the company name, 1 table, 2 chairs, 2 lights, 1 power point).`,'All on the south side, in two rows that face each other across an 8 ft walkway: Row A against the south wall (A1–A13), Row B on the inside (B1–B13).','Gaps in Row B let guests walk in from the hall. Codes run west to east; see the stall code list.']],
+['Company stalls',[`${STALLS.length} stalls, each 8 ft front × 10 ft deep (octanorm frame, fascia board with the company name, 1 table with cloth, 4 chairs, 1 dustbin, 2 lights, 1 electric board with 2 sockets of 6 A and an MCB).`,'All on the south side, in two rows that face each other across an 8 ft walkway: Row A against the south wall (A1–A13), Row B on the inside (B1–B13).','Gaps in Row B let guests walk in from the hall. Codes run west to east; see the stall code list.']],
 ['Flag hoisting',['Dais 16 × 16 ft, 1.5 ft high, in the open (not under the canopy) south of the stage, so the flags fly in open sky.','3 poles: centre pole 30 ft, two side poles 24 ft. Steps on the west side, open lawn in front for people to stand.','Close to the green room, so guests walk a few steps from the AVD building.']],
 ['Kids, games, mothers',['North-west corner, far from the stage noise, in two separate fenced parts.','Toddlers (1–5 yrs): soft-play pen 20 × 20 ft with ball pool and baby slide, soft mats, balloon arch.','Kids (5–10 yrs): bouncy castle 18 × 20 ft and 4 trampolines with nets.','Nursing room 14 × 14 ft, closed, with a door, sofa, fan heater and changing table, next to the toddlers.','Games pitch 38 × 66 ft inside a 15 ft high net, with a goal post at each end (12 ft wide × 6.5 ft high) for 5-a-side football; box cricket in the same box.']],
 ['Toilets (south-west)',['Ladies: 12 bio-toilets + 1 wheelchair unit, in the south-west corner, screened, with 2 hand-wash stations and a female attendant.','Gents: 10 urinals and 5 latrines along the west fence just north of the ladies block, screened, entrance facing east.']],
+['Electrical (part of the pandal contract)',['All wiring by a Govt. licensed electrical contractor, inside the pandal contract. The contractor signs the CESC Test Form.','Main power: CESC temporary supply, about 100 kW. Meter and main board in a locked box outside the south wall, east of R6.','Boards: 1 per company stall (2 × 6 A sockets, light, MCB); 6 A boards at the 10 live counters and 3 per food row for hot cases; 2 × 16 A boards in the kitchen; 6 A boards at R1–R6, help desk, first aid and QR gate; 16 A board in the kids zone.','Stage: sound board 32 A on its own clean line, lights board 63 A three-phase, LED boards from the LED vendor, 2 × 16 A boards on stage for instruments and mics. Stage power comes from the vendors\' 2 silent generators.','New copper cable only (7/20 main line, 3/20 other wiring), connectors at joints, earth wire at every board, boards away from cloth.','Backup: 125 kVA silent generator with a changeover switch at the main board, operator on duty all day; test on 9 Jan by switching CESC off.']],
+['Dustbins and wash basins',['1 small dustbin (20 L) in each company stall and registration stall.','24 pairs of 120 L wheelie bins, green for wet and blue for dry: food court 8, hall aisles 6, stall walkway 3, entry and outside the gate 2, kids 2, games 1, toilets 2.','Behind the kitchen: 2 × 240 L bins and 1 × 1,100 L bin.','18 movable wash basins with foot pedal, own water tank, soap, tissue and a bucket under: food court 10 (4 at the west end, 3 in each gap between the food rows), ladies toilets 2, gents toilets 2, kitchen 2, kids zone 1, first aid 1.','The cleaning team empties the big bins every 2 hours and refills basin water and soap.']],
 ['Campus road, gates, security',['The 12 ft campus road runs along the south wall, from the East Gate (Jessore Road side, about 300 m east of the ground) to the West Gate (back gate, about 200 m west of the ground).','Flags on poles every 25 ft on both sides of the road, all the way; a welcome arch at both gates.','Whole ground fenced with 8 ft cloth or tin fence. Only the south gate opens to guests.','Entry pen inside the gate, 28 × 26 ft, with 4 QR lanes, 1 wheelchair/VIP lane, 4 bouncers and 2 guards.','Outside the gate, 3 registration stalls on each side (R1–R6, 10 × 12 ft). R1 and R6 also hand out driver lunch and dinner packets against a token.','First aid and the help desk sit just inside, right of the gate. Ambulance waits on the road by the gate.','Power: 2 silent generators (125 kVA) outside the east fence.']],
 ];
 function specs(){document.getElementById('specs').innerHTML=SPECS.map(s=>`<div class="card"><h3>${esc(s[0])}</h3><ul>${s[1].map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')}
@@ -130,6 +135,9 @@ function plan2d(){
  o+=`<line x1="${X(25)}" y1="${Y(146)}" x2="${X(25)}" y2="${Y(200)}" stroke="#c2185b" stroke-width="3"/>`;
  o+=`<line x1="${X(191)}" y1="${Y(LED.y0)}" x2="${X(191)}" y2="${Y(LED.y1)}" stroke="#ff3d00" stroke-width="5"/>`;
  [[170,50],[174,50],[178,50]].forEach(p=>o+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="#333"/>`);
+ o+=R(...METER,'#6b7178','#333')+T(173,-11,'CESC meter',9,700)+R(...BACKUP,'#1f4e79','#000')+T(210,181,'Backup gen',9,700,'#1f4e79');
+ BINS.forEach(([x,y])=>o+=`<circle cx="${X(x-.9)}" cy="${Y(y)}" r="2.6" fill="#2e8b57"/><circle cx="${X(x+.9)}" cy="${Y(y)}" r="2.6" fill="#1e6fd9"/>`);
+ BASINS.forEach(([x,y])=>o+=`<rect x="${X(x)-2.5}" y="${Y(y)-2.5}" width="5" height="5" fill="#38bdf8" stroke="#0369a1"/>`);
  // gate
  o+=`<line x1="${X(GATE[0])}" y1="${Y(0)}" x2="${X(GATE[1])}" y2="${Y(0)}" stroke="#cfe3b6" stroke-width="6"/>`+T(120,-6,'GATE 20 ft',11,800,'#a8321e');
  // AVD
@@ -145,7 +153,7 @@ function plan2d(){
  o+=T(100,G+3,'N wall (LIG flats behind)',11,700,'#333');
  o+='</svg>';
  document.getElementById('plan2d').innerHTML=o;
- const LG=[[C.stage,'Stage and backstage'],['#ff3d00','LED wall'],['#c1121f','Red carpet (green room → stage)'],['#a8321e','Round table of 4'],['#6e2012','Chairs in rows'],[C.nveg,'Non-veg food row'],[C.veg,'Veg food row'],[C.food,'Live counter'],['#d9cdb4','Staff refill path'],[C.kitchen,'Kitchen'],['#fff','Company stall (A/B codes)'],['#ffe7a8','Registration stall (outside)'],['#f1e6cf','Flag hoisting dais'],[C.lady,'Ladies toilets'],[C.toilet,'Gents toilets'],['#5fb36b','Games pitch'],['#ffb3d6','Toddlers 1–5'],['#ff8a65','Kids 5–10'],['#f7d88a','Canopy (dashed line)']];
+ const LG=[[C.stage,'Stage and backstage'],['#2e8b57','Big bin pair (green wet, blue dry)'],['#38bdf8','Movable wash basin'],['#6b7178','CESC meter + main board'],['#1f4e79','Backup generator 125 kVA'],['#ff3d00','LED wall'],['#c1121f','Red carpet (green room → stage)'],['#a8321e','Round table of 4'],['#6e2012','Chairs in rows'],[C.nveg,'Non-veg food row'],[C.veg,'Veg food row'],[C.food,'Live counter'],['#d9cdb4','Staff refill path'],[C.kitchen,'Kitchen'],['#fff','Company stall (A/B codes)'],['#ffe7a8','Registration stall (outside)'],['#f1e6cf','Flag hoisting dais'],[C.lady,'Ladies toilets'],[C.toilet,'Gents toilets'],['#5fb36b','Games pitch'],['#ffb3d6','Toddlers 1–5'],['#ff8a65','Kids 5–10'],['#f7d88a','Canopy (dashed line)']];
  document.getElementById('legend').innerHTML=LG.map(l=>`<span><i style="background:${l[0]}"></i>${esc(l[1])}</span>`).join('');
 }
 
@@ -178,6 +186,7 @@ const VIEWS=[
 ['road','Road outside the gate','Flags on both sides of the road. Three registration stalls each side of the gate; R1 and R6 hand out driver food packets for tokens.',[120,-85,26],[120,0,6]],
 ['pen','Entry pen and QR check','Guests show the QR pass, bouncers check the lanyard colour, then walk into the cross aisle.',[120,-12,14],[120,30,4]],
 ['stalls','Company stalls (Row A and Row B)','Two rows of 8 × 10 ft stalls facing each other across an 8 ft walkway. Codes A1–A13 and B1–B13.',[20,8,24],[92,15,2],{canopy:false}],
+['stall','Inside a company stall','Each stall has 1 table with cloth, 4 chairs, 1 dustbin and 1 electric board on the back wall.',[52,19.5,5.4],[52,2,3],{canopy:false}],
 ['flag','Flag hoisting dais','Open sky, south of the stage and close to the green room. Three poles, steps on the west, lawn in front.',[150,8,34],[174,46,10],{canopy:false}],
 ['carpet','Red carpet: green room to stage','From the AVD building door, a red carpet runs north along the east fence and up the ramp to the back of the stage.',[178,-14,26],[196,60,4],{canopy:false}],
 ['walk','Walking in from the gate','Eye level, 5.5 ft. Stalls on the left, first aid and help desk on the right, stage ahead on the right.',[120,30,5.5],[160,105,10]],
@@ -188,6 +197,7 @@ const VIEWS=[
 ['refill','Refill paths behind the counters','Canopy hidden. A staff aisle behind the 3 food rows and a refill path behind the live counters both run straight into the kitchen.',[60,150,40],[130,186,0],{canopy:false}],
 ['kitchen','Kitchen and waiter pick-up','Closed kitchen behind the stage (canopy hidden here). Waiters collect plates at the pick-up counter.',[130,125,50],[178,168,2],{canopy:false}],
 ['kids','Kids zone in two parts','Left: toddlers 1–5 yrs (soft play, baby slide) with the nursing room. Right: kids 5–10 yrs (bouncy castle, trampolines).',[-34,128,44],[22,176,0]],
+['power','Power: generators and meter','Behind the kitchen: 2 silent generators for the stage and a 125 kVA backup generator. The CESC meter and main board stand outside the south wall.',[236,140,40],[206,168,2],{canopy:false}],
 ['games','Games pitch with goal posts','Netted box for 5-a-side football and box cricket, with a goal post at each end.',[-36,64,40],[22,106,0]],
 ['toilets','Toilets (south-west)','Ladies block in the corner, gents block just north along the west fence, doors facing different ways.',[48,-4,34],[10,30,0],{canopy:false}],
 ['night','Night view','Evening: warm lights under the canopy, LED and stage lights on, side curtains down on the west.',[-45,-45,100],[115,115,0],{night:true}],
@@ -279,9 +289,14 @@ function init(){
  for(let i=0;i<10;i++)box(.6,31+i*3,3.4,33.6+i*3,0,6,mat('#5c9be0'));for(let i=0;i<5;i++)box(9,33+i*5,13,37+i*5,0,8,mat(C.toilet));
  // company stalls, Row A (faces north) and Row B (faces south)
  const stallM=mat('#ffffff'),fasc=mat(C.brick);const BR=['#1d4e89','#00838f','#6a1b9a','#2e7d32','#c62828','#ef6c00','#283593'];
+ const tblM=mat('#f2c12e'),clothM=mat('#fff7e6'),chairM=mat('#8a2412'),boardM=mat('#3d4148'),binS=new THREE.CylinderGeometry(.55,.45,2,10),binM=mat('#5f6b73');
  STALLS.forEach((st,i)=>{const[n,x0,y0,x1,y1,face]=st;const back=face==='S'?[y0,y0+.4]:[y1-.4,y1],front=face==='S'?y1:y0;
   box(x0+.2,back[0],x1-.2,back[1],0,8,mat(BR[i%BR.length]));box(x0,y0,x0+.3,y1,0,8,stallM);box(x1-.3,y0,x1,y1,0,8,stallM);box(x0,y0,x1,y1,8,8.4,mat('#f2ede3'));
-  box(x0,front-.2,x1,front+.2,7,8.8,fasc);const ty=face==='S'?y0+2:y1-4.5;box(x0+1.2,ty,x1-1.2,ty+2.5,0,2.6,mat('#f2c12e'));
+  box(x0,front-.2,x1,front+.2,7,8.8,fasc);const yb=face==='S'?y0:y1,dd=face==='S'?1:-1,at=t=>yb+dd*t,bx=(xa,ta,xb,tb,h0,h1,m)=>box(xa,Math.min(at(ta),at(tb)),xb,Math.max(at(ta),at(tb)),h0,h1,m);
+  bx(x0+1.2,5.6,x1-1.2,8,0,2.6,tblM);bx(x0+1.1,5.5,x1-1.1,8.1,2.6,2.75,clothM);
+  [[x0+2.3,4.2],[x1-2.3,4.2],[x0+1.4,1.5],[x1-1.4,1.5]].forEach(([cx,t])=>{bx(cx-.7,t-.7,cx+.7,t+.7,0,1.55,chairM);bx(cx-.7,t-.8,cx+.7,t-.6,1.55,3,chairM)});
+  bx((x0+x1)/2-.7,.4,(x0+x1)/2+.7,.75,4,5.6,boardM);
+  {const b=new THREE.Mesh(binS,binM);b.position.copy(P(x0+.9,at(9.1),1));scene.add(b)}
   label(n,(x0+x1)/2,(y0+y1)/2,11,.75,'#ffffffee')});
  box(30,10,106,18,0,.12,mat('#d9cfbd'));box(136,10,190,18,0,.12,mat('#d9cfbd'));
  label('Company stalls · Row A (A1–A13)',68,4,17,1);label('Row B (B1–B13)',68,24,17,.9);label('8 ft walkway',66,14,6,.6);
@@ -370,7 +385,18 @@ function init(){
  lights.stage=new THREE.SpotLight('#ffe0b0',0,260,Math.PI/5,.5,1);lights.stage.position.copy(P(150,100,40));lights.stage.target.position.copy(P(180,100,4));scene.add(lights.stage);scene.add(lights.stage.target);
  label('Main hall: clear-span hangar, colour fabric ceiling',104,93,40,1.15);label('Food court',108,182,24,1);
  seatGroup=new THREE.Group();scene.add(seatGroup);buildSeats();
- box(204,150,216,158,0,7,mat('#2f5d3a'));box(204,160,216,168,0,7,mat('#2f5d3a'));label('2 silent generators',210,160,12,.75);
+ box(204,150,216,158,0,7,mat('#2f5d3a'));box(204,160,216,168,0,7,mat('#2f5d3a'));label('2 silent generators (stage)',210,160,12,.75);
+ box(BACKUP[0],BACKUP[1],BACKUP[2],BACKUP[3],0,7,mat('#1f4e79'));box(BACKUP[0]-2,BACKUP[1]+2,BACKUP[0],BACKUP[3]-2,0,4,mat('#888'));label('Backup generator 125 kVA (standby)',210,175,11,.75);
+ box(METER[0],METER[1],METER[2],METER[3],0,6,mat('#6b7178'));box(METER[0]+.5,METER[1]-.1,METER[2]-.5,METER[1],1.5,5.5,mat('#f2c12e'));label('CESC meter + main board',173,-4.5,10,.7);
+ {const gb=new THREE.CylinderGeometry(.8,.7,3.2,12),gr=mat('#2e8b57'),bl=mat('#1e6fd9'),lid=new THREE.CylinderGeometry(.85,.85,.2,12),ld=mat('#222');
+  BINS.forEach(([x,y])=>[[x-.95,gr],[x+.95,bl]].forEach(([bxx,m])=>{const c=new THREE.Mesh(gb,m);c.position.copy(P(bxx,y,1.6));c.castShadow=true;scene.add(c);const l=new THREE.Mesh(lid,ld);l.position.copy(P(bxx,y,3.25));scene.add(l)}));
+  [[204,184],[204,188]].forEach(([x,y])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1,3.6,12),gr);c.position.copy(P(x,y,1.8));scene.add(c)});box(203,192,208,196,0,4.3,mat('#24603d'));label('Kitchen bins',205,190,7,.6);
+  label('Big bins: green wet, blue dry',119,30,5,.6);label('Big bins',55,162.5,5,.55);}
+ {const ped=mat('#f4f4f4'),tank=mat('#2a9df4'),tg=new THREE.CylinderGeometry(.6,.6,1.5,12);
+  BASINS.forEach(([x,y])=>{box(x-1,y-.7,x+1,y+.7,0,2.7,ped);box(x-1.15,y-.85,x+1.15,y+.85,2.7,3.1,ped);const t=new THREE.Mesh(tg,tank);t.position.copy(P(x,y+.3,3.9));scene.add(t)});
+  label('Wash basins',50.5,168.5,6,.6);label('Wash basins',89,167.5,6,.55);label('Wash basins',127,167.5,6,.55);label('Wash basins',6,25,6,.55);}
+ {const bm=mat('#3d4148'),km=mat('#c0392b');CTR.forEach(c=>box((c[1]+c[3])/2-.6,c[4]-.7,(c[1]+c[3])/2+.6,c[4]-.35,3.6,4.8,bm));BUFFET.forEach(b=>[b[1]+2,(b[1]+b[3])/2,b[3]-2].forEach(x=>box(x-.6,b[4]+.1,x+.6,b[4]+.45,1.2,2.6,bm)));
+  [160,166].forEach(y=>box(199.2,y-.8,199.7,y+.8,4,5.8,km));label('2 × 16 A boards',196,163,7,.55);}
  resize();new ResizeObserver(resize).observe(host);
  go(VIEWS[0],false);loop();
 }
