@@ -3,8 +3,9 @@ import { useMemo } from 'react';
 import { encode } from 'uqr';
 import './idcard.css';
 
-export type PassType = 'DELEGATE' | 'GUEST' | 'SPONSOR' | 'CREW' | 'DRIVER';
-export type Food = 'Food court' | 'Packet' | 'None';
+export type PassType = 'DELEGATE' | 'GUEST' | 'SPONSOR' | 'CREW' | 'OCGUEST';
+export type Food = 'Food court' | 'Packet' | 'Coupon' | 'All' | 'None';
+export const FOODS: Food[] = ['Food court', 'Packet', 'Coupon', 'All', 'None'];
 
 export type Pass = {
   id: string; type: PassType; name: string; line?: string; batch?: string; district?: string;
@@ -20,7 +21,7 @@ export const TYPE_LOOK: Record<PassType, { label: string; bn: string; bg: string
   GUEST: { label: 'Guest', bn: 'অতিথি', bg: '#efab2c', ink: '#2b2019', soft: '#fdf1d4', note: 'Family / guest' },
   SPONSOR: { label: 'Sponsor', bn: 'স্পনসর', bg: '#1d4ed8', ink: '#ffffff', soft: '#dfe7fb', note: 'Sponsor / stall' },
   CREW: { label: 'Crew', bn: 'ক্রু', bg: '#15803d', ink: '#ffffff', soft: '#dcefe2', note: 'Work crew' },
-  DRIVER: { label: 'Driver', bn: 'ড্রাইভার', bg: '#475569', ink: '#ffffff', soft: '#e3e7ec', note: 'Meal token' },
+  OCGUEST: { label: 'Guest', bn: 'অতিথি', bg: '#5b21b6', ink: '#ffffff', soft: '#ede4fb', note: 'Organizing Committee pass' },
 };
 export const TYPES = Object.keys(TYPE_LOOK) as PassType[];
 
@@ -55,6 +56,18 @@ export function QR({ text, className, label }: { text: string; className?: strin
 const LOGOS = ['/logos/wbuafs-sm.webp', '/logos/bvc-sm.webp', '/logos/bckv-sm.webp'];
 
 function FoodSign({ p }: { p: Pass }) {
+  if (p.food === 'Coupon' || p.food === 'All') {
+    const all = p.food === 'All';
+    return (
+      <div className="flex h-full flex-col justify-center gap-[1.6cqw] text-center">
+        <div className="rounded-[1.4cqw] px-[2cqw] py-[1.4cqw] text-white" style={{ background: all ? '#5b21b6' : '#000' }}>
+          <div className="text-[3.6cqw] font-extrabold uppercase leading-none tracking-[0.12em]">{all ? 'All access' : 'Meal by coupon'}</div>
+        </div>
+        <div className="text-[2.8cqw] leading-tight opacity-80">{all ? <>Breakfast &amp; lunch buffet<br />Dinner packet</> : <>Tiffin · Lunch · Dinner<br />3 paper coupons</>}</div>
+        <div className="text-[2.8cqw] font-bold uppercase leading-tight tracking-[0.06em] text-black/80">{all ? 'In & out any time' : 'No food court'}</div>
+      </div>
+    );
+  }
   if (p.food === 'Packet') {
     return (
       <div className="flex h-full flex-col justify-between">
@@ -83,7 +96,7 @@ function FoodSign({ p }: { p: Pass }) {
           <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
         </svg>
         <div className="text-[3.6cqw] font-extrabold uppercase leading-none tracking-[0.12em]">Food court</div>
-        <div className="text-[2.7cqw] leading-tight opacity-75">Lunch &amp; dinner<br />at the buffet</div>
+        <div className="text-[2.7cqw] leading-tight opacity-75">Breakfast &amp; lunch buffet<br />Dinner packet</div>
       </div>
     );
   }
@@ -116,8 +129,9 @@ export function IdCard({ p, photo, className = '' }: { p: Pass; photo?: string; 
 
         {/* photo */}
         <div className="relative -mt-[12cqw] flex justify-center">
-          <div className="h-[46cqw] w-[37cqw] overflow-hidden rounded-[2.6cqw] bg-[#efe9df] shadow-[0_1.2cqw_3cqw_rgba(0,0,0,0.25)] ring-[1.1cqw] ring-white">
-            {pic ? <img src={pic} alt={p.name} className="h-full w-full object-cover" />
+          <div className={`h-[46cqw] w-[37cqw] overflow-hidden rounded-[2.6cqw] shadow-[0_1.2cqw_3cqw_rgba(0,0,0,0.25)] ring-[1.1cqw] ring-white ${p.type === 'OCGUEST' ? 'bg-white' : 'bg-[#efe9df]'}`}>
+            {p.type === 'OCGUEST' ? <img src="/logos/reunion54.png" alt="54th Reunion" className="h-full w-full object-contain p-[2cqw]" />
+              : pic ? <img src={pic} alt={p.name} className="h-full w-full object-cover" />
               : <div className="flex h-full w-full items-center justify-center text-[3cqw] text-black/40">No photo</div>}
           </div>
         </div>
@@ -126,7 +140,7 @@ export function IdCard({ p, photo, className = '' }: { p: Pass; photo?: string; 
         <div className="px-[5cqw] pt-[2.6cqw] text-center">
           <div className="line-clamp-2 font-display text-[6.4cqw] font-semibold leading-[1.08]">{p.name}</div>
           {p.line && <div className="mt-[1cqw] line-clamp-2 text-[3.5cqw] font-semibold leading-tight" style={{ color: look.bg === '#efab2c' ? '#8a5a06' : look.bg }}>{p.line}</div>}
-          {(p.batch || p.district) && <div className="mt-[0.6cqw] truncate text-[3.1cqw] leading-tight text-black/65">{[p.batch, p.district].filter(Boolean).join(' · ')}</div>}
+          {(p.batch || p.district) && <div className={`mt-[0.6cqw] truncate leading-tight ${p.type === 'SPONSOR' ? 'text-[3.8cqw] font-bold' : 'text-[3.1cqw] text-black/65'}`} style={p.type === 'SPONSOR' ? { color: look.bg } : undefined}>{[p.batch, p.district].filter(Boolean).join(' · ')}</div>}
         </div>
 
         {/* QR + food rule */}
@@ -141,7 +155,7 @@ export function IdCard({ p, photo, className = '' }: { p: Pass; photo?: string; 
 
         {/* bottom strip */}
         <div className="shrink-0 px-[4cqw] py-[1.7cqw] text-center text-[2.6cqw] font-semibold uppercase tracking-[0.14em]" style={{ background: look.bg, color: look.ink }}>
-          {p.type === 'DRIVER' ? 'Meal token · no entry' : 'Show this card at the gate'} · bengalvets.org
+          {p.gate === 'No' ? 'No entry inside' : p.type === 'OCGUEST' ? 'Organizing committee pass' : 'Show this card at the gate'} · bengalvets.org
         </div>
       </div>
       {cancelled && (

@@ -11,7 +11,7 @@ import {
   RotateCcw, Check, Download, Users,
 } from 'lucide-react';
 import { api, ApiError, GATE_ENDPOINT, sha256hex } from './gate-api';
-import { IdCard, MEALS, MEALS_BN, TYPES, TYPE_LOOK, parseToken, passUrl, prettyId, type MealKey, type Pass, type PassType, type Food } from './idcard';
+import { FOODS, IdCard, MEALS, MEALS_BN, TYPES, TYPE_LOOK, parseToken, passUrl, prettyId, type MealKey, type Pass, type PassType, type Food } from './idcard';
 import { openCamera, closeCamera, watch, setTorch, hasTorch } from './qr-scan';
 import { CropModal, loadSource, type Src } from './photo-crop';
 import './index.css';
@@ -30,7 +30,7 @@ type Staff = { name: string; role: 'Admin' | 'Security' };
 type Res = 'ok' | 'warn' | 'bad' | 'wait';
 type Meals = Partial<Record<MealKey, string>>;
 type Result = {
-  res: Res; title: string; why?: string; pass?: Pass; photo?: string; meals?: Meals; suggest?: MealKey;
+  res: Res; title: string; why?: string; pass?: Pass; photo?: string; meals?: Meals; suggest?: MealKey; only?: MealKey;
   info?: { entries: number; first: string; last: string }; offline?: boolean; manual?: boolean; token?: string;
 };
 /* [id, hash(token) 20 hex, type, name, line, batch, food, gate, status] */
@@ -438,17 +438,19 @@ function Scanner({ session, post, device, roster, typed, onScanned, queue, onLog
     if (row[8] !== 'Active') return { ...base, res: 'bad', title: 'Cancelled card', why: 'This card was cancelled. Do not allow.' };
     const q = (extra: Partial<QItem> = {}) => queue.push({ token: tk?.token, id, post, at, ...extra });
     if (post === 'GATE') {
-      if (pass.gate !== 'Yes') { q({ result: 'NO ENTRY' }); return { ...base, res: 'warn', title: 'No entry inside', why: 'Drivers do not come inside. Meals are at the packet counter near the cars.' }; }
+      if (pass.gate !== 'Yes') { q({ result: 'NO ENTRY' }); return { ...base, res: 'warn', title: 'No entry inside', why: 'This card is not for going inside.' }; }
       q();
       return { ...base, res: manualId ? 'warn' : 'ok', title: manualId ? 'Check the face carefully' : 'Valid card. Allow in.', why: 'No internet: checked from the saved list. No photo now, so check the name and face with the card.' };
     }
     if (post === 'COURT') {
-      if (pass.food !== 'Food court') { q({ result: 'NOT ALLOWED' }); return { ...base, res: 'warn', title: 'Not for the food court', why: 'This card gets food packets at the packet counter.' }; }
+      if (pass.food !== 'Food court' && pass.food !== 'All') { q({ result: 'NOT ALLOWED' }); return { ...base, res: 'warn', title: 'Not for the food court', why: pass.food === 'Coupon' ? 'Crew eat with paper coupons, not at the food court.' : 'This card gets food packets at the packet counter.' }; }
       q();
       return { ...base, res: 'ok', title: 'Food court: allowed', why: 'Checked from the saved list (no internet).' };
     }
-    if (pass.food !== 'Packet') return { ...base, res: 'warn', title: 'No packets for this card', why: 'This person eats at the food court.' };
     const local = lsGet<Record<string, Meals>>('gate.meals', {})[id] || {};
+    if (pass.food === 'Food court') return { ...base, res: 'ok', title: 'Dinner packet only', why: 'Lunch and breakfast are at the food court. Give only the dinner packet.', meals: local, suggest: 'D', only: 'D' };
+    if (pass.food === 'Coupon') return { ...base, res: 'warn', title: 'Meals by coupon only', why: 'Crew get meals with paper coupons. Take the coupon, not the card.' };
+    if (pass.food !== 'Packet' && pass.food !== 'All') return { ...base, res: 'warn', title: 'No packets for this card', why: 'This card has no food.' };
     return { ...base, res: 'ok', title: 'Packet card: valid', why: 'No internet. Meals given on THIS phone are remembered.', meals: local, suggest: suggestMeal() };
   }
 
@@ -574,7 +576,7 @@ function ResultView({ r, post, busyMeal, giveMeal, next, close }: {
   const look = p ? TYPE_LOOK[p.type] : null;
   const [meal, setMeal] = useState<MealKey>(r.suggest || suggestMeal());
   useEffect(() => { if (r.suggest) setMeal(r.suggest); }, [r.suggest]);
-  const showMeals = post === 'PACKET' && p && p.food === 'Packet' && r.res !== 'wait' && !/cancel/i.test(r.title);
+  const showMeals = post === 'PACKET' && p && r.res !== 'wait' && (p.food === 'Packet' || p.food === 'All' || p.food === 'Food court') && !/cancel/i.test(r.title);
   const taken = r.meals?.[meal];
   return (
     <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} transition={{ duration: 0.4, ease }}
@@ -621,7 +623,7 @@ function ResultView({ r, post, busyMeal, giveMeal, next, close }: {
         <div className="px-5 pt-5">
           <div className="font-mono text-xs uppercase tracking-widest text-neutral-400">Which meal? · <span className="font-bn normal-case tracking-normal">কোন খাবার?</span></div>
           <div className="mt-2 grid grid-cols-3 gap-2">
-            {(['T', 'L', 'D'] as MealKey[]).map((k) => {
+            {((r.only ? [r.only] : ['T', 'L', 'D']) as MealKey[]).map((k) => {
               const on = meal === k, done = r.meals?.[k];
               return (
                 <button key={k} onClick={() => setMeal(k)} aria-pressed={on}
@@ -762,7 +764,7 @@ function Live({ call }: { call: Call }) {
         </div>
       </Panel>
       <Panel className="md:col-span-7">
-        <Kicker>Packets given today (crew + drivers: {s.packetCards} cards)</Kicker>
+        <Kicker>Packets given today (packet cards: {s.packetCards})</Kicker>
         <div className="mt-3 grid grid-cols-3 gap-3">
           {(['T', 'L', 'D'] as MealKey[]).map((k) => (
             <div key={k} className="rounded-2xl border border-white/10 bg-black/20 p-4">
@@ -906,7 +908,7 @@ function CardDetail({ row, call, close, changed, printOne }: { row: Row; call: C
           <div>
             <Kicker>Food</Kicker>
             <div className="mt-2 flex flex-wrap gap-2">
-              {(['Food court', 'Packet', 'None'] as Food[]).map((f) => (
+              {FOODS.map((f) => (
                 <button key={f} disabled={!!busy} onClick={() => update({ food: f }, 'food')} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${row.food === f ? 'border-amber-400 bg-amber-400 text-[#1a1208]' : 'border-white/10 bg-white/[0.05]'}`}>{f}</button>
               ))}
             </div>
@@ -944,21 +946,21 @@ const LINE_HINT: Record<PassType, { label: string; ph: string }> = {
   GUEST: { label: 'Guest of', ph: 'e.g. Guest of Dr. A. Roy' },
   SPONSOR: { label: 'Company', ph: 'e.g. ABC Pharma Ltd.' },
   CREW: { label: 'Job and team', ph: 'e.g. Sound · Das Decorators' },
-  DRIVER: { label: 'Driver of / car number', ph: 'e.g. Driver of Dr. A. Roy · WB 06 1234' },
+  OCGUEST: { label: 'Line on the card', ph: 'Guest of the Organizing Committee' },
 };
-const FOOD_DEFAULT: Record<PassType, Food> = { DELEGATE: 'Food court', GUEST: 'Food court', SPONSOR: 'Food court', CREW: 'Packet', DRIVER: 'Packet' };
+const FOOD_DEFAULT: Record<PassType, Food> = { DELEGATE: 'Food court', GUEST: 'Food court', SPONSOR: 'Food court', CREW: 'Coupon', OCGUEST: 'All' };
 
 function AddCard({ call, printOne }: { call: Call; printOne: (r: Row) => void }) {
   const [type, setType] = useState<PassType>('CREW');
   const [f, setF] = useState({ name: '', line: '', mobile: '', batch: '', district: '', note: '' });
-  const [food, setFood] = useState<Food>('Packet');
+  const [food, setFood] = useState<Food>('Coupon');
   const [gate, setGate] = useState<'Yes' | 'No'>('Yes');
   const [photo, setPhoto] = useState('');
   const [crop, setCrop] = useState<Src | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [made, setMade] = useState<Row | null>(null);
-  useEffect(() => { setFood(FOOD_DEFAULT[type]); setGate(type === 'DRIVER' ? 'No' : 'Yes'); }, [type]);
+  useEffect(() => { setFood(FOOD_DEFAULT[type]); setGate('Yes'); }, [type]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const submit = async () => {
     if (f.name.trim().length < 3) return setErr('Write the full name.');
@@ -1001,7 +1003,7 @@ function AddCard({ call, printOne }: { call: Call; printOne: (r: Row) => void })
         )}
         <label className="block"><Kicker>Mobile (for WhatsApp link)</Kicker><input value={f.mobile} onChange={set('mobile')} inputMode="tel" placeholder="10 digits" className={inputCls + ' mt-2'} /></label>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div><Kicker>Food</Kicker><div className="mt-2 flex flex-wrap gap-2">{(['Food court', 'Packet', 'None'] as Food[]).map((x) => (
+          <div><Kicker>Food</Kicker><div className="mt-2 flex flex-wrap gap-2">{FOODS.map((x) => (
             <button key={x} onClick={() => setFood(x)} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${food === x ? 'border-amber-400 bg-amber-400 text-[#1a1208]' : 'border-white/10 bg-white/[0.05]'}`}>{x}</button>))}</div></div>
           <div><Kicker>Can go inside?</Kicker><div className="mt-2 flex gap-2">{(['Yes', 'No'] as const).map((x) => (
             <button key={x} onClick={() => setGate(x)} className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${gate === x ? 'border-amber-400 bg-amber-400 text-[#1a1208]' : 'border-white/10 bg-white/[0.05]'}`}>{x}</button>))}</div></div>
