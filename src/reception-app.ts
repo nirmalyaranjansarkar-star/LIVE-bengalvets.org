@@ -1,4 +1,4 @@
-import { CHAIRMAN, COCHAIRS, CONVENOR, COUNT, IT, STUDENTS } from './reception-data';
+import { CHAIRMAN, COCHAIRS, CONVENOR, COUNT, CREW, IT, STUDENTS } from './reception-data';
 import type { Person } from './reception-data';
 import { addOnFees, fees } from './content';
 
@@ -65,29 +65,39 @@ const JOBS: { icon: string; st: State; en: string; bn: string; ten: string; tbn:
 
 /* ---------- pieces ---------- */
 const nm = (p: [string, string]) => L(p[0], p[1]);
+const fmtMob = (ph: string) => `${ph.slice(0, 5)} ${ph.slice(5)}`;
 const lead = (p: Person, big = false) => `<div class="mem rv${big ? ' big' : ''}">
-    <span class="role">${L(p.ren, p.rbn)}</span><h3>${L(p.nen, p.nbn)}</h3></div>`;
+    <span class="role">${L(p.ren, p.rbn)}</span><h3>${L(p.nen, p.nbn)}</h3>
+    ${p.ph ? `<a class="mph" href="tel:+91${p.ph}">${bd(fmtMob(p.ph))}</a>
+    <div class="acts">${btn('tel:+91' + p.ph, I.phone, L('Call', 'ফোন'), 'pri')}${btn('https://wa.me/91' + p.ph, I.wa, 'WhatsApp')}</div>` : ''}</div>`;
 
 function countHtml() {
   const c = COUNT;
-  const people = c.registered + c.guests + c.children;
-  const tile = (n: number, en: string, bn: string, cls = '') =>
-    `<div class="tile rv ${cls}"><b data-n="${n}">${bd(n)}</b><span>${L(en, bn)}</span></div>`;
+  const crew = CREW.reduce((a, t) => a + t.n, 0);
+  const people = c.registered + c.guests + c.children + c.drivers + c.sponsorReps + crew;
+  const tile = (n: number, en: string, bn: string, cls = '', sub = '') =>
+    `<div class="tile rv ${cls}"><b data-n="${n}">${bd(n)}</b><span>${L(en, bn)}</span>${sub}</div>`;
   const pct = c.invited ? Math.min(100, Math.round((c.registered / c.invited) * 1000) / 10) : 0;
+  const paid = `<em class="paid">${L(`${c.verified} payment checked`, `${c.verified} জনের টাকা মিলেছে`).replace(/\d+/g, (d) => bd(d))}</em>`;
   return `<div class="tiles">
-      ${tile(c.registered, 'Delegates registered', 'ডেলিগেট রেজিস্টার করেছেন', 'main')}
-      ${tile(c.verified, 'Payment checked', 'টাকা মিলেছে')}
+      ${tile(people, 'People in all', 'মোট মানুষ', 'sum')}
+      ${tile(c.registered, 'Delegates', 'ডেলিগেট', 'main', paid)}
       ${tile(c.guests, 'Guests (10+ years)', 'অতিথি (১০+ বছর)')}
       ${tile(c.children, 'Children (below 10)', 'শিশু (১০-এর কম)')}
       ${tile(c.drivers, 'Drivers', 'ড্রাইভার')}
-      ${tile(people, 'People in all', 'মোট মানুষ', 'sum')}
+      ${tile(c.sponsorReps, 'Sponsor representatives', 'স্পনসরের প্রতিনিধি')}
+      ${tile(crew, 'Crew members', 'ক্রু সদস্য', 'crew')}
+    </div>
+    <div class="crew rv">
+      <p class="ck">${L('Crew, team by team', 'ক্রু, দল অনুযায়ী')}</p>
+      <ul>${CREW.map((t) => `<li${t.n ? '' : ' class="z"'}><span>${L(t.en, t.bn)}</span><b>${bd(t.n)}</b></li>`).join('')}</ul>
     </div>
     <div class="bar rv" role="img" aria-label="${L(`${c.registered} of ${c.invited} invited`, `${c.invited} জনের মধ্যে ${c.registered} জন`)}">
-      <div class="bar-t"><span>${L('Registered out of invited', 'আমন্ত্রিতদের মধ্যে রেজিস্টার')}</span><b>${bd(c.registered)} / ${bd(c.invited)}</b></div>
+      <div class="bar-t"><span>${L('Delegates registered out of invited', 'আমন্ত্রিতদের মধ্যে রেজিস্টার করেছেন')}</span><b>${bd(c.registered)} / ${bd(c.invited)}</b></div>
       <div class="bar-o"><i style="--w:${Math.max(pct, 1.2)}%"></i></div>
     </div>
-    <p class="small">${L(`Numbers as on ${dmy(c.asOf)}. “Payment checked” goes up when the money is seen in the bank account.`,
-      `${dmy(c.asOf)} তারিখের হিসাব। ব্যাংক অ্যাকাউন্টে টাকা দেখা গেলে “টাকা মিলেছে” বাড়বে।`)}</p>`;
+    <p class="small">${L(`Updated on ${dmy(c.asOf)}. Only totals, no names. Crew and sponsor people are counted when their ID card form comes in.`,
+      `${dmy(c.asOf)} তারিখে নতুন করা হয়েছে। শুধু মোট সংখ্যা, কারও নাম নয়। ক্রু ও স্পনসরের লোকজন গোনা হয় তাঁদের আইডি কার্ডের ফর্ম এলে।`)}</p>`;
 }
 
 function render(root: HTMLElement, first: boolean) {
@@ -113,12 +123,20 @@ function render(root: HTMLElement, first: boolean) {
   </header>
 
   <nav class="jump" aria-label="${L('Sections', 'অংশ')}">
-    <a class="tab" href="#members">${L('Members', 'সদস্য')}</a><a class="tab" href="#work">${L('What we do', 'আমাদের কাজ')}</a>
-    <a class="tab" href="#count">${L('Head count', 'কতজন আসছেন')}</a><a class="tab" href="#how">${L('How to register', 'কীভাবে রেজিস্টার')}</a><a class="tab" href="#help">${L('Help', 'সাহায্য')}</a>
+    <a class="tab" href="#count">${L('Who is coming', 'কতজন আসছেন')}</a><a class="tab" href="#members">${L('Members', 'সদস্য')}</a>
+    <a class="tab" href="#work">${L('What we do', 'আমাদের কাজ')}</a><a class="tab" href="#how">${L('How to register', 'কীভাবে রেজিস্টার')}</a><a class="tab" href="#help">${L('Help', 'সাহায্য')}</a>
   </nav>
 
-  <section id="members" class="sec c-1">
+  <section id="count" class="sec c-1">
     <p class="num">${bd('01')}</p>
+    <span class="live">${L('Live tracker', 'লাইভ ট্র্যাকার')}</span>
+    <h2>${L('Who is coming', 'কতজন আসছেন')}</h2>
+    <p class="sub">${L('Everyone who will be at the ground on 10 January: delegates, their guests, drivers, sponsor people and the crew.', '১০ জানুয়ারি মাঠে যাঁরা থাকবেন: ডেলিগেট, তাঁদের অতিথি, ড্রাইভার, স্পনসরের লোক আর ক্রু।')}</p>
+    ${countHtml()}
+  </section>
+
+  <section id="members" class="sec c-2">
+    <p class="num">${bd('02')}</p>
     <h2>${L('Members of the sub-committee', 'উপ-সমিতির সদস্য')}</h2>
     <p class="sub">${L('Chosen at the General Body meeting (24.11.2026) and the Organizing Committee meeting (01.12.2026).', 'সাধারণ সভা (২৪.১১.২০২৬) ও সাংগঠনিক কমিটির সভায় (০১.১২.২০২৬) ঠিক হয়েছে।')}</p>
     <div class="mgrid">${lead(CHAIRMAN, true)}${lead(CONVENOR)}</div>
@@ -132,8 +150,8 @@ function render(root: HTMLElement, first: boolean) {
     </div>
   </section>
 
-  <section id="work" class="sec c-2">
-    <p class="num">${bd('02')}</p>
+  <section id="work" class="sec c-3">
+    <p class="num">${bd('03')}</p>
     <h2>${L('What we do', 'আমাদের কাজ')}</h2>
     <p class="sub">${L('From the first invitation to the welcome at the gate.', 'প্রথম আমন্ত্রণ থেকে গেটে স্বাগত জানানো পর্যন্ত।')}</p>
     <ol class="jobs">${JOBS.map((j, i) => `<li class="job rv s-${j.st}">
@@ -142,12 +160,6 @@ function render(root: HTMLElement, first: boolean) {
         <p class="jd">${L(j.ten, j.tbn)}</p></div></li>`).join('')}</ol>
   </section>
 
-  <section id="count" class="sec c-3">
-    <p class="num">${bd('03')}</p>
-    <h2>${L('Who is coming', 'কতজন আসছেন')}</h2>
-    <p class="sub">${L('Only totals are shown here. No names.', 'এখানে শুধু মোট সংখ্যা। কারও নাম নয়।')}</p>
-    ${countHtml()}
-  </section>
 
   <section id="how" class="sec c-4">
     <p class="num">${bd('04')}</p>
