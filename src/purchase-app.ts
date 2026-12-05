@@ -5,7 +5,7 @@ import type { Line, Rfq, T } from './purchase-data';
    Plain DOM inside the site's header + footer (added later by purchase-shell).
    Bengali by default, English on the switch. The online quote goes to a Google Apps Script. */
 
-const ENDPOINT = '';
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwWEhr_RX1LUGtuH4f8DYHLpRIZaZ978w6pXQHQrpYFd5IuwivEIjqiaTa9Ykm3VJXx/exec';
 const MAX_FILE = 5 * 1024 * 1024;
 
 export type Lang = 'bn' | 'en';
