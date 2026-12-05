@@ -11,11 +11,11 @@ function Tile({ t, dark }: { t: SponsorTile; dark?: boolean }) {
   return (
     <span className={`inline-flex shrink-0 items-center gap-2.5 rounded-full border py-1 pl-1 pr-3.5 ${dark ? 'border-white/15 bg-white/5' : 'border-ink/10 bg-sand-50 shadow-[0_8px_20px_-16px_rgba(43,32,25,.6)]'}`}>
       {logo ? (
-        <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white px-2 ${dark ? 'h-7 min-w-[2.75rem]' : 'h-9 min-w-[3.5rem]'}`}>
-          <img src={t.logo} alt="" width={96} height={36} loading="lazy" decoding="async" onError={() => setBroken(true)} className={`w-auto max-w-[6rem] object-contain ${dark ? 'h-5' : 'h-7'}`} />
+        <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ${dark ? 'h-7 min-w-[2.75rem] px-1.5' : 'h-11 min-w-[3.75rem] px-2.5'}`}>
+          <img src={t.logo} alt="" width={96} height={36} loading="lazy" decoding="async" onError={() => setBroken(true)} className={`w-auto object-contain ${dark ? 'h-6 max-w-[5.5rem]' : 'h-9 max-w-[7.5rem]'}`} />
         </span>
       ) : (
-        <span className={`grid shrink-0 place-items-center rounded-full font-display font-semibold ${dark ? 'h-6 w-6 bg-marigold-400 text-[11px] text-kohl-900' : 'h-9 w-9 bg-brick-600 text-xs text-sand-50'}`} aria-hidden="true">{ini}</span>
+        <span className={`grid shrink-0 place-items-center rounded-full font-display font-semibold ${dark ? 'h-6 w-6 bg-marigold-400 text-[11px] text-kohl-900' : 'h-11 w-11 bg-brick-600 text-sm text-sand-50'}`} aria-hidden="true">{ini}</span>
       )}
       <span className="whitespace-nowrap">{t.n}</span>
     </span>
