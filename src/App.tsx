@@ -337,22 +337,18 @@ function Committee() {
 /* ───── 06 song ───── */
 function Song() {
   const { s } = useLang();
-  const tracks = [[s.themeSong, site.themeSongUrl], [s.jingle, site.jingleUrl]] as const;
+  const url = site.themeSongUrl;
   return (
     <Section id="song" className="!pt-0">
       <Heading n="06" kicker={s.songKicker} title={s.songTitle} />
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {tracks.map(([name, url]) => (
-          <motion.div key={name} variants={item} className="card flex items-center gap-6 p-7">
-            <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-kohl-900 text-marigold-300 ring-8 ring-sand-200"><Music2 size={30} /></span>
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-2xl font-medium">{name}</p>
-              {url ? <audio controls preload="none" src={url} className="mt-3 w-full" /> : <p className="mt-1 text-ink-mute">{s.releasing}</p>}
-              {url && <a href="/songs" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brick-500 hover:text-brick-700">{s.songPage} <ArrowRight size={14} /></a>}
-            </div>
-          </motion.div>
-        ))}
-      </div>
+      <motion.div variants={item} className="card flex max-w-3xl items-center gap-6 p-7">
+        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-kohl-900 text-marigold-300 ring-8 ring-sand-200"><Music2 size={30} /></span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-2xl font-medium">{s.themeSong}</p>
+          {url ? <audio controls preload="none" src={url} className="mt-3 w-full" /> : <p className="mt-1 text-ink-mute">{s.releasing}</p>}
+          {url && <a href="/songs" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brick-500 hover:text-brick-700">{s.songPage} <ArrowRight size={14} /></a>}
+        </div>
+      </motion.div>
     </Section>
   );
 }

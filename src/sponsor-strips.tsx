@@ -1,13 +1,22 @@
+import { useState } from 'react';
 import { useLang } from './i18n';
 import { THANKS, S53, S54, type SponsorTile } from './sponsors-data';
 
-/* Sponsor name/logo tiles. A logo shows when public/sponsors/<id>.webp exists; until then a neat name tile. */
+/* Sponsor tiles: the company logo (public/sponsors/<id>.webp) beside the name.
+   No logo file yet, or it fails to load: a neat initials badge instead. */
 function Tile({ t, dark }: { t: SponsorTile; dark?: boolean }) {
-  if (t.logo) return <img src={t.logo} alt={t.n} loading="lazy" decoding="async" className="h-10 w-auto shrink-0 rounded-md bg-white/90 p-1" />;
+  const [broken, setBroken] = useState(false);
   const ini = t.n.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const logo = t.logo && !broken;
   return (
-    <span className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 ${dark ? 'border-white/15 bg-white/5' : 'border-ink/10 bg-sand-50 shadow-[0_8px_20px_-16px_rgba(43,32,25,.6)]'}`}>
-      <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-[11px] font-semibold ${dark ? 'bg-marigold-400 text-kohl-900' : 'bg-brick-600 text-sand-50'}`} aria-hidden="true">{ini}</span>
+    <span className={`inline-flex shrink-0 items-center gap-2.5 rounded-full border py-1 pl-1 pr-3.5 ${dark ? 'border-white/15 bg-white/5' : 'border-ink/10 bg-sand-50 shadow-[0_8px_20px_-16px_rgba(43,32,25,.6)]'}`}>
+      {logo ? (
+        <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ${dark ? 'h-7 min-w-[2.75rem] px-1.5' : 'h-11 min-w-[3.75rem] px-2.5'}`}>
+          <img src={t.logo} alt="" width={96} height={36} loading="lazy" decoding="async" onError={() => setBroken(true)} className={`w-auto object-contain ${dark ? 'h-6 max-w-[5.5rem]' : 'h-9 max-w-[7.5rem]'}`} />
+        </span>
+      ) : (
+        <span className={`grid shrink-0 place-items-center rounded-full font-display font-semibold ${dark ? 'h-6 w-6 bg-marigold-400 text-[11px] text-kohl-900' : 'h-11 w-11 bg-brick-600 text-sm text-sand-50'}`} aria-hidden="true">{ini}</span>
+      )}
       <span className="whitespace-nowrap">{t.n}</span>
     </span>
   );

@@ -8,9 +8,9 @@ Live: https://bengalvets.org
 All words, names, fees, links live in **`src/content.ts`**. Edit it on GitHub (pencil icon) → Commit. Cloudflare Pages rebuilds and publishes in about 1 minute.
 
 - Registration link: `registrationUrl` (empty = "opens shortly" pop-up with WhatsApp help)
-- Theme song / jingle: `themeSongUrl`, `jingleUrl` (mp3 links)
+- Theme song: `themeSongUrl` (mp3 link)
 - Programme times: `programme` list
-- Sponsors: `sponsors` list (put logo files in `public/sponsors/`)
+- Sponsor logos: put `public/sponsors/<ID>.webp` (ID from the sponsor database, e.g. C008). It shows next to the name in the top band and the sponsor carousels.
 - Videos: `videos` list (first one is shown as Featured). Thumbnails are saved in `public/img/` so YouTube loads only on click.
 - Photos: `gallery` list (images in `public/img/`, use .webp)
 - Policy pages (needed by the payment gateway): text in `src/pages.tsx`; pages: /about-us, /contact-us, /terms-and-conditions, /privacy-policy, /refund-and-cancellation-policy, /shipping-and-delivery-policy, /disclaimer

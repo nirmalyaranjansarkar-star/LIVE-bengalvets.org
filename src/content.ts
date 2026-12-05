@@ -42,7 +42,6 @@ export const site = {
   registrationUrl: '',
   // Paste audio links (mp3) here when the songs are ready. Empty = "Releasing soon".
   themeSongUrl: '/audio/fire-aay-belgachia-54th-reunion-theme.mp3',
-  jingleUrl: '',
 };
 
 export const logos = [
