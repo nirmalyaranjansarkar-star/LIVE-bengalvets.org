@@ -41,12 +41,14 @@ function LangToggle() {
     </div>
   );
 }
-const ROLES = ['Kids’ play area', 'Cleaning', 'Security guard', 'Bouncer', 'Food service', 'Kitchen', 'Outside management',
-  'Sound / light / stage', 'Decoration', 'Medical / first aid', 'Volunteer', 'Other'];
+/* Same team names as the live tracker on /reception (src/reception-data.ts CREW). */
+const ROLES = ['Security team', 'Registration team', 'Children’s arena', 'Stall management', 'Cleaning staff', 'Cooking staff',
+  'Serving staff', 'Decoration staff', 'Light', 'Sound', 'Stage management', 'Medical / first aid', 'Volunteer', 'Other'];
 const ROLES_BN: Record<string, string> = {
-  'Kids’ play area': 'বাচ্চাদের খেলার জায়গা', Cleaning: 'পরিষ্কার-পরিচ্ছন্নতা', 'Security guard': 'সিকিউরিটি গার্ড', Bouncer: 'বাউন্সার',
-  'Food service': 'খাবার পরিবেশন', Kitchen: 'রান্নাঘর', 'Outside management': 'বাইরের ব্যবস্থাপনা', 'Sound / light / stage': 'সাউন্ড / লাইট / স্টেজ',
-  Decoration: 'সাজসজ্জা', 'Medical / first aid': 'চিকিৎসা / ফার্স্ট এইড', Volunteer: 'স্বেচ্ছাসেবক', Other: 'অন্য কাজ',
+  'Security team': 'নিরাপত্তা দল (গার্ড / বাউন্সার)', 'Registration team': 'রেজিস্ট্রেশন দল', 'Children’s arena': 'শিশুদের খেলার জায়গা',
+  'Stall management': 'স্টল ব্যবস্থাপনা', 'Cleaning staff': 'পরিষ্কারের কর্মী', 'Cooking staff': 'রান্নার কর্মী', 'Serving staff': 'খাবার পরিবেশন',
+  'Decoration staff': 'সাজসজ্জার কর্মী', Light: 'লাইট', Sound: 'সাউন্ড', 'Stage management': 'মঞ্চ ব্যবস্থাপনা',
+  'Medical / first aid': 'চিকিৎসা / ফার্স্ট এইড', Volunteer: 'স্বেচ্ছাসেবক', Other: 'অন্য কাজ',
 };
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/;
 const mob10 = (v: string) => { let d = v.replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };

@@ -20,6 +20,7 @@ export default defineConfig({
         songs: resolve(__dirname, 'songs.html'),
         finance: resolve(__dirname, 'finance.html'),
         accommodation: resolve(__dirname, 'accommodation.html'),
+        reception: resolve(__dirname, 'reception.html'),
         verify: resolve(__dirname, 'verify.html'),
         pass: resolve(__dirname, 'pass.html'),
         crew: resolve(__dirname, 'crew.html'),
