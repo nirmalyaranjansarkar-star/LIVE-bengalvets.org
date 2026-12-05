@@ -75,7 +75,7 @@ export const officeBearers = [
 ];
 
 export const subCommittees = [
-  { name: 'Reception', bn: 'অভ্যর্থনা', chairman: 'Dr. Goutam Prasad Sarkhel', convenor: 'Dr. Sukanta Roy' },
+  { name: 'Reception & Registration', bn: 'অভ্যর্থনা ও রেজিস্ট্রেশন', chairman: 'Dr. Goutam Prasad Sarkhel', convenor: 'Dr. Sukanta Roy' },
   { name: 'Management', bn: 'ব্যবস্থাপনা', chairman: 'Dr. Prasant Bhagat', convenor: 'Dr. Raj Kumar Banerjee' },
   { name: 'Refreshment', bn: 'জলযোগ', chairman: 'Dr. Kartick Chandra Roy', convenor: 'Dr. Sribas Biswas' },
   { name: 'Scientific', bn: 'বিজ্ঞান', chairman: 'Dr. Tapan Kr. Mandal', convenor: 'Dr. Srinibas Das' },

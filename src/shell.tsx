@@ -57,8 +57,7 @@ export function LangToggle({ dark }: { dark?: boolean }) {
 export const SUBCOMMITTEES: { en: string; bn: string; href: string }[] = [
   { en: 'Finance, Accounts & Audit', bn: 'অর্থ, হিসাব ও অডিট', href: '/finance' },
   { en: 'Accommodation', bn: 'থাকার ব্যবস্থা', href: '/accommodation' },
-  { en: 'Reception', bn: 'অভ্যর্থনা', href: '' },
-  { en: 'Registration', bn: 'রেজিস্ট্রেশন', href: '' },
+  { en: 'Reception & Registration', bn: 'অভ্যর্থনা ও রেজিস্ট্রেশন', href: '/reception' },
   { en: 'Refreshment', bn: 'আপ্যায়ন', href: '' },
   { en: 'Pandal & Decoration', bn: 'প্যান্ডেল ও সাজসজ্জা', href: '' },
   { en: 'IT', bn: 'আইটি', href: '' },
