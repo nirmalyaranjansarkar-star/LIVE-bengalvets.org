@@ -21,6 +21,8 @@ export default defineConfig({
         finance: resolve(__dirname, 'finance.html'),
         verify: resolve(__dirname, 'verify.html'),
         pass: resolve(__dirname, 'pass.html'),
+        crew: resolve(__dirname, 'crew.html'),
+        guests: resolve(__dirname, 'guests.html'),
         ...Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])),
       },
     },

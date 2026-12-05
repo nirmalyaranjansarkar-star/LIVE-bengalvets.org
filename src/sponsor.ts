@@ -56,6 +56,35 @@ $("slip").addEventListener("click",()=>$("slip").classList.toggle("open"));
 $("pdate").max=new Date().toISOString().slice(0,10);
 const toB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:String(r.result).split(",")[1]});r.onerror=no;r.readAsDataURL(f);});
 const MB=1024*1024;
+/* Step 5: people who will come on the day (max 4). They go to the ID-card system ("Enrolments" tab). */
+const GATE="https://script.google.com/macros/s/AKfycbxqjZ_yVwFrQ4iWOEBjx8q82nRu4Wed40mWRXa_WUIqPZCz9KL1uDmHwX4TCaMj6fjFjw/exec";
+const MAXREP=4;let repSeq=0;const repPhotos={};
+/* data: URL (not blob:) because the site CSP allows only img-src 'self' data: */
+const shrink=f=>new Promise((ok,no)=>{const fail=()=>no(new Error("This photo could not be opened. Please choose a JPG or PNG."));const fr=new FileReader();fr.onerror=fail;fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",0.88));};im.onerror=fail;im.src=String(fr.result);};fr.readAsDataURL(f);});
+const repCount=()=>$("reps").children.length;
+const renumber=()=>{[...$("reps").children].forEach((el,i)=>{el.querySelector(".rn").textContent="Person "+(i+1);el.querySelector(".rm").hidden=repCount()<2;});$("addRep").hidden=repCount()>=MAXREP;$("repNote").textContent=repCount()>=MAXREP?"4 people is the most we can give cards to.":"";};
+const addRep=()=>{if(repCount()>=MAXREP)return;const k=++repSeq;const el=document.createElement("div");el.className="rep";el.dataset.k=k;
+ el.innerHTML=`<h3><span class="rn"></span><button type="button" class="rm" aria-label="Remove this person">Remove</button></h3>
+ <div><div class="ph" tabindex="0" role="button" aria-label="Add face photo">Tap to add face photo *</div><input type="file" accept="image/*" hidden></div>
+ <div class="f"><div><label for="rn_${k}">Full name <span class="req">*</span></label><input id="rn_${k}" maxlength="60" autocomplete="off"></div>
+ <div><label for="rp_${k}">Mobile <span class="req">*</span></label><input id="rp_${k}" type="tel" inputmode="tel" maxlength="15" placeholder="10 digits"></div>
+ <div><label for="re_${k}">E-mail <span class="req">*</span></label><input id="re_${k}" type="email" maxlength="80"></div></div>`;
+ const ph=el.querySelector(".ph"),fi=el.querySelector("input[type=file]");
+ const pick=()=>fi.click();ph.addEventListener("click",pick);ph.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+ fi.addEventListener("change",async()=>{const f=fi.files[0];if(!f)return;if(f.size>15*MB){ph.textContent="Photo is too big. Choose a smaller one.";return;}
+  try{const d=await shrink(f);repPhotos[k]=d;ph.innerHTML=`<img alt="Photo of person">`;ph.firstChild.src=d;ph.classList.remove("bad");}catch(x){ph.textContent=x.message;}});
+ el.querySelector(".rm").addEventListener("click",()=>{delete repPhotos[k];el.remove();renumber();});
+ $("reps").appendChild(el);renumber();el.querySelector("input[id^=rn_]").focus({preventScroll:true});};
+$("addRep").addEventListener("click",addRep);
+document.querySelectorAll("input[name=reps]").forEach(r=>r.addEventListener("change",()=>{const yes=r.value==="yes"&&r.checked;if(r.checked){$("repsBox").hidden=!yes;if(yes&&!repCount())addRep();}}));
+const repsAnswer=()=>(document.querySelector("input[name=reps]:checked")||{}).value||"";
+const mob10=v=>{let d=String(v||"").replace(/\D/g,"");if(d.length===12&&d.startsWith("91"))d=d.slice(2);if(d.length===11&&d.startsWith("0"))d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?d:"";};
+const readReps=bad=>{const out=[];const seen={};[...$("reps").children].forEach((el,i)=>{const k=el.dataset.k,n=$("rn_"+k),p=$("rp_"+k),e=$("re_"+k),ph=el.querySelector(".ph");const who="person "+(i+1);
+ const nm=n.value.trim(),m=mob10(p.value),em=e.value.trim();
+ const okN=nm.length>=3,okM=!!m&&!seen[m],okE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em),okP=!!repPhotos[k];
+ n.classList.toggle("bad",!okN);p.classList.toggle("bad",!okM);e.classList.toggle("bad",!okE);ph.classList.toggle("bad",!okP);
+ if(!okN)bad.push("name of "+who);if(!m)bad.push("10-digit mobile of "+who);else if(seen[m])bad.push("a different mobile for "+who);if(!okE)bad.push("e-mail of "+who);if(!okP)bad.push("photo of "+who);
+ if(m)seen[m]=1;out.push({name:nm,mobile:m,email:em,photo:repPhotos[k]});});return out;};
 const checkLogo=()=>{const f=$("logo").files[0];if(f&&f.size>2*MB){$("logo").value="";$("err").textContent="The logo is over 2 MB. Please choose a smaller file.";}};
 $("logo").addEventListener("change",checkLogo);
 $("ads").addEventListener("change",()=>{const fs=[...$("ads").files];let msg="";
@@ -70,10 +99,14 @@ $("f").addEventListener("submit",async e=>{
  const ab=$("about");const abOk=ab.value.trim().length>=20;ab.classList.toggle("bad",!abOk);if(!abOk)bad.push("about your company (a few lines)");
  if(!chosen().length)bad.push("at least one item");
  if(!$("shot").files[0]){bad.push("payment screenshot");$("drop").classList.add("bad");}else $("drop").classList.remove("bad");
+ const ra=repsAnswer();let reps=[];
+ if(!ra){bad.push("step 5: will anyone come on the day");$("repsCard").classList.add("badcard");}else $("repsCard").classList.remove("badcard");
+ if(ra==="yes")reps=readReps(bad);
  if(!$("agree").checked||!$("agree2").checked)bad.push("both confirm boxes");
  if(bad.length){$("err").textContent="Please fill: "+bad.join(", ")+".";return;}
  const ref="BVR54-SP-"+Date.now().toString(36).toUpperCase().slice(-6);
  const data={ref,submitted:new Date().toISOString()};need.concat(["kind","desig","gst","pan","matter","about"]).forEach(id=>data[id]=$(id).value.trim());
+ data.reps=ra==="yes"?reps.map(r=>r.name+" ("+r.mobile+")").join(", "):"No";
  data.items=chosen();data.total=data.items.reduce((s,x)=>s+x.amount,0);
  const btn=e.submitter||document.querySelector(".btn");btn.disabled=true;btn.textContent="Sending…";
  try{
@@ -81,7 +114,12 @@ $("f").addEventListener("submit",async e=>{
   if($("logo").files[0])data.logo=await toB64($("logo").files[0]);
   const ads=[...$("ads").files].slice(0,5);if(ads.length){data.ads=await Promise.all(ads.map(toB64));data.artwork=data.ads[0];}
   if(ENDPOINT){const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});const j=await r.json();if(!j.ok)throw new Error(j.error||"Server error");}
-  $("f").innerHTML=`<section class="card done"><h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
+  let repMsg="";
+  if(reps.length){btn.textContent="Saving ID card details…";
+   try{const r=await fetch(GATE,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"enrol",kind:"sponsor",team:data.org,ref,people:reps})});const j=await r.json();if(!j.ok)throw new Error(j.error||"Server error");
+    repMsg=`<p>ID card details saved for ${j.nos.length} ${j.nos.length>1?"people":"person"}:</p><ul class="nos">${j.nos.map(n=>`<li><b>${esc(n.name)}</b> · ${esc(n.no)}</li>`).join("")}</ul><p>The cards are made after the committee checks your payment. Each person can see the card at <a href="https://bengalvets.org/crew#check">bengalvets.org/crew</a> (“Check my card”) with this number and their mobile.</p>`;}
+   catch(x){repMsg=`<p class="pv">The ID card details could not be saved (${esc(x.message)}). Please send the names, mobiles, e-mails and photos to sponsorship@bengalvets.org with your reference number.</p>`;}}
+  $("f").innerHTML=`<section class="card done"><h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${repMsg}${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
   window.scrollTo({top:0,behavior:"smooth"});
  }catch(x){btn.disabled=false;btn.textContent="Submit sponsorship form";$("err").textContent="Could not send. Please try again, or e-mail sponsorship@bengalvets.org. ("+x.message+")";}
 });

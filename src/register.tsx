@@ -76,7 +76,7 @@ async function readPdf(file: File): Promise<Pic> {
 }
 
 /* ───────────── form state ───────────── */
-type Guest = { name: string; relation: string; food: string };
+type Guest = { name: string; relation: string; food: string; phone?: string; email?: string };
 type Child = { name: string; age: string; food: string };
 type Driver = { name: string; phone: string };
 type Form = {
@@ -144,7 +144,12 @@ function validate(f: Form, p: Photos) {
   }
   if (!p.id) e.idPhoto = 'Please add your photo for the ID card.';
   if (!p.memento) e.memento = 'Please add your photo for the memento.';
-  f.guests.forEach((g, i) => { if (!g.name.trim()) e['g' + i] = 'Please write the name.'; else if (!NAME_RE.test(g.name.trim())) e['g' + i] = 'English letters only.'; });
+  f.guests.forEach((g, i) => {
+    if (!g.name.trim()) e['g' + i] = 'Please write the name.'; else if (!NAME_RE.test(g.name.trim())) e['g' + i] = 'English letters only.';
+    if (!p.guests[i]) e['gp' + i] = 'A photo is needed for the guest ID card.';
+    if ((g.phone || '').trim() && !phoneOk('+91', g.phone || '')) e['gm' + i] = '10-digit mobile.';
+    if ((g.email || '').trim() && !EMAIL_RE.test((g.email || '').trim())) e['ge' + i] = 'Check the e-mail.';
+  });
   f.children.forEach((c, i) => { if (!c.name.trim()) e['c' + i] = 'Please write the name.'; if (!c.age) e['ca' + i] = 'Age?'; });
   f.drivers.forEach((d, i) => { if (!d.name.trim()) e['d' + i] = 'Please write the name.'; if (d.phone.trim() && !phoneOk('+91', d.phone)) e['dp' + i] = '10-digit mobile.'; });
   need('mode', 'Please choose.');
@@ -169,7 +174,7 @@ const STEP_KEYS: [string, RegExp][] = [
   ['s2', /^(category|college|collegeOther|admYear|passYear|regNo|sector|desig|posting|retYear|pgDegree|pgDept|ugYear)$/],
   ['s3', /^(area|town|state|district|districtOther|pin|country)$/],
   ['s4', /^(idPhoto|memento)$/],
-  ['s5', /^(g|c|ca|d|dp)\d+$/],
+  ['s5', /^(g|gp|gm|ge|c|ca|d|dp)\d+$/],
   ['s6', /^(mode|paid|pdate|utr|shot)$/],
   ['s7', /^l\d+$/],
   ['s8', /^(agree|consent|refund)$/],
@@ -572,7 +577,7 @@ function Register() {
   const setCount = (key: 'guests' | 'children' | 'drivers', n: number) => {
     setF((s) => {
       const cur = s[key] as any[];
-      const blank = key === 'guests' ? { name: '', relation: '', food: 'Non-veg' } : key === 'children' ? { name: '', age: '', food: 'Non-veg' } : { name: '', phone: '' };
+      const blank = key === 'guests' ? { name: '', relation: '', food: 'Non-veg', phone: '', email: '' } : key === 'children' ? { name: '', age: '', food: 'Non-veg' } : { name: '', phone: '' };
       const next = n > cur.length ? [...cur, ...Array.from({ length: n - cur.length }, () => ({ ...blank }))] : cur.slice(0, n);
       return { ...s, [key]: next };
     });
@@ -646,7 +651,7 @@ function Register() {
       district: f.state === OUTSIDE_INDIA ? '' : f.district === OTHER ? f.districtOther.trim() : f.district,
       state: f.state === OUTSIDE_INDIA ? '' : f.state, country: f.state === OUTSIDE_INDIA ? f.country.trim() : 'India', pin: f.pin.trim(),
       food: f.food, stay: f.stay, needs: f.needs.trim(),
-      guests: f.guests.map((g, i) => ({ name: tidyName(g.name), relation: g.relation, food: g.food, photo: photos.guests[i] ? { name: photos.guests[i]!.name, type: photos.guests[i]!.type, data: photos.guests[i]!.data } : null })),
+      guests: f.guests.map((g, i) => ({ name: tidyName(g.name), relation: g.relation, food: g.food, phone: cleanIndian(g.phone || ''), email: (g.email || '').trim(), photo: photos.guests[i] ? { name: photos.guests[i]!.name, type: photos.guests[i]!.type, data: photos.guests[i]!.data } : null })),
       children: f.children.map((c, i) => ({ name: tidyName(c.name), age: c.age, food: c.food, photo: photos.children[i] ? { name: photos.children[i]!.name, type: photos.children[i]!.type, data: photos.children[i]!.data } : null })),
       drivers: f.drivers.map((d) => ({ name: tidyName(d.name), phone: d.phone.trim() ? phoneFull('+91', d.phone) : '' })),
       vehicle: f.vehicle.trim().toUpperCase(),
@@ -857,7 +862,7 @@ function Register() {
             </Step>
 
             {/* 5. who is coming */}
-            <Step id="s5" n={5} title="Who is coming with you?" done={stepDone('s5')} lead="Each guest gets an ID card that says whose guest they are. The total updates by itself.">
+            <Step id="s5" n={5} title="Who is coming with you?" done={stepDone('s5')} lead="Each guest (10 years and above) gets an own ID card that says whose guest they are. A photo of each guest is needed for the card. The total updates by itself.">
               <div className="grid grid-cols-1 gap-3">
                 <Counter label="Family members / guests" sub="10 years and above" price={`${inr(GUEST_FEE)} each`} value={f.guests.length} max={MAX_GUESTS} onChange={(n) => setCount('guests', n)} icon={<Users size={18} />} />
                 <Counter label="Children" sub="below 10 years" price="Free" value={f.children.length} max={MAX_CHILDREN} onChange={(n) => setCount('children', n)} icon={<Heart size={18} />} />
@@ -868,17 +873,19 @@ function Register() {
                 {[...f.guests.map((g, i) => ({ kind: 'g' as const, i, g })), ...f.children.map((c, i) => ({ kind: 'c' as const, i, c }))].map((row) => (
                   <motion.div key={row.kind + row.i} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.4, ease }} className="overflow-hidden">
                     <div className="mt-4 grid grid-cols-[72px_1fr] gap-4 rounded-2xl border border-ink/10 bg-white/50 p-4 sm:grid-cols-[88px_1fr]">
-                      <PhotoDrop id={`${row.kind}p${row.i}`} label="Photo" hint="optional" small
+                      <PhotoDrop id={`${row.kind}p${row.i}`} label="Photo" hint={row.kind === 'g' ? 'needed for the ID card' : 'optional'} small
                         pic={row.kind === 'g' ? photos.guests[row.i] : photos.children[row.i]} busy={busy[`${row.kind}p${row.i}`]}
                         onPick={(file) => pickToCrop(`${row.kind}p${row.i}`, file, 'guest', GUEST_OPTS, (p) => setPhotos((s) => {
                           const key = row.kind === 'g' ? 'guests' : 'children'; const arr = [...s[key]]; arr[row.i] = p; return { ...s, [key]: arr };
                         }))}
-                        onClear={() => {}} err={photoErr[`${row.kind}p${row.i}`]} />
+                        onClear={() => {}} err={row.kind === 'g' ? show(`gp${row.i}`) || photoErr[`gp${row.i}`] : photoErr[`${row.kind}p${row.i}`]} />
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brick-500 sm:col-span-2">{row.kind === 'g' ? `Guest ${row.i + 1} · ${inr(GUEST_FEE)}` : `Child ${row.i + 1} · free`}</p>
                         {row.kind === 'g' ? <>
                           <Text id={`g${row.i}`} label="Full name" req value={row.g.name} onChange={(v) => setRow('guests', row.i, 'name', v)} onBlur={() => { touch(`g${row.i}`); setRow('guests', row.i, 'name', tidyName(row.g.name)); }} err={show(`g${row.i}`)} />
                           <Pick id={`gr${row.i}`} label="Relation" value={row.g.relation} onChange={(v) => setRow('guests', row.i, 'relation', v)} options={RELATIONS} />
+                          <Text id={`gm${row.i}`} label="Guest's mobile" hint="optional" type="tel" inputMode="numeric" max={14} value={row.g.phone ?? ''} onChange={(v) => setRow('guests', row.i, 'phone', v.replace(/[^\d +]/g, ''))} onBlur={() => touch(`gm${row.i}`)} err={show(`gm${row.i}`)} />
+                          <Text id={`ge${row.i}`} label="Guest's e-mail" hint="optional" type="email" inputMode="email" max={80} value={row.g.email ?? ''} onChange={(v) => setRow('guests', row.i, 'email', v.trim())} onBlur={() => touch(`ge${row.i}`)} err={show(`ge${row.i}`)} />
                           <div className="sm:col-span-2"><span className="text-sm font-semibold">Food</span><Chips label="Food" options={FOOD} value={row.g.food} onChange={(v) => setRow('guests', row.i, 'food', v)} /></div>
                         </> : <>
                           <Text id={`c${row.i}`} label="Child's name" req value={row.c.name} onChange={(v) => setRow('children', row.i, 'name', v)} onBlur={() => { touch(`c${row.i}`); setRow('children', row.i, 'name', tidyName(row.c.name)); }} err={show(`c${row.i}`)} />
