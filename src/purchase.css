@@ -1,0 +1,334 @@
+@import '@fontsource/manrope/latin-400.css';
+@import '@fontsource/manrope/latin-600.css';
+@import '@fontsource/manrope/latin-700.css';
+@import '@fontsource/fraunces/latin-600.css';
+
+/* bengalvets.org/purchase — same warm paper look as /finance and /reception */
+body{margin:0;color:#2b2019;background:#f3e7d0;
+  background-image:radial-gradient(900px 500px at 0% 0%,rgba(245,185,66,.26),transparent 60%),radial-gradient(800px 600px at 100% 30%,rgba(31,122,122,.12),transparent 60%),radial-gradient(900px 700px at 0% 90%,rgba(138,63,116,.10),transparent 60%);
+  background-attachment:fixed}
+.pur{
+  --paper:#f6f1e6; --card:#fbf8f1; --ink:#2a251f; --ink-2:#5f574c; --ink-3:#6e6457; --line:#e6dece;
+  --accent:#b8502a; --a:#1f7a52; --b:#c27c12; --c:#2f5d9e; --own:#8a3f74;
+  --ease:cubic-bezier(.16,1,.3,1); --r:16px;
+  max-width:1040px;margin:0 auto;padding:132px 16px 56px;color:var(--ink);
+  font:16px/1.65 Manrope,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (min-width:720px){.pur{padding:150px 28px 72px}}
+.pur *{box-sizing:border-box}
+.pur button,.pur select{font:inherit;color:inherit}
+.pur a{color:inherit}
+.pur svg{width:18px;height:18px;fill:currentColor;flex:none}
+html[lang="bn"] .pur{line-height:1.75}
+
+/* reveal */
+.pur .rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.pur .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.pur .rv{opacity:1;transform:none;transition:none}}
+
+/* hero */
+.pur .hero{position:relative;padding:8px 0 22px}
+.pur .lang{float:right;display:inline-flex;padding:4px;border-radius:999px;background:#2a1d17;box-shadow:0 8px 22px -10px rgba(42,29,23,.7)}
+.pur .lang button{border:0;background:transparent;color:#f3e2d6;font-weight:700;font-size:15px;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;transition:background .25s var(--ease),color .25s var(--ease),transform .15s var(--ease)}
+.pur .lang button:first-child{font-family:"Noto Sans Bengali",Manrope,sans-serif;font-size:16px}
+.pur .lang button:active{transform:scale(.96)}
+.pur .lang button.on{background:#f5b942;color:#2a1d17}
+.pur .kick{margin:0 0 6px;font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+html[lang="bn"] .pur .kick{font-family:"Noto Sans Bengali",sans-serif;letter-spacing:.02em;font-size:13px}
+.pur h1{clear:both;margin:14px 0 10px;font:600 clamp(44px,8vw,76px)/1.02 Fraunces,"Noto Serif Bengali",Georgia,serif;letter-spacing:-.02em}
+html[lang="bn"] .pur h1{letter-spacing:0;line-height:1.2}
+.pur .lede{margin:0;max-width:62ch;color:var(--ink-2);font-size:18px}
+.pur .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pur .facts span{background:#2a1d17;color:#f6e7cf;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.pur .facts span:last-child{background:var(--card);color:var(--ink-2);border:1px solid var(--line)}
+
+/* section chips */
+.pur .jump{position:sticky;top:96px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:6px -16px 0;padding:10px 16px;background:linear-gradient(var(--paper) 78%,transparent)}
+.pur .jump::-webkit-scrollbar{display:none}
+.pur .tab{flex:none;border:1px solid var(--line);background:#fffdf8;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none;transition:transform .2s var(--ease),border-color .2s var(--ease)}
+.pur .tab:hover{transform:translateY(-1px);border-color:var(--accent);color:var(--accent)}
+
+/* sections */
+.pur .sec{position:relative;margin:26px 0;padding:26px 18px 22px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 50px -40px rgba(60,40,20,.55)}
+@media (min-width:720px){.pur .sec{padding:34px 34px 28px}}
+.pur .sec::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;border-radius:22px 22px 0 0;background:var(--sc,var(--accent))}
+.pur .c-1{--sc:linear-gradient(90deg,#b8502a,#f5b942)}
+.pur .c-2{--sc:linear-gradient(90deg,#1f7a52,#7cc29b)}
+.pur .c-3{--sc:linear-gradient(90deg,#8a3f74,#d79bc4)}
+.pur .c-4{--sc:linear-gradient(90deg,#2f5d9e,#8fb2e3)}
+.pur .c-5{--sc:linear-gradient(90deg,#c27c12,#f5b942)}
+.pur .num{position:absolute;top:18px;right:20px;margin:0;font:600 34px/1 Fraunces,"Noto Serif Bengali",serif;color:rgba(42,37,31,.12)}
+.pur h2{margin:0 0 4px;padding-right:56px;font:600 clamp(25px,3.6vw,34px)/1.2 Fraunces,"Noto Serif Bengali",Georgia,serif;letter-spacing:-.01em}
+html[lang="bn"] .pur h2{letter-spacing:0;line-height:1.35}
+.pur .sub{margin:0 0 18px;color:var(--ink-2)}
+.pur .tag{display:inline-block;margin:0 0 8px;padding:3px 12px;border-radius:999px;background:rgba(31,122,82,.12);color:#17603f;font-size:13px;font-weight:700}
+.pur .c-3 .tag{background:rgba(138,63,116,.12);color:#6f2f5c}
+.pur .small{margin:8px 0 0;font-size:13px;color:var(--ink-3)}
+.pur .info{margin:14px 0;padding:12px 14px;border-left:4px solid var(--a);background:rgba(31,122,82,.07);border-radius:0 12px 12px 0;font-weight:600;color:#1d4d37}
+
+/* buttons */
+.pur .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pur .btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fffdf8;color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease),background .2s var(--ease)}
+.pur .btn:hover{transform:translateY(-2px) scale(1.02);border-color:#cdbfa6;box-shadow:0 10px 20px -14px rgba(60,40,20,.6)}
+.pur .btn:active{transform:scale(.98)}
+.pur .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.pur .btn.pri:hover{background:#a2441f}
+.pur .btn.ghost{background:transparent}
+.pur .btn:focus-visible,.pur .chip:focus-visible,.pur .pin:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* committee */
+.pur .mgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:640px){.pur .mgrid{grid-template-columns:repeat(3,1fr)}.pur .mem.big{grid-column:1/-1}}
+.pur .mem{padding:16px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(160deg,#fffdf8,#f7efe0)}
+.pur .mem .role{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+html[lang="bn"] .pur .mem .role{letter-spacing:0;font-size:13px}
+.pur .mem h3{margin:2px 0 2px;font:600 21px/1.25 Fraunces,"Noto Serif Bengali",Georgia,serif}
+.pur .mem .mph{font-size:18px;font-weight:700;text-decoration:none;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.pur .mem .acts{margin-top:10px}
+.pur .mem.big{background:linear-gradient(135deg,#2a1d17,#4a2a1e);border-color:#2a1d17;color:#f6e7cf}
+.pur .mem.big .role{color:#f5b942}
+.pur .mem.big h3{font-size:clamp(24px,3.4vw,30px)}
+.pur .mem.big .mph{color:#f6e7cf;font-size:22px}
+.pur .mem.big .btn:not(.pri){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#f6e7cf}
+@media (min-width:640px){.pur .mem.big{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:20px}.pur .mem.big .acts{grid-row:1/4;grid-column:2;margin:0}}
+
+.pur .kv{display:grid;grid-template-columns:110px 1fr;gap:8px 14px;margin:16px 0 0;font-size:15px}
+.pur .kv dt{color:var(--ink-3);font-weight:600}
+.pur .kv dd{margin:0}
+.pur .kv i{font-style:normal;color:var(--ink-3)}
+.pur .phs{display:flex;flex-wrap:wrap;gap:6px 16px}
+.pur .phs a,.pur .kv a{text-decoration:underline;text-decoration-color:rgba(184,80,42,.4);text-underline-offset:3px}
+@media (max-width:480px){.pur .kv{grid-template-columns:1fr;gap:2px}.pur .kv dd{margin-bottom:8px}}
+
+
+/* ================= purchase page ================= */
+.pur .hero-acts{margin-top:20px}
+.pur .btn.big{min-height:48px;padding:0 20px;font-size:16px}
+.pur .btn.big svg{width:20px;height:20px}
+.pur h1 span{display:block;margin-top:8px;font:600 clamp(20px,3vw,26px)/1.3 Manrope,"Noto Sans Bengali",sans-serif;letter-spacing:0;color:var(--accent)}
+.pur button.btn{font:inherit;font-size:14px;font-weight:700}
+
+/* three promises */
+.pur .prom{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+@media (min-width:760px){.pur .prom{grid-template-columns:repeat(3,1fr)}}
+.pur .prom li{display:flex;gap:12px;padding:16px;border-radius:var(--r);background:linear-gradient(135deg,#2a1d17,#43281d);color:#f6e7cf;border:1px solid rgba(255,255,255,.06);box-shadow:0 20px 40px -30px rgba(42,29,23,.9)}
+.pur .prom .pi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(245,185,66,.16);color:#f5b942}
+.pur .prom b{display:block;font:600 18px/1.3 Fraunces,"Noto Serif Bengali",Georgia,serif;color:#fff}
+.pur .prom p{margin:4px 0 0;font-size:14px;color:#e6d3bd;line-height:1.55}
+
+/* RFQ cards: bento grid */
+.pur .rqs{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:680px){.pur .rqs{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:980px){.pur .rqs{grid-template-columns:repeat(6,1fr)}.pur .rq{grid-column:span 2}.pur .rq:nth-child(1),.pur .rq:nth-child(5){grid-column:span 3}.pur .rq:nth-child(2),.pur .rq:nth-child(6){grid-column:span 3}}
+.pur .rq{position:relative;display:flex;flex-direction:column;padding:18px 18px 16px;border-radius:18px;border:1px solid var(--line);background:#fffdf8;overflow:hidden;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease),opacity .7s var(--ease)}
+.pur .rq::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--rc)}
+.pur .rq::after{content:"";position:absolute;right:-60px;top:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 18%,transparent),transparent 70%);pointer-events:none}
+.pur .rq:hover{transform:translateY(-3px);box-shadow:0 22px 40px -28px rgba(60,40,20,.7);border-color:color-mix(in srgb,var(--rc) 40%,var(--line))}
+.pur .rq-top{display:flex;align-items:center;justify-content:space-between}
+.pur .rq-i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--rc);color:#fff;box-shadow:0 10px 18px -12px var(--rc)}
+.pur .rq-i svg{width:22px;height:22px}
+.pur .rq-no{font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:var(--ink-3)}
+html[lang="bn"] .pur .rq-no{font-family:"Noto Sans Bengali",sans-serif;letter-spacing:.02em;font-size:13px}
+.pur .rq h3{margin:12px 0 2px;font:600 20px/1.3 Fraunces,"Noto Serif Bengali",Georgia,serif}
+.pur .rq-who{margin:0;font-size:13px;font-weight:700;color:var(--rc)}
+.pur .rq-s{margin:8px 0 0;font-size:14.5px;color:var(--ink-2);flex:1}
+.pur .rq-n{margin:10px 0 0;font-size:12.5px;font-weight:700;color:var(--ink-3)}
+.pur .rq .acts{margin-top:12px;gap:6px}
+.pur .rq .btn{min-height:38px;padding:0 12px;font-size:13.5px}
+.pur .rq .btn.pri{background:var(--rc);border-color:var(--rc)}
+.pur .rq .btn.pri:hover{filter:brightness(.92)}
+
+/* how */
+.pur .steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+@media (min-width:720px){.pur .steps{grid-template-columns:repeat(4,1fr)}}
+.pur .step{padding:16px 14px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(170deg,#fffdf8,#f4ecdc)}
+.pur .sn{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:800}
+.pur .step h3{margin:10px 0 4px;font:600 18px/1.3 Fraunces,"Noto Serif Bengali",Georgia,serif}
+.pur .step p{margin:0;font-size:14px;color:var(--ink-2)}
+.pur .ways{display:grid;gap:10px;margin-top:14px}
+@media (min-width:760px){.pur .ways{grid-template-columns:1fr 1.3fr 1fr}}
+.pur .way{padding:16px;border-radius:var(--r);border:1px dashed #cdbfa6;background:#fffdf8}
+.pur .wi{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(31,122,82,.12);color:#17603f}
+.pur .way h3{margin:8px 0 4px;font:600 18px/1.3 Fraunces,"Noto Serif Bengali",Georgia,serif}
+.pur .way p{margin:0;font-size:14px;color:var(--ink-2)}
+.pur .way .addr{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--paper);font-weight:600;color:var(--ink)}
+.pur .way a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* rules */
+.pur .rules{margin:0;padding:0 0 0 0;list-style:none;counter-reset:r;display:grid;gap:8px}
+@media (min-width:760px){.pur .rules{grid-template-columns:1fr 1fr}}
+.pur .rules li{counter-increment:r;position:relative;padding:12px 14px 12px 50px;border-radius:14px;background:#fffdf8;border:1px solid var(--line);font-size:15px}
+.pur .rules li::before{content:counter(r);position:absolute;left:12px;top:11px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(138,63,116,.12);color:#6f2f5c;font-weight:800;font-size:13px}
+
+/* timeline */
+.pur .tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.pur .tl li{position:relative;padding:8px 0 14px 14px}
+.pur .tl li::before{content:"";position:absolute;left:-26px;top:13px;width:14px;height:14px;border-radius:50%;background:#fffdf8;border:3px solid #8fb2e3}
+.pur .tl li.done::before{background:#2f5d9e;border-color:#2f5d9e}
+.pur .tl time{display:block;font-weight:800;font-size:14px;color:#24497d}
+.pur .tl span{font-size:15px}
+.pur .info{border-left-color:#2f5d9e;background:rgba(47,93,158,.07);color:#24497d}
+
+/* plan + event facts */
+.pur .plan{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#e9eedd;box-shadow:0 24px 40px -34px rgba(60,40,20,.7)}
+.pur .plan img{display:block;width:100%;height:auto}
+.pur .ev{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.pur .ev li{position:relative;padding-left:20px;font-size:14.5px;color:var(--ink-2)}
+.pur .ev li::before{content:"";position:absolute;left:4px;top:.65em;width:7px;height:7px;border-radius:2px;background:var(--accent)}
+
+/* ================= dialog ================= */
+html.modal{overflow:hidden}
+.pur .dlg{width:min(980px,100vw);max-width:100vw;height:min(92vh,100dvh);max-height:100dvh;margin:auto;padding:0;border:0;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);overflow:hidden;
+  font:16px/1.65 Manrope,"Noto Sans Bengali",system-ui,sans-serif}
+@media (max-width:640px){.pur .dlg{height:100dvh;border-radius:0}}
+.pur .dlg[open]{display:flex;flex-direction:column;animation:dlg-in .45s var(--ease)}
+.pur .dlg::backdrop{background:rgba(30,20,14,.55);backdrop-filter:blur(4px);animation:fade .3s ease}
+@keyframes dlg-in{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pur .dlg[open],.pur .dlg::backdrop{animation:none}}
+.pur .dlg-h{position:relative;flex:none;padding:18px 20px 0;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fffdf8,var(--card))}
+.pur .dlg-h::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--rc)}
+.pur .dlg-k{margin:4px 0 2px;font:700 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--ink-3)}
+html[lang="bn"] .pur .dlg-k{font-family:"Noto Sans Bengali",sans-serif;letter-spacing:0;font-size:13px}
+.pur .dlg-h h2{margin:0;padding-right:48px;font-size:clamp(21px,3vw,28px)}
+.pur .x{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#fffdf8;cursor:pointer;transition:transform .2s var(--ease)}
+.pur .x:hover{transform:rotate(90deg)}
+.pur .dt{display:flex;gap:4px;margin-top:12px}
+.pur .dt button{position:relative;border:0;background:none;padding:10px 14px;font-weight:700;color:var(--ink-3);cursor:pointer}
+.pur .dt button[aria-selected="true"]{color:var(--ink)}
+.pur .dt button[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px;background:var(--rc)}
+.pur .dlg-b{flex:1;overflow:auto;overscroll-behavior:contain;padding:18px 20px 28px}
+.pur .dd h3{margin:22px 0 8px;font:600 19px/1.3 Fraunces,"Noto Serif Bengali",Georgia,serif}
+.pur .bl{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.pur .bl li{position:relative;padding:10px 12px 10px 30px;border-radius:12px;background:#fffdf8;border:1px solid var(--line);font-size:15px}
+.pur .bl li::before{content:"";position:absolute;left:12px;top:1.05em;width:8px;height:8px;border-radius:50%;background:var(--rc)}
+.pur .tw{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+.pur .it{width:100%;border-collapse:collapse;background:#fffdf8;font-size:14px}
+.pur .it th,.pur .it td{padding:8px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.pur .it thead th{border-top:0;background:var(--paper);font-size:12.5px;color:var(--ink-3)}
+.pur .it .ph th{background:color-mix(in srgb,var(--rc) 9%,#fffdf8);font-weight:800}
+.pur .it .id,.pur .qr .id{font:700 12px ui-monospace,Menlo,monospace;color:var(--ink-3)}
+.pur .it .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pur .it i,.pur .qr i{font-style:normal;color:var(--ink-3)}
+
+/* quote form */
+.pur .qhint{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(194,124,18,.10);color:#6d4709;font-size:14px;font-weight:600}
+.pur fieldset{margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fffdf8}
+.pur legend{padding:0 6px;font:600 17px Fraunces,"Noto Serif Bengali",Georgia,serif}
+.pur .fg{display:grid;gap:10px}
+@media (min-width:640px){.pur .fg{grid-template-columns:1fr 1fr}.pur .fl.full{grid-column:1/-1}}
+.pur .fl{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.pur .fl b{color:var(--accent)}
+.pur input,.pur select,.pur textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid #d9cdb6;border-radius:12px;background:#fff;font:inherit;font-size:16px;font-weight:500;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.pur textarea{min-height:76px;resize:vertical}
+.pur input:focus,.pur select:focus,.pur textarea:focus{outline:0;border-color:var(--rc,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--rc,var(--accent)) 18%,transparent)}
+.pur .qp{margin:12px 0 6px;font-size:14px;font-weight:800;color:var(--rc)}
+.pur .ql{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pur .qr{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;transition:border-color .2s,background .2s}
+.pur .qr.on{border-color:color-mix(in srgb,var(--rc) 45%,var(--line));background:color-mix(in srgb,var(--rc) 5%,#fff)}
+.pur .qt{display:flex;gap:8px;font-size:14.5px;line-height:1.45}
+.pur .qn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.pur .qq{font-size:13px;font-weight:700;color:var(--ink-3);min-width:120px}
+.pur .rate{position:relative;flex:1 1 140px;max-width:200px}
+.pur .rate i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;color:var(--ink-3)}
+.pur .rate input{padding-left:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.pur .amt{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pur .note{margin-top:8px;min-height:38px;font-size:14px;background:var(--paper);border-style:dashed}
+.pur .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pur .decl{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;font-size:14.5px;font-weight:600}
+.pur .decl input{width:22px;min-height:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--rc)}
+.pur .sum{position:sticky;bottom:-28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 -20px -28px;padding:14px 20px 18px;background:linear-gradient(180deg,rgba(251,248,241,.85),var(--card) 40%);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.pur .sum-n{display:flex;flex-direction:column}
+.pur .sum-n span{font-size:13px;font-weight:700;color:var(--ink-3)}
+.pur .sum-n b{font:600 26px/1.1 Fraunces,"Noto Serif Bengali",serif;font-variant-numeric:tabular-nums}
+.pur .sum-n small{font-size:12.5px;color:var(--ink-3)}
+.pur .sum .btn.pri{background:var(--rc);border-color:var(--rc)}
+.pur .btn.busy{opacity:.6;pointer-events:none}
+.pur .err{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(214,69,42,.1);color:#8e2a17;font-weight:700}
+.pur .done{text-align:center;padding:30px 10px}
+.pur .done .ok{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#1f7a52;color:#fff;animation:pop .5s var(--ease)}
+.pur .done .ok svg{width:34px;height:34px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.pur .done h3{margin:14px 0 6px;font:600 24px Fraunces,"Noto Serif Bengali",serif}
+.pur .done .ref{display:inline-block;margin:6px 0 12px;padding:8px 18px;border-radius:12px;background:var(--ink);color:#f5b942;font:700 20px ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.pur .done .pv{color:#8e3a1c;font-weight:700}
+.pur .done .acts{justify-content:center}
+
+/* ================= printable RFQ (?print=slug) ================= */
+html.pr,html.pr body{background:#fff !important;background-image:none !important}
+html.pr .pur{max-width:none;padding:0;font:10.5pt/1.45 Manrope,"Noto Sans Bengali",sans-serif;color:#1f1a15}
+@page{size:A4;margin:14mm 13mm 16mm}
+.doc{--ink:#1f1a15}
+.doc .bi{margin:0}
+.doc .bi .en{display:block}
+.doc .bi .bn{display:block;font-family:"Noto Sans Bengali",sans-serif;color:#4a4036;font-size:.97em}
+.doc span.bi{display:block}
+.doc .lh{display:flex;align-items:center;gap:14px;padding-bottom:8px;border-bottom:3px solid var(--rc)}
+.doc .logos{display:flex;gap:6px;flex:none}
+.doc .lt{min-width:0;flex:1}
+.doc .logos img{width:46px;height:46px;object-fit:contain}
+.doc .org{margin:0;font:600 15pt/1.2 Fraunces,"Noto Serif Bengali",serif}
+.doc .org.bn{font-family:"Noto Serif Bengali",serif;font-size:13pt}
+.doc .adr{margin:3px 0 0;font-size:8.5pt;color:#5f574c}
+.doc .memo{display:flex;justify-content:space-between;margin:8px 0 10px;font-size:9pt;font-weight:700}
+.doc h1{margin:6px 0 2px;font:600 20pt/1.15 Fraunces,"Noto Serif Bengali",serif;color:var(--rc)}
+.doc h1 .en,.doc h1 .bn,.doc h1 .bi .en{display:inline}
+.doc h1 .bn{margin-left:10px;font-family:"Noto Serif Bengali",serif;font-size:16pt}
+.doc h2{margin:2px 0 4px;font:600 14pt/1.3 Fraunces,"Noto Serif Bengali",serif}
+.doc h2 .bn{font-family:"Noto Serif Bengali",serif;color:#1f1a15;font-size:12.5pt}
+.doc .who{font-weight:700;color:#5f574c;margin-bottom:8px}
+.doc .key{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--rc);border-radius:8px;overflow:hidden;margin:8px 0 12px;break-inside:avoid}
+.doc .key>div{padding:7px 10px;border-top:1px solid #e3d9c8;font-size:9.5pt}
+.doc .key>div:nth-child(-n+2){border-top:0}
+.doc .key>div:nth-child(2){border-left:1px solid #e3d9c8}
+.doc .key .wide{grid-column:1/-1}
+.doc .key b{display:block;color:var(--rc);font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.doc .key b .bi .bn{display:inline;margin-left:6px;color:var(--rc);text-transform:none;letter-spacing:0}
+.doc .key b .bi .en{display:inline}
+.doc h3{margin:12px 0 5px;padding:4px 8px;border-left:4px solid var(--rc);background:#f6f1e6;font:700 10.5pt/1.3 Manrope,"Noto Sans Bengali",sans-serif;break-inside:avoid}
+.doc .pl li:first-child{break-before:avoid}
+.doc h3 .bi .en,.doc h3 .bi .bn{display:inline}
+.doc h3 .bi .bn{margin-left:8px;color:#4a4036;font-weight:600}
+.doc .pl{margin:0;padding:0 0 0 18px}
+.doc .pl li{margin:0 0 5px;break-inside:avoid}
+.doc .pl li .bn{margin-top:1px}
+.doc .mp{break-before:page;break-inside:avoid}
+.doc .mp img{display:block;width:100%;max-height:236mm;object-fit:contain;border:1px solid #ddd;border-radius:6px}
+.doc .rt{break-before:page}
+.doc .note{font-size:9pt;color:#5f574c;margin-bottom:6px}
+.doc .tb{width:100%;border-collapse:collapse;font-size:9pt}
+.doc .tb th,.doc .tb td{border:1px solid #bfb3a0;padding:4px 5px;vertical-align:top;text-align:left}
+.doc .tb thead th{background:#2a1d17;color:#fff;font-size:8.5pt}
+.doc .tb thead th .bn{color:#f3e2d6}
+.doc .tb thead{display:table-header-group}
+.doc .tb tr{break-inside:avoid}
+.doc .tb .ph th{background:#f1e9da;font-weight:800}
+.doc .tb .ph th .bi .en,.doc .tb .ph th .bi .bn{display:inline}
+.doc .tb .ph th .bi .bn{margin-left:8px;font-weight:600}
+.doc .tb .c{text-align:center}
+.doc .tb td.c small{display:block;font:600 7pt ui-monospace,Menlo,monospace;color:#8a7f70}
+.doc .tb .q{font-weight:800;white-space:nowrap}
+.doc .tb .w{width:19mm}
+.doc .tb .spec{display:block;font-size:8pt;color:#6e6457}
+.doc .tb tbody td:nth-child(5),.doc .tb tbody td:nth-child(6){height:9mm}
+.doc .tb tfoot th{text-align:right;background:#faf6ee}
+.doc .tb tfoot th .bi .en,.doc .tb tfoot th .bi .bn{display:inline}
+.doc .tb tfoot th .bi .bn{margin-left:8px}
+.doc .tb tfoot td{height:9mm}
+.doc .tb .gt th,.doc .tb .gt td{border-width:2px;border-color:#2a1d17;font-weight:800}
+.doc .bk{width:100%;border-collapse:collapse;font-size:9.5pt;margin-bottom:4px}
+.doc .bk th{width:38%;text-align:left;padding:5px 8px 5px 0;vertical-align:bottom;font-weight:700}
+.doc .bk th .bn{font-weight:500}
+.doc .bk td{border-bottom:1px dotted #8a7f70;height:11mm}
+.doc .bk tr{break-inside:avoid}
+.doc .vd{break-inside:avoid}
+.doc .decl{margin:10px 0 4px;font-weight:600}
+.doc .sig{display:flex;gap:30px;margin-top:22mm}
+.doc .sig>div{flex:1;font-size:9pt;text-align:center}
+.doc .sig .ln{display:block;border-top:1px solid #1f1a15;margin-bottom:4px}
+.doc .tm{break-before:page}
+.doc .iss{margin-top:14px;font-weight:700}
+.doc .tb tfoot{display:table-row-group}
+.doc .bk th span{display:block}
+.doc .bk th .bn{color:#4a4036;font-family:"Noto Sans Bengali",sans-serif}
