@@ -3,7 +3,6 @@
 @font-face{font-family:Manrope;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Manrope;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Manrope;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
-
 /* VOICE work: a site plan pandal vendors and the committee can read and argue over
    IDEA a decorator's site drawing for a Bengal pandal: brick and marigold of the reunion print set
    PICTURE the live 3D ground itself, with view buttons; then a dimensioned 2D plan
@@ -58,6 +57,7 @@ h3{font-size:20px;margin:0 0 6px}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:4px 14px;font-size:14px;margin-top:10px}
 .legend span{display:flex;gap:8px;align-items:center}
 .legend i{width:14px;height:14px;border-radius:3px;flex:0 0 14px;border:1px solid rgba(0,0,0,.2)}
+.codes{display:flex;flex-wrap:wrap;gap:6px}.codes span{font:800 15px Manrope,sans-serif;color:var(--brick2);border:1.5px solid var(--brick);border-radius:8px;padding:6px 0;width:3.4em;text-align:center;background:var(--panel)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-size:14px}
 .chip i{width:22px;height:22px;border-radius:50%}
