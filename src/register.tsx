@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { CropModal, loadSource, type CropKind, type Pic, type Src } from './photo-crop';
 import { Shell, Logo, ease, tap, wa } from './shell';
+import { useLang } from './i18n';
 import { site, logos } from './content';
 import {
   CATEGORIES, type CategoryId, GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, BANK, TITLES, COLLEGES,
@@ -37,6 +38,15 @@ const store = {
   get(k: string) { try { return window.localStorage.getItem(k); } catch { return null; } },
   set(k: string, v: string) { try { window.localStorage.setItem(k, v); } catch { /* private mode */ } },
   del(k: string) { try { window.localStorage.removeItem(k); } catch { /* private mode */ } },
+};
+/* Where a vet is registered. Most are with WBVC; the name or prefix is typed for any other council. */
+const REG_OTHER = 'Other state veterinary council';
+const REG_BODIES = ['WBVC (West Bengal Veterinary Council)', 'VCI (Veterinary Council of India)', REG_OTHER];
+const regFull = (f: { category: string; regNo: string; regBody: string; regOther: string }) => {
+  const no = f.regNo.trim();
+  if (!(f.category === 'inservice' || f.category === 'retired') || !no) return no;
+  const body = f.regBody === REG_OTHER ? (f.regOther.trim() || 'Other state council') : (f.regBody.split(' ')[0] || 'WBVC');
+  return `${body}: ${no}`;
 };
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* One smooth scroll for the whole page: goes through Lenis when it runs, so the two never fight. */
@@ -77,7 +87,7 @@ type Driver = { name: string; phone: string };
 type Form = {
   title: string; first: string; middle: string; last: string; email: string; email2: string;
   code: string; mobile: string; waSame: boolean; wacode: string; whatsapp: string;
-  category: CategoryId | ''; college: string; collegeOther: string; admYear: string; passYear: string; regNo: string;
+  category: CategoryId | ''; college: string; collegeOther: string; admYear: string; passYear: string; regNo: string; regBody: string; regOther: string;
   sector: string; desig: string; posting: string; postDist: string; retYear: string;
   pgDegree: string; pgDept: string; ugYear: string;
   house: string; area: string; po: string; town: string; block: string; state: string; district: string; districtOther: string; pin: string; country: string;
@@ -91,7 +101,7 @@ type Form = {
 const EMPTY: Form = {
   title: 'Dr.', first: '', middle: '', last: '', email: '', email2: '',
   code: '+91', mobile: '', waSame: true, wacode: '+91', whatsapp: '',
-  category: '', college: '', collegeOther: '', admYear: '', passYear: '', regNo: '',
+  category: '', college: '', collegeOther: '', admYear: '', passYear: '', regNo: '', regBody: REG_BODIES[0], regOther: '',
   sector: '', desig: '', posting: '', postDist: '', retYear: '', pgDegree: '', pgDept: '', ugYear: '',
   house: '', area: '', po: '', town: '', block: '', state: 'West Bengal', district: '', districtOther: '', pin: '', country: '',
   food: 'Non-veg', stay: STAY[0], needs: '',
@@ -126,7 +136,7 @@ function validate(f: Form, p: Photos) {
     need('passYear', 'Please choose the year.');
     if (f.admYear && f.passYear && +f.passYear < +f.admYear) e.passYear = 'Passing year cannot be before admission year.';
   }
-  if (f.category === 'inservice') { need('regNo', 'Please write your registration number.'); need('sector', 'Please choose.'); need('desig'); need('posting'); }
+  if (f.category === 'inservice') { need('sector', 'Please choose.'); need('desig'); need('posting'); }
   if (f.category === 'retired') { need('desig'); need('retYear', 'Please choose the year.'); }
   if (f.category === 'pg') { need('regNo', 'Please write your university registration / roll number.'); need('pgDegree', 'Please choose.'); need('pgDept'); }
   if (f.category === 'ug') { need('regNo', 'Please write your university registration / roll number.'); need('ugYear', 'Please choose.'); }
@@ -166,7 +176,7 @@ const totalOf = (f: Form) => feeOf(f) + f.guests.length * GUEST_FEE + f.drivers.
 /* which step each error belongs to (for the checklist and "jump to first error") */
 const STEP_KEYS: [string, RegExp][] = [
   ['s1', /^(first|middle|last|email|email2|mobile|whatsapp)$/],
-  ['s2', /^(category|college|collegeOther|admYear|passYear|regNo|sector|desig|posting|retYear|pgDegree|pgDept|ugYear)$/],
+  ['s2', /^(category|college|collegeOther|admYear|passYear|regNo|regBody|regOther|sector|desig|posting|retYear|pgDegree|pgDept|ugYear)$/],
   ['s3', /^(area|town|state|district|districtOther|pin|country)$/],
   ['s4', /^(idPhoto|memento)$/],
   ['s5', /^(g|gp|gm|ge|c|ca|d|dp)\d+$/],
@@ -180,10 +190,11 @@ const STEP_NAMES: Record<string, string> = { s1: 'Your name & contact', s2: 'Cat
 const inputCls = (bad?: boolean) =>
   `mt-1.5 w-full rounded-2xl border bg-white/80 px-4 py-3 text-[16px] text-ink shadow-[inset_0_1px_2px_rgba(43,32,25,.06)] outline-none transition placeholder:text-ink-mute/60 focus:border-marigold-500 focus:bg-white focus:ring-4 focus:ring-marigold-300/40 ${bad ? 'border-brick-500 ring-2 ring-brick-500/15' : 'border-ink/15 hover:border-ink/30'}`;
 
-function Label({ children, req, hint }: { children: ReactNode; req?: boolean; hint?: string }) {
+/* req: true = red star, false/undefined = "(optional)", null = no mark at all */
+function Label({ children, req, hint }: { children: ReactNode; req?: boolean | null; hint?: string }) {
   return (
     <span className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-ink">
-      <span>{children}{req ? <span className="text-brick-500"> *</span> : <span className="ml-1 font-normal text-ink-mute">(optional)</span>}</span>
+      <span>{children}{req ? <span className="text-brick-500"> *</span> : req === null ? null : <span className="ml-1 font-normal text-ink-mute">(optional)</span>}</span>
       {hint && <span className="text-xs font-normal text-ink-mute">{hint}</span>}
     </span>
   );
@@ -201,7 +212,7 @@ function Err({ msg }: { msg?: string }) {
   );
 }
 function Text({ id, label, req, hint, value, onChange, onBlur, err, type = 'text', placeholder, wide, max = 120, inputMode, autoComplete, area, rows = 3 }: {
-  id: string; label: string; req?: boolean; hint?: string; value: string; onChange: (v: string) => void; onBlur?: () => void; err?: string;
+  id: string; label: string; req?: boolean | null; hint?: string; value: string; onChange: (v: string) => void; onBlur?: () => void; err?: string;
   type?: string; placeholder?: string; wide?: boolean; max?: number; inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode']; autoComplete?: string; area?: boolean; rows?: number;
 }) {
   return (
@@ -220,7 +231,7 @@ function Text({ id, label, req, hint, value, onChange, onBlur, err, type = 'text
   );
 }
 function Pick({ id, label, req, hint, value, onChange, options, err, wide, placeholder = 'Choose…' }: {
-  id: string; label: string; req?: boolean; hint?: string; value: string; onChange: (v: string) => void; options: readonly string[]; err?: string; wide?: boolean; placeholder?: string;
+  id: string; label: string; req?: boolean | null; hint?: string; value: string; onChange: (v: string) => void; options: readonly string[]; err?: string; wide?: boolean; placeholder?: string;
 }) {
   return (
     <label htmlFor={id} className={`block ${wide ? 'sm:col-span-2' : ''}`} data-field={id}>
@@ -523,7 +534,36 @@ function About() {
 }
 
 /* ───────────── the form ───────────── */
+/* The 3 things to keep ready before filling the form (shown in the language picked at the top). */
+function KeepReady({ bn }: { bn: boolean }) {
+  const items = bn ? [
+    ['আইডি কার্ডের ছবি', 'পাসপোর্টের মতো সাধারণ ছবি: সামনে থেকে, মুখ পরিষ্কার দেখা যায়। পরে অন্য কাগজপত্রেও এটি কাজে লাগতে পারে।'],
+    ['মেমেন্টোর ছবি', 'তোমার নিজের সবচেয়ে সুন্দর ছবি, হাসিমুখে হলে আরও ভালো। এই ছবি মেমেন্টোতে ছাপা হবে, সবাই দেখবে।'],
+    ['পেমেন্টের স্ক্রিনশট ও ট্রানজ্যাকশন আইডি', 'আগে টাকা পাঠিয়ে দাও (ব্যাংকের বিবরণ নিচে ৬ নম্বর ধাপে আছে)। তারপর স্ক্রিনশট আর ট্রানজ্যাকশন আইডি (UTR) রেডি রাখো।'],
+  ] : [
+    ['ID card photo', 'A plain, passport-type photo: front view, face clearly seen. It can also be used with other documents later.'],
+    ['Memento photo', 'Your own best photo, smiling if you can. It will be printed on your memento for everyone to see.'],
+    ['Payment screenshot and transaction ID', 'Pay first (bank details are in step 6 below). Then keep the screenshot and the transaction ID (UTR) ready.'],
+  ];
+  return (
+    <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease }}
+      className="mt-6 rounded-[24px] bg-kohl-900 p-6 text-sand-50 shadow-2xl shadow-black/20 ring-1 ring-white/10 md:p-7" lang={bn ? 'bn' : 'en'}>
+      <p className={`text-xs font-semibold uppercase tracking-[0.2em] text-marigold-300 ${bn ? 'font-bn !normal-case !tracking-normal text-sm' : ''}`}>{bn ? 'শুরু করার আগে এই ৩টি জিনিস রেডি রাখো' : 'Keep these 3 ready before you start'}</p>
+      <ol className="mt-4 grid gap-4 md:grid-cols-3">
+        {items.map(([h, d], i) => (
+          <li key={h} className="flex gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-marigold-400 font-display text-base font-semibold text-kohl-900">{bn ? '১২৩'[i] : i + 1}</span>
+            <span><b className={`block text-sand-50 ${bn ? 'font-bn' : ''}`}>{h}</b><span className={`mt-1 block text-sm leading-relaxed text-sand-200/80 ${bn ? 'font-bn' : ''}`}>{d}</span></span>
+          </li>
+        ))}
+      </ol>
+      <p className={`mt-4 border-t border-white/10 pt-3 text-sm text-sand-200/80 ${bn ? 'font-bn' : ''}`}>{bn ? 'অতিথি ও পরিবারের সদস্যদের জন্য একজনের একটাই ছবি (আইডি কার্ডের জন্য) যথেষ্ট।' : 'For guests and family members, one photo each (for their ID card) is enough.'}</p>
+    </motion.div>
+  );
+}
+
 function Register() {
+  const bn = useLang().lang === 'bn';
   const [f, setF] = useState<Form>(() => {
     const raw = store.get(DRAFT);
     if (!raw) return EMPTY;
@@ -674,7 +714,7 @@ function Register() {
       title: f.title, first: tidyName(f.first), middle: tidyName(f.middle), last: tidyName(f.last), fullName,
       email: f.email.trim().toLowerCase(), mobile: phoneFull(f.code, f.mobile), whatsapp: f.waSame ? phoneFull(f.code, f.mobile) : phoneFull(f.wacode, f.whatsapp),
       category: cat.label, fee: cat.fee,
-      college: f.college === 'Other college' ? f.collegeOther.trim() : f.college, admYear: f.admYear, passYear: f.passYear, regNo: f.regNo.trim(),
+      college: f.college === 'Other college' ? f.collegeOther.trim() : f.college, admYear: f.admYear, passYear: f.passYear, regNo: regFull(f),
       sector: f.sector, desig: f.desig.trim(), posting: f.posting.trim(), postDist: f.postDist.trim(), retYear: f.retYear,
       pgDegree: f.pgDegree, pgDept: f.pgDept.trim(), ugYear: f.ugYear,
       house: f.house.trim(), area: f.area.trim(), po: f.po.trim(), town: f.town.trim(), block: f.block.trim(),
@@ -731,7 +771,8 @@ function Register() {
         <div className="mb-10 max-w-3xl">
           <p className="kicker">The form</p>
           <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">Register yourself</h2>
-          <p className="mt-3 text-base leading-relaxed text-ink-soft md:text-lg">It takes about 10 minutes. Keep ready: two photos of yourself and the payment screenshot. Fields with <span className="text-brick-500">*</span> are needed.</p>
+          <p className="mt-3 text-base leading-relaxed text-ink-soft md:text-lg">{bn ? <>প্রায় ১০ মিনিট লাগবে। <span className="text-brick-500">*</span> চিহ্ন দেওয়া ঘরগুলো ভরতেই হবে।</> : <>It takes about 10 minutes. Fields with <span className="text-brick-500">*</span> are needed.</>}</p>
+          <KeepReady bn={bn} />
           {restored && (
             <p className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-marigold-200/50 px-4 py-3 text-sm text-ink-soft">
               We kept what you typed last time on this device (photos must be added again).
@@ -822,8 +863,9 @@ function Register() {
                     {isVet || f.category === 'pg'
                       ? <Pick id="passYear" label="Year of passing B.V.Sc." req={isVet} value={f.passYear} onChange={(v) => set('passYear', v)} options={YEARS} err={show('passYear')} />
                       : <Pick id="ugYear" label="Now studying in" req value={f.ugYear} onChange={(v) => set('ugYear', v)} options={UG_YEARS} err={show('ugYear')} />}
-                    <Text id="regNo" label={regLabel} req={f.category !== 'retired'} value={f.regNo} onChange={(v) => set('regNo', v)} onBlur={() => touch('regNo')} err={show('regNo')} max={40}
-                      hint={isVet ? 'WBVC / State council' : ''} />
+                    {isVet && <Pick id="regBody" label="Registered with (Veterinary Council)" req={null} value={f.regBody} onChange={(v) => set('regBody', v)} options={REG_BODIES} />}
+                    {isVet && f.regBody === REG_OTHER && <Text id="regOther" label="Which state council? (name or prefix)" req={null} value={f.regOther} onChange={(v) => set('regOther', v)} max={40} placeholder="e.g. Bihar / BSVC" />}
+                    <Text id="regNo" label={regLabel} req={isVet ? null : true} value={f.regNo} onChange={(v) => set('regNo', v)} onBlur={() => touch('regNo')} err={show('regNo')} max={40} />
 
                     {f.category === 'inservice' && <>
                       <Pick id="sector" label="Where do you work?" req value={f.sector} onChange={(v) => set('sector', v)} options={SECTORS} err={show('sector')} />
