@@ -587,7 +587,19 @@ function Register() {
   const pickToCrop = async (slot: string, file: File, kind: CropKind, opts: { max: number; q: number; min?: number }, put: (p: Pic) => void) => {
     setBusy((b) => ({ ...b, [slot]: true })); setPhotoErr((e) => ({ ...e, [slot]: '' }));
     try { const src = await loadSource(file, opts.min); srcs.current[slot] = src; setCrop({ slot, src, kind, max: opts.max, q: opts.q, put }); }
-    catch (x: any) { setPhotoErr((e) => ({ ...e, [slot]: x?.message || 'Could not read this photo.' })); }
+    catch (x: any) {
+      /* Backup: the phone could not open the photo for adjusting, so send it as it is (JPG/PNG up to 8 MB).
+         The team fits it for the card later. Nobody has to shrink or screenshot anything. */
+      const raw = /^image\/(jpeg|png)$/.test(file.type) && file.size <= 8 * 1024 * 1024 && !/too small/.test(x?.message || '');
+      if (raw) {
+        try {
+          const url: string = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(file); });
+          put({ name: file.name, type: file.type, data: url.split(',')[1], preview: url, w: 0, h: 0, size: file.size });
+          return;
+        } catch { /* fall through to the message */ }
+      }
+      setPhotoErr((e) => ({ ...e, [slot]: x?.message || 'Could not read this photo.' }));
+    }
     finally { setBusy((b) => ({ ...b, [slot]: false })); }
   };
   const reCrop = (slot: string, kind: CropKind, opts: { max: number; q: number }, put: (p: Pic) => void) => {
