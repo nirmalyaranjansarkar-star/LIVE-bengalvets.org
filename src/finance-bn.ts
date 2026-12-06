@@ -24,6 +24,7 @@ export const BN: Record<string, string> = {
   // what they give / type
   'Sponsorship': 'স্পনসরশিপ',
   'Stall': 'স্টল',
+  'Stall + sponsorship': 'স্টল + স্পনসরশিপ',
   'Bank / finance': 'ব্যাঙ্ক / অর্থ',
   'Dairy': 'দুগ্ধ',
   'Diagnostics': 'রোগ নির্ণয়',
