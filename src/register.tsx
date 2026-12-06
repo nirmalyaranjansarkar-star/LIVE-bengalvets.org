@@ -540,6 +540,29 @@ function Register() {
   const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string }>(null);
   const paidTouched = useRef(false);
   const [bar, setBar] = useState(false);
+  /* Links like /register#form open straight at the form. The page is drawn by script after the
+     browser has already looked for #form, so jump there ourselves (twice, in case photos above move it). */
+  useEffect(() => {
+    let lastY = -1;
+    const go = (smooth: boolean) => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!/^(form|fees)$/.test(id)) return;
+      const el = document.getElementById(id); if (!el) return;
+      const hdr = document.querySelector('header');
+      const off = Math.round(Math.min(220, Math.max(80, (hdr ? hdr.getBoundingClientRect().bottom : 80) + 8)));
+      if (smooth) { smoothTo(el, -off); return; }
+      const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - off);
+      const lenis = (window as any).__lenis;
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+      lastY = y;
+    };
+    if ('scrollRestoration' in history && /^#(form|fees)$/.test(location.hash)) history.scrollRestoration = 'manual';
+    const t1 = window.setTimeout(() => go(false), 80);
+    const t2 = window.setTimeout(() => { if (lastY < 0 || Math.abs(window.scrollY - lastY) < 8) go(false); }, 900);
+    const onHash = () => go(true);
+    window.addEventListener('hashchange', onHash);
+    return () => { clearTimeout(t1); clearTimeout(t2); window.removeEventListener('hashchange', onHash); };
+  }, []);
   useEffect(() => {
     const el = document.getElementById('form');
     if (!el || !('IntersectionObserver' in window)) { setBar(true); return; }
