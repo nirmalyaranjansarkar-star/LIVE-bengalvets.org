@@ -83,7 +83,7 @@ async function readPdf(file: File): Promise<Pic> {
 /* ───────────── form state ───────────── */
 type Guest = { name: string; relation: string; food: string; phone?: string; email?: string };
 type Child = { name: string; age: string; food: string };
-type Driver = { name: string; phone: string };
+type Driver = { name: string; phone: string; unknown?: boolean };
 type Form = {
   title: string; first: string; middle: string; last: string; email: string; email2: string;
   code: string; mobile: string; waSame: boolean; wacode: string; whatsapp: string;
@@ -131,10 +131,9 @@ function validate(f: Form, p: Photos) {
   if (!f.category) e.category = 'Please choose your category.';
   need('college', 'Please choose your college.');
   if (f.college === 'Other college') need('collegeOther', 'Please write the college name.');
-  need('admYear', 'Please choose the year.');
+  if (f.category === 'ug') need('admYear', 'Please choose the year.');
   if (f.category === 'inservice' || f.category === 'retired') {
     need('passYear', 'Please choose the year.');
-    if (f.admYear && f.passYear && +f.passYear < +f.admYear) e.passYear = 'Passing year cannot be before admission year.';
   }
   if (f.category === 'inservice') { need('sector', 'Please choose.'); need('desig'); need('posting'); }
   if (f.category === 'retired') { need('desig'); need('retYear', 'Please choose the year.'); }
@@ -156,7 +155,7 @@ function validate(f: Form, p: Photos) {
     if ((g.email || '').trim() && !EMAIL_RE.test((g.email || '').trim())) e['ge' + i] = 'Check the e-mail.';
   });
   f.children.forEach((c, i) => { if (!c.name.trim()) e['c' + i] = 'Please write the name.'; if (!c.age) e['ca' + i] = 'Age?'; });
-  f.drivers.forEach((d, i) => { if (!d.name.trim()) e['d' + i] = 'Please write the name.'; if (d.phone.trim() && !phoneOk('+91', d.phone)) e['dp' + i] = '10-digit mobile.'; });
+  f.drivers.forEach((d, i) => { if (!d.unknown && !d.name.trim()) e['d' + i] = 'Please write the name.'; if (d.phone.trim() && !phoneOk('+91', d.phone)) e['dp' + i] = '10-digit mobile.'; });
   need('mode', 'Please choose.');
   const tot = totalOf(f);
   if (!(+f.paid > 0)) e.paid = 'Write the amount you paid.';
@@ -368,7 +367,7 @@ function IdCard({ f, pic }: { f: Form; pic?: Pic }) {
           {pic ? <img src={pic.preview} alt="" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-ink-mute/50"><Camera size={26} /></span>}
         </div>
         <p className="mt-3 font-display text-[17px] font-semibold leading-tight text-ink">{name.length > 4 ? name : 'Your name'}</p>
-        <p className="mt-1 text-[11px] text-ink-mute">{[f.admYear && `Batch ${f.admYear}`, dist].filter(Boolean).join(' · ') || 'Batch · District'}</p>
+        <p className="mt-1 text-[11px] text-ink-mute">{[(f.category === 'ug' ? f.admYear : f.passYear) && `Batch ${f.category === 'ug' ? f.admYear : f.passYear}`, dist].filter(Boolean).join(' · ') || 'Batch · District'}</p>
       </div>
       <div className="bg-brick-500 py-2 text-center text-[11px] font-bold uppercase tracking-[0.3em] text-white">Delegate</div>
       <div className="bg-sand-50 py-1.5 text-center text-[10px] text-ink-mute">Sunday · 10 January 2027 · Belgachia</div>
@@ -537,11 +536,11 @@ function About() {
 /* The 3 things to keep ready before filling the form (shown in the language picked at the top). */
 function KeepReady({ bn }: { bn: boolean }) {
   const items = bn ? [
-    ['আইডি কার্ডের ছবি', 'পাসপোর্টের মতো সাধারণ ছবি: সামনে থেকে, মুখ পরিষ্কার দেখা যায়। পরে অন্য কাগজপত্রেও এটি কাজে লাগতে পারে।'],
+    ['আইডি কার্ডের ছবি', 'পাসপোর্টের মতো সাধারণ ছবি, সামনে থেকে তোলা। তোমার নিজের, আর পরিবারের সদস্য বা অতিথি এলে তাঁদেরও।'],
     ['মেমেন্টোর ছবি', 'তোমার নিজের সবচেয়ে সুন্দর ছবি, হাসিমুখে হলে আরও ভালো। এই ছবি মেমেন্টোতে ছাপা হবে, সবাই দেখবে।'],
     ['পেমেন্টের স্ক্রিনশট ও ট্রানজ্যাকশন আইডি', 'আগে টাকা পাঠিয়ে দাও (ব্যাংকের বিবরণ নিচে ৬ নম্বর ধাপে আছে)। তারপর স্ক্রিনশট আর ট্রানজ্যাকশন আইডি (UTR) রেডি রাখো।'],
   ] : [
-    ['ID card photo', 'A plain, passport-type photo: front view, face clearly seen. It can also be used with other documents later.'],
+    ['ID card photo', 'A plain, passport-type photo, front view. For you, and for your family members or guests if they are coming.'],
     ['Memento photo', 'Your own best photo, smiling if you can. It will be printed on your memento for everyone to see.'],
     ['Payment screenshot and transaction ID', 'Pay first (bank details are in step 6 below). Then keep the screenshot and the transaction ID (UTR) ready.'],
   ];
@@ -716,7 +715,7 @@ function Register() {
       title: f.title, first: tidyName(f.first), middle: tidyName(f.middle), last: tidyName(f.last), fullName,
       email: f.email.trim().toLowerCase(), mobile: phoneFull(f.code, f.mobile), whatsapp: f.waSame ? phoneFull(f.code, f.mobile) : phoneFull(f.wacode, f.whatsapp),
       category: cat.label, fee: cat.fee,
-      college: f.college === 'Other college' ? f.collegeOther.trim() : f.college, admYear: f.admYear, passYear: f.passYear, regNo: regFull(f),
+      college: f.college === 'Other college' ? f.collegeOther.trim() : f.college, admYear: f.category === 'ug' ? f.admYear : '', passYear: f.passYear, regNo: regFull(f),
       sector: f.sector, desig: f.desig.trim(), posting: f.posting.trim(), postDist: f.postDist.trim(), retYear: f.retYear,
       pgDegree: f.pgDegree, pgDept: f.pgDept.trim(), ugYear: f.ugYear,
       house: f.house.trim(), area: f.area.trim(), po: f.po.trim(), town: f.town.trim(), block: f.block.trim(),
@@ -725,7 +724,7 @@ function Register() {
       food: f.food, stay: f.stay, needs: f.needs.trim(),
       guests: f.guests.map((g, i) => ({ name: tidyName(g.name), relation: g.relation, food: g.food, phone: cleanIndian(g.phone || ''), email: (g.email || '').trim(), photo: photos.guests[i] ? { name: photos.guests[i]!.name, type: photos.guests[i]!.type, data: photos.guests[i]!.data } : null })),
       children: f.children.map((c, i) => ({ name: tidyName(c.name), age: c.age, food: c.food, photo: photos.children[i] ? { name: photos.children[i]!.name, type: photos.children[i]!.type, data: photos.children[i]!.data } : null })),
-      drivers: f.drivers.map((d) => ({ name: tidyName(d.name), phone: d.phone.trim() ? phoneFull('+91', d.phone) : '' })),
+      drivers: f.drivers.map((d) => ({ name: d.unknown ? `Driver of ${fullName}` : tidyName(d.name), phone: d.phone.trim() ? phoneFull('+91', d.phone) : '' })),
       vehicle: f.vehicle.trim().toUpperCase(),
       total, mode: f.mode, paid: +f.paid, pdate: f.pdate, utr: f.utr.trim().toUpperCase(),
       friends: f.friends.trim(), message: f.message.trim(), ideas: f.ideas.trim(), memory: f.memory.trim(), links: f.links.map((l) => l.trim()).filter(Boolean),
@@ -861,7 +860,7 @@ function Register() {
                     className="mt-7 grid grid-cols-1 gap-5 border-t border-ink/10 pt-7 sm:grid-cols-2">
                     <Pick id="college" label={f.category === 'ug' || f.category === 'pg' ? 'Your college' : 'B.V.Sc. from'} req value={f.college} onChange={(v) => set('college', v)} options={COLLEGES} err={show('college')} wide />
                     {f.college === 'Other college' && <Text id="collegeOther" label="College name" req value={f.collegeOther} onChange={(v) => set('collegeOther', v)} onBlur={() => touch('collegeOther')} err={show('collegeOther')} wide />}
-                    <Pick id="admYear" label={f.category === 'pg' ? 'B.V.Sc. admission year (batch)' : 'Year of admission (batch)'} req value={f.admYear} onChange={(v) => set('admYear', v)} options={YEARS} err={show('admYear')} />
+                    {f.category === 'ug' && <Pick id="admYear" label="Year of admission (batch)" req value={f.admYear} onChange={(v) => set('admYear', v)} options={YEARS} err={show('admYear')} />}
                     {isVet || f.category === 'pg'
                       ? <Pick id="passYear" label="Year of passing B.V.Sc." req={isVet} value={f.passYear} onChange={(v) => set('passYear', v)} options={YEARS} err={show('passYear')} />
                       : <Pick id="ugYear" label="Now studying in" req value={f.ugYear} onChange={(v) => set('ugYear', v)} options={UG_YEARS} err={show('ugYear')} />}
@@ -974,7 +973,16 @@ function Register() {
                   <motion.div key={'d' + i} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.4, ease }} className="overflow-hidden">
                     <div className="mt-4 grid grid-cols-1 gap-3 rounded-2xl border border-ink/10 bg-white/50 p-4 sm:grid-cols-2">
                       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brick-500 sm:col-span-2">Driver {i + 1} · {inr(DRIVER_FEE)}</p>
-                      <Text id={`d${i}`} label="Driver's name" req value={d.name} onChange={(v) => setRow('drivers', i, 'name', v)} onBlur={() => { touch(`d${i}`); setRow('drivers', i, 'name', tidyName(d.name)); }} err={show(`d${i}`)} />
+                      <div>
+                        {d.unknown
+                          ? <label className="block" data-field={`d${i}`}><Label req>Driver's name</Label><span className="mt-2 block rounded-2xl bg-sand-100 px-4 py-3 text-ink-soft ring-1 ring-ink/10">Driver of {[f.title, tidyName(f.first), tidyName(f.last)].filter(Boolean).join(' ') || (bn ? 'তোমার নাম' : 'you')}</span></label>
+                          : <Text id={`d${i}`} label="Driver's name" req value={d.name} onChange={(v) => setRow('drivers', i, 'name', v)} onBlur={() => { touch(`d${i}`); setRow('drivers', i, 'name', tidyName(d.name)); }} err={show(`d${i}`)} />}
+                        <label className="mt-2 flex cursor-pointer items-start gap-2 text-sm text-ink-soft">
+                          <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-[#e1951a]" checked={!!d.unknown}
+                            onChange={(e) => { const on = e.target.checked; setF((s) => ({ ...s, drivers: s.drivers.map((r, j) => (j === i ? { ...r, unknown: on, name: on ? '' : r.name } : r)) })); }} />
+                          <span lang={bn ? 'bn' : 'en'} className={bn ? 'font-bn' : ''}>{bn ? 'ড্রাইভারের নাম জানা না থাকলে এখানে টিক দাও। নাম হবে "Driver of (তোমার নাম)"।' : 'Don\'t know the driver\'s name? Tick here. It will be written as "Driver of (your name)".'}</span>
+                        </label>
+                      </div>
                       <Text id={`dp${i}`} label="Driver's mobile" type="tel" inputMode="numeric" max={14} value={d.phone} onChange={(v) => setRow('drivers', i, 'phone', v.replace(/[^\d +]/g, ''))} onBlur={() => touch(`dp${i}`)} err={show(`dp${i}`)} />
                     </div>
                   </motion.div>
