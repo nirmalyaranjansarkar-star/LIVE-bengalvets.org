@@ -10,7 +10,7 @@ import { ThanksTicker } from './sponsor-strips';
 export const ease = [0.16, 1, 0.3, 1] as const;
 export const tap = { whileHover: { scale: 1.02, y: -2 }, whileTap: { scale: 0.98 } };
 export const wa = `https://wa.me/91${site.contactPhone}`;
-export const REGISTER = '/register';
+export const REGISTER = '/register#form';
 
 export function Logo({ src, alt, size }: { src: string; alt: string; size: string }) {
   const [bad, setBad] = useState(false);

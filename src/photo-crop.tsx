@@ -12,29 +12,89 @@ const ease = [0.16, 1, 0.3, 1] as const;
 const ASPECT = 4 / 5; // width / height of the finished photo (portrait)
 const MAX_ZOOM = 4;
 
+const IOS = typeof navigator !== 'undefined' && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+const readUrl = (file: File) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(file); });
+const loadImg = (url: string) => new Promise<HTMLImageElement>((ok, no) => {
+  const i = new Image(); i.decoding = 'async';
+  i.onload = () => (i.decode ? i.decode().catch(() => undefined) : Promise.resolve()).then(() => ok(i));
+  i.onerror = () => no(new Error('decode')); i.src = url;
+});
+
 /* Decode a photo (CSP-safe: no blob: URLs; EXIF rotation applied). */
 export async function loadBitmap(file: File): Promise<ImageBitmap | HTMLImageElement> {
-  try { return await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions); } catch { /* fall back */ }
-  const url: string = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = no; r.readAsDataURL(file); });
-  return await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('decode')); i.src = url; });
+  if (!IOS) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions); } catch { /* fall back */ } }
+  return await loadImg(await readUrl(file));
 }
 
-/* Read a photo for the cropper. Very big photos are scaled down first so moving it stays smooth on phones. */
+/* A canvas kept in normal memory (not the graphics chip). Phones with 50-200 MP cameras
+   ran out of graphics memory and drew only the top strip of the photo. */
+function cpuCanvas(w: number, h: number) {
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  const x = c.getContext('2d', { willReadFrequently: true } as CanvasRenderingContext2DSettings)!;
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  return { c, x };
+}
+
+/* True when a drawn photo is empty or only partly drawn (a JPEG photo has no see-through parts). */
+function isBad(c: HTMLCanvasElement, solid: boolean) {
+  const { x } = cpuCanvas(32, 32); x.imageSmoothingEnabled = false;
+  x.drawImage(c, 0, 0, 32, 32);
+  const d = x.getImageData(0, 0, 32, 32).data;
+  let empty = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 250) empty++;
+  return solid ? empty > 0 : empty === 32 * 32;
+}
+
+/* Shrink in halves (each step is a small, safe draw), ending no bigger than keepSide. */
+function toCanvas(bmp: CanvasImageSource, w0: number, h0: number, keepSide: number) {
+  if (!w0 || !h0) return null;
+  const k = Math.min(1, keepSide / Math.max(w0, h0));
+  const W = Math.round(w0 * k), H = Math.round(h0 * k);
+  let cur: CanvasImageSource = bmp, cw = w0, ch = h0;
+  while (cw / 2 >= W * 1.15 && ch / 2 >= H * 1.15) {
+    const n = cpuCanvas(cw / 2, ch / 2); n.x.drawImage(cur, 0, 0, n.c.width, n.c.height);
+    cur = n.c; cw = n.c.width; ch = n.c.height;
+  }
+  const out = cpuCanvas(W, H); out.x.drawImage(cur, 0, 0, W, H);
+  return out.c;
+}
+
+/* Read a photo for the cropper. Very big photos are scaled down first so moving it stays smooth on phones.
+   Tries more than one way of decoding and checks the result is complete. */
 export async function loadSource(file: File, minSide = 0, keepSide = 2600): Promise<Src> {
   if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) throw new Error('Please choose a photo (JPG or PNG).');
   if (file.size > 25 * 1024 * 1024) throw new Error('This file is too big (over 25 MB).');
-  let bmp: ImageBitmap | HTMLImageElement;
-  try { bmp = await loadBitmap(file); } catch { throw new Error('This photo type cannot be read here. Please use a JPG or PNG photo.'); }
-  const w0 = 'naturalWidth' in bmp ? bmp.naturalWidth : bmp.width;
-  const h0 = 'naturalHeight' in bmp ? bmp.naturalHeight : bmp.height;
-  if (minSide && Math.min(w0, h0) < minSide) throw new Error(`This photo is too small (${w0}×${h0}). Please use a clearer, bigger photo, at least ${minSide} pixels wide.`);
+  const side = IOS ? Math.min(keepSide, 2200) : keepSide;
+  const solid = /jpe?g|heic|heif/i.test(file.type) || /\.(jpe?g|heic|heif)$/i.test(file.name);
+  /* 1: the browser decodes and shrinks the photo itself (best for very big phone photos) */
+  const viaResize = async () => {
+    const probe = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions);
+    const w0 = probe.width, h0 = probe.height; probe.close();
+    const k = Math.min(1, side / Math.max(w0, h0));
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image', resizeWidth: Math.round(w0 * k), resizeHeight: Math.round(h0 * k), resizeQuality: 'high' } as ImageBitmapOptions);
+    const c = toCanvas(bmp, bmp.width, bmp.height, side); bmp.close();
+    return c && { c, w0, h0 };
+  };
+  /* 2: plain decode, then shrink in halves */
+  const viaBitmap = async () => {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions);
+    const c = toCanvas(bmp, bmp.width, bmp.height, side); const r = c && { c, w0: bmp.width, h0: bmp.height }; bmp.close(); return r;
+  };
+  /* 3: an <img> element, then shrink in halves */
+  const viaImg = async () => {
+    const i = await loadImg(await readUrl(file));
+    const c = toCanvas(i, i.naturalWidth, i.naturalHeight, side); return c && { c, w0: i.naturalWidth, h0: i.naturalHeight };
+  };
+  const tries = IOS ? [viaImg, viaResize, viaBitmap] : [viaResize, viaBitmap, viaImg];
+  let out: { c: HTMLCanvasElement; w0: number; h0: number } | null = null;
+  for (const t of tries) {
+    try { const r = await t(); if (r && !isBad(r.c, solid)) { out = r; break; } } catch { /* try the next way */ }
+  }
+  if (!out) throw new Error('This photo could not be opened on this phone. Please try another photo, or take a screenshot of it and upload the screenshot.');
+  if (minSide && Math.min(out.w0, out.h0) < minSide) throw new Error(`This photo is too small (${out.w0}×${out.h0}). Please use a clearer, bigger photo, at least ${minSide} pixels wide.`);
   const name = (file.name.replace(/\.[^.]+$/, '') || 'photo') + '.jpg';
-  const k = Math.min(1, keepSide / Math.max(w0, h0));
-  if (k === 1) return { img: bmp, w: w0, h: h0, name };
-  const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
-  const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height);
-  if ('close' in bmp) bmp.close();
-  return { img: c, w: c.width, h: c.height, name };
+  return { img: out.c, w: out.c.width, h: out.c.height, name };
 }
 
 /* Turn a finished canvas into the upload format (JPEG base64 + small preview). */

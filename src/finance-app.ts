@@ -204,7 +204,7 @@ function render(root: HTMLElement, first: boolean) {
       <div class="t">${esc(tr(s.label))}<small>${esc(tr(s.sub))}</small></div>
       <div class="v num">${s.promised ? lakh(s.promised) : '<span class="muted">—</span>'}</div>
       ${s.promised ? bar(s.received, s.promised, sMax) : ''}
-      <div class="s">${s.promised ? `${giver(s)} · ${lakh(s.received)} ${L('in bank', 'ব্যাঙ্কে')}` : ''}${s.note ? `${s.promised ? ' · ' : ''}${esc(tr(s.note))}` : ''}${s.key === 'registration' ? ` · <a class="lnk" href="/register">${L('Register', 'নাম লেখান')}</a>` : ''}${['souvenir', 'banner'].includes(s.key) ? ` · <a class="lnk" href="/sponsor#tariffs">${L('Book one', 'বুক করুন')}</a>` : ''}</div>
+      <div class="s">${s.promised ? `${giver(s)} · ${lakh(s.received)} ${L('in bank', 'ব্যাঙ্কে')}` : ''}${s.note ? `${s.promised ? ' · ' : ''}${esc(tr(s.note))}` : ''}${s.key === 'registration' ? ` · <a class="lnk" href="/register#form">${L('Register', 'নাম লেখান')}</a>` : ''}${['souvenir', 'banner'].includes(s.key) ? ` · <a class="lnk" href="/sponsor#tariffs">${L('Book one', 'বুক করুন')}</a>` : ''}</div>
     </div>`).join('')}</div>`);
 
   /* --- 3. team ranking --- */

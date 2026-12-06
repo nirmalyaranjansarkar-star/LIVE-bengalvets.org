@@ -119,7 +119,7 @@ function render(root: HTMLElement, first: boolean) {
     <p class="lede">${L('We invite every friend, help them register, find out who is coming and with how many, and welcome everyone at the gate on the day.',
       'আমরা প্রত্যেক বন্ধুকে আমন্ত্রণ জানাই, রেজিস্ট্রেশনে সাহায্য করি, কে কতজনকে নিয়ে আসছেন তার খোঁজ রাখি, আর দিনের দিন গেটে সবাইকে স্বাগত জানাই।')}</p>
     <div class="facts"><span>${L('Reunion day: Sunday 10 Jan 2027', 'পুনর্মিলন: রবিবার, ১০ জানুয়ারি ২০২৭')}</span><span>${L('BVC Ground, Belgachia', 'BVC মাঠ, বেলগাছিয়া')}</span></div>
-    <div class="acts hero-acts">${btn('/register', I.form, L('Register now', 'এখনই রেজিস্টার করুন'), 'pri big')}${btn('#count', I.count, L('Who is coming', 'কতজন আসছেন'), 'ghost')}</div>
+    <div class="acts hero-acts">${btn('/register#form', I.form, L('Register now', 'এখনই রেজিস্টার করুন'), 'pri big')}${btn('#count', I.count, L('Who is coming', 'কতজন আসছেন'), 'ghost')}</div>
   </header>
 
   <nav class="jump" aria-label="${L('Sections', 'অংশ')}">
@@ -171,7 +171,7 @@ function render(root: HTMLElement, first: boolean) {
       <table><caption>${L('Coming with you', 'সঙ্গে যাঁরা আসছেন')}</caption>
         <tbody>${addOnFees.map((f) => `<tr><th>${L(f.label, f.bn)}</th><td>${inr(f.amount)}</td></tr>`).join('')}</tbody></table>
     </div>
-    <div class="acts">${btn('/register', I.form, L('Open the registration form', 'রেজিস্ট্রেশন ফর্ম খুলুন'), 'pri')}${btn('/accommodation', I.arrow, L('Need a place to stay?', 'থাকার জায়গা লাগবে?'))}</div>
+    <div class="acts">${btn('/register#form', I.form, L('Open the registration form', 'রেজিস্ট্রেশন ফর্ম খুলুন'), 'pri')}${btn('/accommodation', I.arrow, L('Need a place to stay?', 'থাকার জায়গা লাগবে?'))}</div>
   </section>
 
   <section id="help" class="sec c-5">
