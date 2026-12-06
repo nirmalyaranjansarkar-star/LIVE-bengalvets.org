@@ -5,7 +5,7 @@ import {
   CalendarDays, MapPin, Mic2, Users, Camera, ImagePlus, Check, CheckCircle2, Copy, Plus, Minus, Trash2,
   Mail, Phone, MessageCircle, ShieldCheck, Sparkles, Landmark, Send, AlertCircle, Link2, Heart, Car, BadgeCheck, Crop, XCircle,
 } from 'lucide-react';
-import { CropModal, loadBitmap, loadSource, type CropKind, type Pic, type Src } from './photo-crop';
+import { CropModal, loadSource, type CropKind, type Pic, type Src } from './photo-crop';
 import { Shell, Logo, ease, tap, wa } from './shell';
 import { site, logos } from './content';
 import {
@@ -51,15 +51,10 @@ const smoothTo = (target: HTMLElement | number, offset = 0) => {
 async function processImage(file: File, maxSide: number, quality = 0.86, minSide = 0): Promise<Pic> {
   if (!/^image\//.test(file.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) throw new Error('Please choose a photo (JPG or PNG).');
   if (file.size > 25 * 1024 * 1024) throw new Error('This file is too big (over 25 MB).');
-  let bmp: ImageBitmap | HTMLImageElement;
-  try { bmp = await loadBitmap(file); } catch { throw new Error('This photo type cannot be read here. Please use a JPG or PNG photo.'); }
-  const w0 = 'naturalWidth' in bmp ? bmp.naturalWidth : bmp.width;
-  const h0 = 'naturalHeight' in bmp ? bmp.naturalHeight : bmp.height;
-  if (minSide && Math.min(w0, h0) < minSide) throw new Error(`This photo is too small (${w0}×${h0}). Please use a clearer photo, at least ${minSide} pixels wide.`);
-  const k = Math.min(1, maxSide / Math.max(w0, h0));
-  const w = Math.round(w0 * k), h = Math.round(h0 * k);
+  const src = await loadSource(file, minSide, maxSide);
+  const w = src.w, h = src.h;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h);
+  const x = c.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(src.img, 0, 0, w, h);
   const full = c.toDataURL('image/jpeg', quality);
   const tk = Math.min(1, 360 / Math.max(w, h));
   const t = document.createElement('canvas'); t.width = Math.round(w * tk); t.height = Math.round(h * tk);
