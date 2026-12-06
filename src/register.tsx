@@ -585,7 +585,9 @@ function Register() {
   useEffect(() => {
     let lastY = -1;
     const go = (smooth: boolean) => {
-      const id = decodeURIComponent(location.hash.slice(1));
+      const q = new URLSearchParams(location.search);
+      /* ?f / ?wa (shared WhatsApp links, whose preview card drops the #form part) also open the form */
+      const id = decodeURIComponent(location.hash.slice(1)) || (q.has('f') || q.has('wa') ? 'form' : '');
       if (!/^(form|fees)$/.test(id)) return;
       const el = document.getElementById(id); if (!el) return;
       const hdr = document.querySelector('header');
@@ -596,7 +598,7 @@ function Register() {
       if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
       lastY = y;
     };
-    if ('scrollRestoration' in history && /^#(form|fees)$/.test(location.hash)) history.scrollRestoration = 'manual';
+    if ('scrollRestoration' in history && (/^#(form|fees)$/.test(location.hash) || /[?&](f|wa)\b/.test(location.search))) history.scrollRestoration = 'manual';
     const t1 = window.setTimeout(() => go(false), 80);
     const t2 = window.setTimeout(() => { if (lastY < 0 || Math.abs(window.scrollY - lastY) < 8) go(false); }, 900);
     const onHash = () => go(true);
