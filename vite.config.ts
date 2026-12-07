@@ -21,6 +21,7 @@ export default defineConfig({
         finance: resolve(__dirname, 'finance.html'),
         accommodation: resolve(__dirname, 'accommodation.html'),
         reception: resolve(__dirname, 'reception.html'),
+        purchase: resolve(__dirname, 'purchase.html'),
         verify: resolve(__dirname, 'verify.html'),
         pass: resolve(__dirname, 'pass.html'),
         crew: resolve(__dirname, 'crew.html'),
