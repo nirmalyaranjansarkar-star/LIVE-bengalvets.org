@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   CalendarDays, MapPin, Mic2, Users, Camera, ImagePlus, Check, CheckCircle2, Copy, Plus, Minus, Trash2,
-  Mail, Phone, MessageCircle, ShieldCheck, Sparkles, Landmark, Send, AlertCircle, Link2, Heart, Car, BadgeCheck, Crop, XCircle,
+  Mail, Phone, MessageCircle, ShieldCheck, Sparkles, Landmark, Send, AlertCircle, Link2, Heart, Car, BadgeCheck, Crop, XCircle, Video,
 } from 'lucide-react';
 import { CropModal, loadSource, type CropKind, type Pic, type Src } from './photo-crop';
 import { Shell, Logo, ease, tap, wa } from './shell';
@@ -95,7 +95,7 @@ type Form = {
   guests: Guest[]; children: Child[]; drivers: Driver[]; vehicle: string;
   mode: string; paid: string; pdate: string; utr: string;
   friends: string; message: string; ideas: string; memory: string; links: string[];
-  perform: string[]; performNote: string; volunteer: boolean; symposium: string; paper: boolean;
+  perform: string[]; performNote: string; clip: boolean; volunteer: boolean; symposium: string; paper: boolean;
   agree: boolean; consent: boolean; refund: boolean;
 };
 const EMPTY: Form = {
@@ -108,7 +108,7 @@ const EMPTY: Form = {
   guests: [], children: [], drivers: [], vehicle: '',
   mode: '', paid: '', pdate: '', utr: '',
   friends: '', message: '', ideas: '', memory: '', links: [''],
-  perform: [], performNote: '', volunteer: false, symposium: 'Yes', paper: false,
+  perform: [], performNote: '', clip: false, volunteer: false, symposium: 'Yes', paper: false,
   agree: false, consent: false, refund: false,
 };
 const DRAFT = 'bvr54-register-draft-v1';
@@ -255,6 +255,38 @@ function Toggle({ checked, onChange, children, err, id }: { checked: boolean; on
         <span className="text-[15px] leading-relaxed text-ink-soft">{children}</span>
       </label>
       <Err msg={err} />
+    </div>
+  );
+}
+/* video invite for the reunion music video: the clip itself goes by e-mail (too big for the form) */
+const CLIP_EMAIL = 'contact@bengalvets.org';
+function clipMail(name: string, batch: string) {
+  const who = [name.trim() || 'Dr. ____', batch ? `Batch ${batch}` : 'Batch ____'].join(', ');
+  const body = `Name: ${name.trim() || ''}\nBatch (passing year): ${batch || ''}\nNow working / living at: \n\nMy video invite is attached.\nThe committee may use it in the reunion song video and posts.`;
+  return `mailto:${CLIP_EMAIL}?subject=${encodeURIComponent('Video invite – ' + who)}&body=${encodeURIComponent(body)}`;
+}
+function ClipCard({ checked, onChange, name, batch }: { checked: boolean; onChange: (v: boolean) => void; name: string; batch: string }) {
+  return (
+    <div data-field="clip" className="overflow-hidden rounded-3xl border border-ink/10 bg-kohl-950 text-sand-50 shadow-2xl shadow-black/20">
+      <div className="p-5 md:p-6">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-marigold-300"><Video size={14} /> Be in the reunion song</p>
+        <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">Your face. Your voice. Your batch.</h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-sand-200/80">We are making the music video of “ফিরে আয় বেলগাছিয়া” with short phone videos from Belgachia people of every batch. Your friends will see you and know you are coming.</p>
+        <div className="mt-4 rounded-2xl bg-white/5 p-4 text-[15px] leading-relaxed">
+          <p className="text-sand-50">“আমি ডাঃ ______, ______ ব্যাচ। আমি আসছি ১০ই জানুয়ারি, বেলগাছিয়ায়। তোরাও আসছিস তো?”</p>
+          <p className="mt-2 text-sm text-sand-200/70">5 to 10 seconds · phone held sideways · face to the window light · a quiet room · say it in any language</p>
+        </div>
+      </div>
+      <div className="flex flex-col gap-3 border-t border-white/10 bg-white/[0.03] p-5 md:flex-row md:items-center md:justify-between md:p-6">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input id="clip" type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+          <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition peer-focus-visible:ring-4 peer-focus-visible:ring-marigold-300/60 ${checked ? 'border-marigold-400 bg-marigold-400 text-kohl-900' : 'border-sand-200/40'}`}>
+            {checked && <Check size={16} strokeWidth={3} />}
+          </span>
+          <span className="text-[15px] text-sand-100">Yes, I will send my short video to <b className="text-marigold-300">{CLIP_EMAIL}</b></span>
+        </label>
+        <motion.a {...tap} href={clipMail(name, batch)} className="btn-marigold shrink-0 justify-center"><Mail size={16} /> E-mail my video</motion.a>
+      </div>
     </div>
   );
 }
@@ -576,7 +608,7 @@ function Register() {
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendErr, setSendErr] = useState('');
-  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string }>(null);
+  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string; clip: boolean; batch: string }>(null);
   const paidTouched = useRef(false);
   const [bar, setBar] = useState(false);
   /* Links like /register#form open straight at the form. The page is drawn by script after the
@@ -728,7 +760,7 @@ function Register() {
       vehicle: f.vehicle.trim().toUpperCase(),
       total, mode: f.mode, paid: +f.paid, pdate: f.pdate, utr: f.utr.trim().toUpperCase(),
       friends: f.friends.trim(), message: f.message.trim(), ideas: f.ideas.trim(), memory: f.memory.trim(), links: f.links.map((l) => l.trim()).filter(Boolean),
-      perform: f.perform, performNote: f.performNote.trim(), volunteer: f.volunteer, symposium: f.symposium, paper: f.paper,
+      perform: f.clip ? [...f.perform, 'Video invite clip (will e-mail)'] : f.perform, performNote: f.performNote.trim(), clip: f.clip, volunteer: f.volunteer, symposium: f.symposium, paper: f.paper,
       consent: true,
       idPhoto: { name: photos.id!.name, type: photos.id!.type, data: photos.id!.data },
       memento: { name: photos.memento!.name, type: photos.memento!.type, data: photos.memento!.data },
@@ -747,7 +779,7 @@ function Register() {
         await new Promise((ok) => setTimeout(ok, 900));
       }
       store.del(DRAFT);
-      setDone({ ref, email: data.email, total, name: fullName });
+      setDone({ ref, email: data.email, total, name: fullName, clip: f.clip, batch: f.passYear || f.admYear });
       smoothTo(document.getElementById('form')!, -120);
     } catch (x: any) {
       setSendErr(`Could not send. Please check your internet and try again. If it still fails, e-mail ${site.registrationEmail}. (${x?.message || 'error'})`);
@@ -1047,6 +1079,8 @@ function Register() {
                 <Text id="ideas" label="What would you love to have at the reunion?" area rows={3} max={1000} value={f.ideas} onChange={(v) => set('ideas', v)} placeholder="A batch photo corner, a hostel tour, a song from our time…" />
                 <Text id="memory" label="Share a memory of your college days" area rows={4} max={2000} value={f.memory} onChange={(v) => set('memory', v)} placeholder="A teacher, a friend, the hostel, a funny day…" />
 
+                <ClipCard checked={f.clip} onChange={(v) => set('clip', v)} name={f.first.trim() ? [f.title, tidyName(f.first), tidyName(f.last)].filter(Boolean).join(' ') : ''} batch={f.passYear || f.admYear} />
+
                 <div data-field="old">
                   <Label hint="up to 6 photos">Old photos from your college days</Label>
                   <OldPhotos pics={photos.old} busy={busy.old} onAdd={addOld} onRemove={(i) => setPhotos((s) => ({ ...s, old: s.old.filter((_, j) => j !== i) }))} />
@@ -1240,7 +1274,7 @@ function Slip({ f, total, stepDone }: { f: Form; total: number; stepDone: (s: st
   );
 }
 
-function Done({ d, preview }: { d: { ref: string; email: string; total: number; name: string }; preview: boolean }) {
+function Done({ d, preview }: { d: { ref: string; email: string; total: number; name: string; clip: boolean; batch: string }; preview: boolean }) {
   return (
     <section id="form" className="scroll-mt-28 px-5 pb-28 pt-4">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="card mx-auto max-w-3xl overflow-hidden p-0 text-center">
@@ -1259,6 +1293,13 @@ function Done({ d, preview }: { d: { ref: string; email: string; total: number; 
             <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{inr(d.total)}</b> in the bank. Then the receipt comes by e-mail.</li>
             <li className="flex gap-3"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brick-500" /> Collect your ID card (and your guests’ cards) at the registration desk on the day.</li>
           </ul>
+          {d.clip && (
+            <div className="mx-auto mt-8 max-w-lg rounded-3xl border border-marigold-500/60 bg-marigold-200/30 p-5 text-left">
+              <p className="flex items-center gap-2 font-semibold text-ink"><Video size={18} className="text-brick-500" /> One more thing: your video invite</p>
+              <p className="mt-2 text-[15px] text-ink-soft">You said you will send a short video for the reunion song. Record it now, while it is fresh. 5 to 10 seconds is enough.</p>
+              <motion.a {...tap} href={clipMail(d.name, d.batch)} className="btn-marigold mt-4 inline-flex"><Mail size={16} /> E-mail my video</motion.a>
+            </div>
+          )}
           {preview && <p className="mt-8 rounded-2xl bg-marigold-200/50 p-3 text-sm text-ink-soft">Preview only: nothing was sent from this page.</p>}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <motion.a {...tap} href="/" className="btn-marigold">Back to the reunion page</motion.a>
