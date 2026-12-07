@@ -29,10 +29,10 @@ export const IT: Person[] = [
 
 /* Live tracker. Read from the registration sheet and the ID-card sheet (Enrolments tab); updated by the IT team. */
 export const COUNT = {
-  asOf: '2026-12-06',
-  registered: 25,   // delegate forms received
+  asOf: '2026-12-07',
+  registered: 38,   // delegate forms received
   verified: 5,      // payment seen in the bank account
-  guests: 0,        // family / guests 10 years and above
+  guests: 9,        // family / guests 10 years and above
   children: 0,      // below 10 years
   drivers: 0,
   sponsorReps: 0,   // people sent by sponsor companies (max 4 a company)
