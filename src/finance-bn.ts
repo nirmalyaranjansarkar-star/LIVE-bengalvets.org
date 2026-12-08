@@ -38,6 +38,7 @@ export const BN: Record<string, string> = {
   'Local business': 'স্থানীয় ব্যবসা',
   'Medicine': 'ওষুধ',
   'Medicine / clinic': 'ওষুধ / ক্লিনিক',
+  'Well-wisher': 'শুভানুধ্যায়ী',
   'Pet food': 'পোষ্যের খাবার',
   'Poultry feed': 'পোলট্রি খাদ্য',
   // streams
