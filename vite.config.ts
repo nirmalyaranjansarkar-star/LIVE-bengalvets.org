@@ -25,6 +25,7 @@ export default defineConfig({
         pass: resolve(__dirname, 'pass.html'),
         crew: resolve(__dirname, 'crew.html'),
         guests: resolve(__dirname, 'guests.html'),
+        abstracts: resolve(__dirname, 'abstracts.html'),
         ...Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])),
       },
     },

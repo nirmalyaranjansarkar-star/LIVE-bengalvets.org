@@ -58,6 +58,7 @@ export const SUBCOMMITTEES: { en: string; bn: string; href: string }[] = [
   { en: 'Finance, Accounts & Audit', bn: 'অর্থ, হিসাব ও অডিট', href: '/finance' },
   { en: 'Accommodation', bn: 'থাকার ব্যবস্থা', href: '/accommodation' },
   { en: 'Reception & Registration', bn: 'অভ্যর্থনা ও রেজিস্ট্রেশন', href: '/reception' },
+  { en: 'Scientific · Call for Abstracts', bn: 'বৈজ্ঞানিক · অ্যাবস্ট্রাক্ট আহ্বান', href: '/abstracts' },
   { en: 'Refreshment', bn: 'আপ্যায়ন', href: '' },
   { en: 'Pandal & Decoration', bn: 'প্যান্ডেল ও সাজসজ্জা', href: '' },
   { en: 'IT', bn: 'আইটি', href: '' },
@@ -308,8 +309,8 @@ function Frame({ children, overHero, hideFloating }: { children: ReactNode; over
 
 /* Header + footer only, for pages that draw their own body (the finance page). The footer is portalled
    into a slot after the page so nothing above it moves when this mounts. */
-export function SiteChrome({ footEl, storageKey = 'lang-fin' }: { footEl: HTMLElement; storageKey?: string }) {
-  return <LangProvider storageKey={storageKey} fallback="bn"><ChromeInner footEl={footEl} /></LangProvider>;
+export function SiteChrome({ footEl, storageKey = 'lang-fin', fallback = 'bn' }: { footEl: HTMLElement; storageKey?: string; fallback?: 'bn' | 'en' }) {
+  return <LangProvider storageKey={storageKey} fallback={fallback}><ChromeInner footEl={footEl} /></LangProvider>;
 }
 function ChromeInner({ footEl }: { footEl: HTMLElement }) {
   useSmoothScroll();
