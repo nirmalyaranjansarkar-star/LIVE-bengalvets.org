@@ -517,7 +517,7 @@ function About() {
             ['Pay', 'Send the total to the reunion bank account by UPI or NEFT. Keep the screenshot.'],
             ['Fill', 'Fill this form with your two photos, the transaction ID and the screenshot.'],
             ['Get e-mail', 'You get an e-mail at once with your registration number.'],
-            ['Receipt & ID card', 'After the money is checked in the bank, the receipt comes by e-mail. Collect your ID card at the venue.'],
+            ['Receipt & ID card', 'After the money is checked in the bank, the receipt and your ID card (with QR code) come by e-mail. Show the card on your phone or print it.'],
           ].map(([t, d], i) => (
             <motion.li key={t} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease, delay: i * 0.08 }}
               className="rounded-[24px] border border-ink/10 bg-white/50 p-6">
@@ -1256,8 +1256,8 @@ function Done({ d, preview }: { d: { ref: string; email: string; total: number; 
           <p className="mt-2 text-sm text-ink-mute">Please take a screenshot of this page.</p>
           <ul className="mx-auto mt-8 max-w-lg space-y-3 text-left text-[15px] text-ink-soft">
             <li className="flex gap-3"><Mail size={18} className="mt-0.5 shrink-0 text-brick-500" /> An e-mail is on its way to <b className="break-all text-ink">{d.email}</b>. Check the spam folder too.</li>
-            <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{inr(d.total)}</b> in the bank. Then the receipt comes by e-mail.</li>
-            <li className="flex gap-3"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brick-500" /> Collect your ID card (and your guests’ cards) at the registration desk on the day.</li>
+            <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{inr(d.total)}</b> in the bank. Then your receipt and ID card come by e-mail.</li>
+            <li className="flex gap-3"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brick-500" /> <span>Your ID card (and your guests’ cards) has a QR code. Show it on your phone at the gate, with the screen brightness up, or print it. <b className="text-ink">Both count as your real ID card.</b> A printed card may also be given at the registration desk.</span></li>
           </ul>
           {preview && <p className="mt-8 rounded-2xl bg-marigold-200/50 p-3 text-sm text-ink-soft">Preview only: nothing was sent from this page.</p>}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
