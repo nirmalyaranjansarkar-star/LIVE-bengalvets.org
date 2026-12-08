@@ -159,7 +159,7 @@ export const videos: { id: string; title: string; thumb: string; embed: boolean;
 ];
 
 export const sponsorTiers = [
-  { name: 'Souvenir advertisement', bn: 'স্মরণিকায় বিজ্ঞাপন', text: 'Quarter page ₹5,000 · Half page ₹8,000 · Full page ₹10,000 · Special page ₹15,000. Covers negotiable. Shops and farms: greeting / small advert ₹2,000 – ₹10,000.', textBn: 'কোয়ার্টার পেজ ₹৫,০০০ · হাফ পেজ ₹৮,০০০ · ফুল পেজ ₹১০,০০০ · স্পেশাল পেজ ₹১৫,০০০। কভার আলোচনাসাপেক্ষ। দোকান ও খামারের জন্য শুভেচ্ছা / ছোট বিজ্ঞাপন ₹২,০০০ – ₹১০,০০০।' },
+  { name: 'Souvenir advertisement', bn: 'স্মরণিকায় বিজ্ঞাপন', text: 'Quarter page ₹2,000 · Half page ₹5,000 · Full page ₹10,000 · Special page ₹15,000. Covers negotiable.', textBn: 'কোয়ার্টার পেজ ₹২,০০০ · হাফ পেজ ₹৫,০০০ · ফুল পেজ ₹১০,০০০ · স্পেশাল পেজ ₹১৫,০০০। কভার আলোচনাসাপেক্ষ।' },
   { name: 'Exhibition stall', bn: 'প্রদর্শনী স্টল', text: '₹50,000 for an 8 × 10 ft stall at the venue. Meet delegates face to face, all day.', textBn: 'অনুষ্ঠানস্থলে ৮ × ১০ ফুট স্টল ₹৫০,০০০। সারাদিন প্রতিনিধিদের সঙ্গে সরাসরি দেখা।' },
   { name: 'Banner, meals, gifts & online', bn: 'ব্যানার, খাবার, উপহার ও অনলাইন', text: 'Banner (7 × 3 ft) ₹3,000. Breakfast, lunch, high tea, gifts, website logo and digital souvenir: negotiable.', textBn: 'ব্যানার (৭ × ৩ ফুট) ₹৩,০০০। প্রাতরাশ, মধ্যাহ্নভোজ, হাই টি, উপহার, ওয়েবসাইটে লোগো ও ডিজিটাল স্মরণিকা: আলোচনাসাপেক্ষ।' },
 ];
