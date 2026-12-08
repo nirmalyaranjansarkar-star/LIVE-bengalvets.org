@@ -252,3 +252,8 @@ input[readonly]{background:var(--soft);color:var(--mute)}
 .done .warn{background:light-dark(#fff6e0,#33281a);border-radius:10px;padding:12px;font-size:15px}
 @keyframes cashIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.cashbox{animation:none}}
+
+/* two ways to pay */
+#how .way{font:700 19px Fraunces,Georgia,serif;margin:22px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#how .way .best{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#1f7a3d;color:#fff;border-radius:999px;padding:4px 10px}
+#how .steps.cash li span{background:var(--line);color:inherit}
