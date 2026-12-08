@@ -62,7 +62,7 @@ linkWa("phone","wa","waSame");linkWa("cPhone","cWa","cWaSame");
 const route=()=>(document.querySelector("input[name=route]:checked")||{}).value||"online";
 const cashHow=()=>(document.querySelector("input[name=cashHow]:checked")||{}).value||"";
 const AGREE_ON="We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.";
-const AGREE_CASH="I confirm these details are true. I am an AVD member and I collected this money for the 54th Reunion Organizing Committee.";
+const AGREE_CASH="I confirm these details are true. I am a member and I collected this money for the 54th Reunion Organizing Committee.";
 const setRoute=()=>{const cash=route()==="cash",how=cashHow();
  $("cashBox").hidden=!cash;$("holdBox").hidden=!(cash&&how==="held");
  $("bankFields").hidden=cash&&how!=="deposited";
@@ -152,7 +152,7 @@ $("f").addEventListener("submit",async e=>{
   let body;
   if(cash){const who=res.collector||[data.collector.hon,data.collector.first,data.collector.mid,data.collector.last].filter(Boolean).join(" ");
    const slip=res.slip||"https://bengalvets.org/sponsor";
-   const msg=`🌸 Thank you, ${data.org}.\n${inr(data.paid)} for the 54th Veterinary Reunion (Sunday, 10 January 2027) is received by ${who} (AVD member) for the Organizing Committee.\nReference: ${ref}\n${held?"The final receipt comes after the Treasurer confirms the cash.":"The final receipt comes after the bank check."}\nSlip: ${slip}`;
+   const msg=`🌸 Thank you, ${data.org}.\n${inr(data.paid)} for the 54th Veterinary Reunion (Sunday, 10 January 2027) is received by ${who} for the Organizing Committee.\nReference: ${ref}\n${held?"The final receipt comes after the Treasurer confirms the cash.":"The final receipt comes after the bank check."}\nSlip: ${slip}`;
    const wa=`https://wa.me/91${data.wa}?text=${encodeURIComponent(msg)}`;
    body=`<h2>Thank you. The ${held?"cash entry":"entry"} is saved.</h2><p>Reference number</p><div class="ref">${esc(ref)}</div>
    ${res.mailed===false?`<p class="warn">The entry is saved, but the e-mail could not go out today. Use the WhatsApp button or the slip link below. The committee will send the e-mail later.</p>`:`<p>A ${held?"cash slip":"note"} has gone by e-mail to <b>${esc(data.collector.email)}</b>${data.email?" and <b>"+esc(data.email)+"</b>":""}.</p>`}
