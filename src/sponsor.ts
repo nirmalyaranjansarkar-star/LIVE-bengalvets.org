@@ -58,11 +58,11 @@ $("pdate").max=new Date().toISOString().slice(0,10);
 /* WhatsApp "same as mobile" boxes */
 const linkWa=(ph,wa,same)=>{const sync=()=>{$(wa).readOnly=$(same).checked;if($(same).checked)$(wa).value=$(ph).value;};$(ph).addEventListener("input",sync);$(same).addEventListener("change",()=>{sync();if(!$(same).checked)$(wa).focus();});sync();};
 linkWa("phone","wa","waSame");linkWa("cPhone","cWa","cWaSame");
-/* Step 4: online payment, or cash given to an AVD member (collector) */
+/* Step 4: online payment, or cash given to a veterinary doctor (collector) */
 const route=()=>(document.querySelector("input[name=route]:checked")||{}).value||"online";
 const cashHow=()=>(document.querySelector("input[name=cashHow]:checked")||{}).value||"";
 const AGREE_ON="We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.";
-const AGREE_CASH="I confirm these details are true. I am a member and I collected this money for the 54th Reunion Organizing Committee.";
+const AGREE_CASH="I confirm these details are true. I am a veterinary doctor and I collected this money for the 54th Reunion Organizing Committee.";
 const setRoute=()=>{const cash=route()==="cash",how=cashHow();
  $("cashBox").hidden=!cash;$("holdBox").hidden=!(cash&&how==="held");
  $("bankFields").hidden=cash&&how!=="deposited";
@@ -135,7 +135,7 @@ $("f").addEventListener("submit",async e=>{
  const data={ref,submitted:new Date().toISOString(),route:cash?"cash":"online",cashHow:cash?how:""};["org","person","phone","wa","email","addr","paid","pdate","mode","utr","kind","desig","gst","pan","matter","about"].forEach(id=>data[id]=$(id).value.trim());
  data.phone=mob10(data.phone)||data.phone;data.wa=mob10(data.wa)||data.wa;
  if(held){data.mode="Cash";data.utr="";}
- if(cash)data.collector={hon:$("cHon").value,first:$("cFirst").value.trim(),mid:$("cMid").value.trim(),last:$("cLast").value.trim(),phone:mob10($("cPhone").value),wa:mob10($("cWa").value),email:$("cEmail").value.trim(),district:$("cDist").value};
+ if(cash)data.collector={hon:$("cHon").value,first:$("cFirst").value.trim(),mid:$("cMid").value.trim(),last:$("cLast").value.trim(),phone:mob10($("cPhone").value),wa:mob10($("cWa").value),email:$("cEmail").value.trim(),reg:$("cReg").value.trim(),district:$("cDist").value};
  data.reps=ra==="yes"?reps.map(r=>r.name+" ("+r.mobile+")").join(", "):"No";
  data.items=chosen();data.total=data.items.reduce((s,x)=>s+x.amount,0);
  const btn=e.submitter||document.querySelector(".btn");btn.disabled=true;btn.textContent="Sending…";
