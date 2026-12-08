@@ -8,6 +8,7 @@ import {
 } from './content';
 import { Shell, Logo, ease, tap, REGISTER } from './shell';
 import { SponsorStrips } from './sponsor-strips';
+import { SPEAKERS, THEME } from './abstracts-data';
 import { useLang, bnDigits, type Lang } from './i18n';
 
 const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } };
@@ -114,6 +115,10 @@ function Hero() {
                 </motion.a>
                 <motion.a {...tap} href="/54th-reunion.ics" download className="btn-ghost text-white/90 hover:bg-white/10"><CalendarPlus size={18} /> {s.addCalendar}</motion.a>
               </div>
+              <a href="/abstracts" className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 text-sm ring-1 ring-white/10 transition-colors hover:bg-white/[0.12]">
+                <span><b className="text-marigold-200">{lang === 'bn' ? 'অ্যাবস্ট্রাক্ট আহ্বান' : 'Call for Abstracts'}</b> <span className="text-white/75">· {lang === 'bn' ? 'শেষ তারিখ ৩১ ডিসেম্বর' : 'last date 31 December'}</span></span>
+                <ArrowRight size={16} className="shrink-0 text-marigold-300" />
+              </a>
             </div>
           </motion.div>
         </div>
@@ -212,6 +217,45 @@ function Venue() {
 }
 
 /* ───── 03 programme ───── */
+/* ───── Scientific Session · Call for Abstracts (links to /abstracts) ───── */
+function ScientificCall() {
+  const { lang } = useLang();
+  const bn = lang === 'bn';
+  return (
+    <motion.div variants={item} className="relative mb-10 overflow-hidden rounded-[28px] bg-gradient-to-br from-brick-700 via-brick-600 to-brick-500 p-7 text-white shadow-2xl shadow-brick-700/30 md:p-10">
+      <span className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-marigold-400/25 blur-3xl" aria-hidden="true" />
+      <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-7">
+          <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-200 md:text-xs">{bn ? 'বৈজ্ঞানিক অধিবেশন · স্মরণিকা' : 'Scientific Session · Souvenir'}</p>
+          <p className="mt-3 font-display text-4xl font-medium leading-tight md:text-5xl">{bn ? 'অ্যাবস্ট্রাক্ট আহ্বান' : 'Call for Abstracts'}</p>
+          <p className="mt-4 font-display text-lg italic text-marigold-200 md:text-xl">“{THEME}”</p>
+          <p className="mt-4 text-sm text-white/80 md:text-base">
+            {bn ? 'অফিশিয়াল স্মরণিকায় প্রকাশের জন্য। MS Word ফাইল, ৫০০ শব্দের মধ্যে। শেষ তারিখ ৩১ ডিসেম্বর ২০২৬।'
+                : 'For publication in the Official Reunion Souvenir. MS Word file, up to 500 words. Last date 31 December 2026.'}
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <motion.a {...tap} href="/abstracts#submit" className="btn-marigold">{bn ? 'অ্যাবস্ট্রাক্ট জমা দিন' : 'Submit your abstract'} <ArrowRight size={18} /></motion.a>
+            <motion.a {...tap} href="/abstracts" className="btn-ghost text-white/90 hover:bg-white/10">{bn ? 'পুরো আহ্বান পড়ুন' : 'Read the full call'}</motion.a>
+          </div>
+        </div>
+        {SPEAKERS.length > 0 && (
+          <div className="lg:col-span-5">
+            <p className="text-[11px] font-semibold uppercase tracking-kicker text-white/70">{bn ? 'আমন্ত্রিত বক্তা' : 'Invited speakers'}</p>
+            <ul className="mt-3 space-y-3">
+              {SPEAKERS.map((sp) => (
+                <li key={sp.name} className="rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-md">
+                  <p className="font-display text-xl">{sp.name}</p>
+                  <p className="mt-1 text-sm text-white/75">{sp.role}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
 function Programme() {
   const { s, lang } = useLang();
   const strip = [
@@ -221,6 +265,7 @@ function Programme() {
   return (
     <Section id="programme" className="!pt-0">
       <Heading n="03" kicker={s.progKicker} title={s.progTitle} aside={programme.length === 0 ? s.progSoon : undefined} />
+      <ScientificCall />
       {programme.length > 0 && (
         <motion.ol variants={item} className="card mb-10 divide-y divide-ink/10 px-6">
           {programme.map((p) => (
