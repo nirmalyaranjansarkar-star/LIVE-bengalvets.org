@@ -236,3 +236,19 @@ input[type=file]{padding:8px;background:transparent}
 .done .nos{margin:6px 0 12px;padding-left:18px}
 .addrep[hidden],.rep .rm[hidden]{display:none}
 .done .nos{list-style:none;padding:0}
+/* Cash collected by AVD members (08.12.2026) */
+#f [hidden]{display:none!important}
+.check.sm{margin-top:8px;font-size:13.5px;font-weight:500;gap:8px;color:var(--mute)}
+.check.sm input{width:17px;height:17px}
+input[readonly]{background:var(--soft);color:var(--mute)}
+.yn.route{margin-bottom:6px}
+.cashbox{margin-top:16px;padding:18px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;background:light-dark(#fff6e4,#2c2019);animation:cashIn .45s cubic-bezier(.16,1,.3,1)}
+.cashnote{margin:0 0 6px;font-size:14.5px;line-height:1.55}
+.sub3{font:700 17px/1.3 Fraunces,Georgia,serif;color:var(--brick2);margin:18px 0 10px}
+.tier{font-weight:700}
+.done .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 8px}
+.btn.wa{background:#1f7a3a}.btn.wa:hover{background:#17602d}
+.btn.soft{background:var(--soft);color:var(--ink)}.btn.soft:hover{background:var(--line)}
+.done .warn{background:light-dark(#fff6e0,#33281a);border-radius:10px;padding:12px;font-size:15px}
+@keyframes cashIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cashbox{animation:none}}

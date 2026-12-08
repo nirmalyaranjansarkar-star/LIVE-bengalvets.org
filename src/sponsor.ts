@@ -13,6 +13,7 @@ const ITEMS = [
  {id:"full",t:"Ordinary full page",d:"Souvenir",p:10000,q:1},
  {id:"half",t:"Ordinary half page",d:"Souvenir",p:8000,q:1},
  {id:"quarter",t:"Ordinary quarter page",d:"Souvenir",p:5000,q:1},
+ {id:"small",t:"Greeting / small advert",d:"Souvenir · for shops, farms and local firms",p:0,tiers:[2000,3000,5000,10000]},
  {id:"stall",t:"Exhibition stall",d:"8 × 10 ft, on the reunion ground",p:50000,q:1},
  {id:"banner",t:"Display banner",d:"7 × 3 ft",p:3000,q:1},
  {id:"food",t:"Meal sponsor",d:"Breakfast, lunch or high tea",p:0,pick:["Breakfast","Lunch","High tea"]},
@@ -29,18 +30,19 @@ $("bank").innerHTML=bankHTML;if($("bank2"))$("bank2").innerHTML=bankHTML;
 $("items").innerHTML=ITEMS.map(i=>`<div class="item" data-id="${i.id}">
  <input type="checkbox" id="c_${i.id}" aria-label="${esc(i.t)}">
  <label for="c_${i.id}"><b>${esc(i.t)}</b><small>${esc(i.d)}</small></label>
- <span class="price">${i.p?inr(i.p):i.don?"Your choice":"Negotiable"}</span>
+ <span class="price">${i.p?inr(i.p):i.tiers?inr(i.tiers[0])+" – "+inr(i.tiers[i.tiers.length-1]):i.don?"Your choice":"Negotiable"}</span>
  <div class="extra">
   ${i.q?`<div><label for="q_${i.id}">Number</label><input id="q_${i.id}" type="number" min="1" value="1"></div>`:""}
-  ${i.p?"":`<div><label for="a_${i.id}">Amount offered (₹)</label><input id="a_${i.id}" type="number" min="0" step="100"></div>`}
+  ${i.tiers?`<div><label for="t_${i.id}">Amount</label><select id="t_${i.id}" class="tier">${i.tiers.map(x=>`<option value="${x}">${inr(x)}</option>`).join("")}</select></div>`:""}
+  ${i.p||i.tiers?"":`<div><label for="a_${i.id}">Amount offered (₹)</label><input id="a_${i.id}" type="number" min="0" step="100"></div>`}
   ${i.pick?`<div><label for="s_${i.id}">Which meal</label><select id="s_${i.id}">${i.pick.map(x=>`<option>${x}</option>`).join("")}</select></div>`:""}
   ${i.note?`<div><label for="n_${i.id}">Details</label><input id="n_${i.id}"></div>`:""}
  </div></div>`).join("");
 const chosen=()=>ITEMS.filter(i=>$("c_"+i.id).checked).map(i=>{
  const q=i.q?Math.max(1,+$("q_"+i.id).value||1):1;
- const amt=i.p?i.p*q:(+$("a_"+i.id).value||0);
+ const amt=i.p?i.p*q:i.tiers?(+$("t_"+i.id).value||i.tiers[0]):(+$("a_"+i.id).value||0);
  const extra=i.pick?$("s_"+i.id).value:i.note?$("n_"+i.id).value:"";
- return {item:i.t,qty:q,rate:i.p||"Negotiable",amount:amt,detail:extra};});
+ return {item:i.t,qty:q,rate:i.p||(i.tiers?amt:"Negotiable"),amount:amt,detail:extra};});
 const render=()=>{
  document.querySelectorAll(".item").forEach(el=>el.classList.toggle("on",$("c_"+el.dataset.id).checked));
  const c=chosen();
@@ -54,6 +56,24 @@ $("items").addEventListener("click",e=>{const it=e.target.closest(".item");if(!i
 $("paid").addEventListener("input",()=>$("paid").dataset.touched=1);
 $("slip").addEventListener("click",()=>$("slip").classList.toggle("open"));
 $("pdate").max=new Date().toISOString().slice(0,10);
+/* WhatsApp "same as mobile" boxes */
+const linkWa=(ph,wa,same)=>{const sync=()=>{$(wa).readOnly=$(same).checked;if($(same).checked)$(wa).value=$(ph).value;};$(ph).addEventListener("input",sync);$(same).addEventListener("change",()=>{sync();if(!$(same).checked)$(wa).focus();});sync();};
+linkWa("phone","wa","waSame");linkWa("cPhone","cWa","cWaSame");
+/* Step 4: online payment, or cash given to an AVD member (collector) */
+const route=()=>(document.querySelector("input[name=route]:checked")||{}).value||"online";
+const cashHow=()=>(document.querySelector("input[name=cashHow]:checked")||{}).value||"";
+const AGREE_ON="We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.";
+const AGREE_CASH="I confirm these details are true. I am an AVD member and I collected this money for the 54th Reunion Organizing Committee.";
+const setRoute=()=>{const cash=route()==="cash",how=cashHow();
+ $("cashBox").hidden=!cash;$("holdBox").hidden=!(cash&&how==="held");
+ $("bankFields").hidden=cash&&how!=="deposited";
+ $("paidT").textContent=cash?"Cash amount received (₹)":"Amount paid (₹)";
+ $("pdateT").textContent=cash?"Date the cash was received":"Payment date";
+ $("bankLead").textContent=cash?"Give the deposit details and attach the bank slip or screenshot.":"Pay online to the bank account below first. Then give the transaction ID and attach the screenshot. Both are required.";
+ $("emailReq").hidden=cash;$("emailHint").hidden=!cash;$("email").required=!cash;
+ $("aboutReq").hidden=cash;$("agreeT").textContent=cash?AGREE_CASH:AGREE_ON;};
+document.querySelectorAll("input[name=route],input[name=cashHow]").forEach(r=>r.addEventListener("change",setRoute));
+setRoute();
 const toB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:String(r.result).split(",")[1]});r.onerror=no;r.readAsDataURL(f);});
 const MB=1024*1024;
 /* Step 5: people who will come on the day (max 4). They go to the ID-card system ("Enrolments" tab). */
@@ -94,32 +114,53 @@ $("drop").addEventListener("click",()=>$("shot").click());
 $("shot").addEventListener("change",()=>{const f=$("shot").files[0];const d=$("drop");if(!f)return;if(f.size>5*1024*1024){d.textContent="File is over 5 MB. Please attach a smaller one.";d.classList.remove("has");$("shot").value="";return;}d.textContent="Attached: "+f.name;d.classList.add("has");});
 $("f").addEventListener("submit",async e=>{
  e.preventDefault();$("err").textContent="";
- const need=["org","person","phone","email","addr","mode","paid","pdate","utr"];let bad=[];
- need.forEach(id=>{const el=$(id);const ok=el.checkValidity()&&String(el.value).trim();el.classList.toggle("bad",!ok);if(!ok)bad.push(el.previousElementSibling?.textContent.replace("*","").trim()||id);});
- const ab=$("about");const abOk=ab.value.trim().length>=20;ab.classList.toggle("bad",!abOk);if(!abOk)bad.push("about your company (a few lines)");
+ const cash=route()==="cash",how=cashHow(),held=cash&&how==="held",needBank=!cash||how==="deposited";
+ const need=["org","person","phone","wa","addr","paid","pdate"];if(!cash)need.push("email");if(needBank)need.push("mode","utr");
+ if(cash)need.push("cFirst","cLast","cPhone","cWa","cEmail");let bad=[];
+ const lbl=el=>(el.previousElementSibling?.textContent||el.id).replace("*","").trim();
+ ["phone","wa","cPhone","cWa","email","cEmail","mode","utr","cFirst","cLast"].forEach(id=>$(id).classList.remove("bad"));
+ need.forEach(id=>{const el=$(id);const ok=el.checkValidity()&&String(el.value).trim();el.classList.toggle("bad",!ok);if(!ok)bad.push((/^c[A-Z]/.test(id)?"collector ":"")+lbl(el).toLowerCase());});
+ ["phone","wa"].concat(cash?["cPhone","cWa"]:[]).forEach(id=>{const el=$(id);if(String(el.value).trim()&&!mob10(el.value)){el.classList.add("bad");bad.push("10-digit "+(/^c[A-Z]/.test(id)?"collector ":"")+lbl(el).toLowerCase());}});
+ if(cash&&$("email").value.trim()&&!$("email").checkValidity()){$("email").classList.add("bad");bad.push("sponsor e-mail (or leave it blank)");}
+ const ab=$("about");const abOk=cash||ab.value.trim().length>=20;ab.classList.toggle("bad",!abOk);if(!abOk)bad.push("about your company (a few lines)");
+ if(cash&&!how)bad.push("where the cash is now");
+ if(held&&!$("holdOk").checked)bad.push("the box: I will keep the cash safely");
  if(!chosen().length)bad.push("at least one item");
- if(!$("shot").files[0]){bad.push("payment screenshot");$("drop").classList.add("bad");}else $("drop").classList.remove("bad");
+ if(needBank&&!$("shot").files[0]){bad.push("payment screenshot");$("drop").classList.add("bad");}else $("drop").classList.remove("bad");
  const ra=repsAnswer();let reps=[];
  if(!ra){bad.push("step 5: will anyone come on the day");$("repsCard").classList.add("badcard");}else $("repsCard").classList.remove("badcard");
  if(ra==="yes")reps=readReps(bad);
  if(!$("agree").checked||!$("agree2").checked)bad.push("both confirm boxes");
  if(bad.length){$("err").textContent="Please fill: "+bad.join(", ")+".";return;}
  const ref="BVR54-SP-"+Date.now().toString(36).toUpperCase().slice(-6);
- const data={ref,submitted:new Date().toISOString()};need.concat(["kind","desig","gst","pan","matter","about"]).forEach(id=>data[id]=$(id).value.trim());
+ const data={ref,submitted:new Date().toISOString(),route:cash?"cash":"online",cashHow:cash?how:""};["org","person","phone","wa","email","addr","paid","pdate","mode","utr","kind","desig","gst","pan","matter","about"].forEach(id=>data[id]=$(id).value.trim());
+ data.phone=mob10(data.phone)||data.phone;data.wa=mob10(data.wa)||data.wa;
+ if(held){data.mode="Cash";data.utr="";}
+ if(cash)data.collector={hon:$("cHon").value,first:$("cFirst").value.trim(),mid:$("cMid").value.trim(),last:$("cLast").value.trim(),phone:mob10($("cPhone").value),wa:mob10($("cWa").value),email:$("cEmail").value.trim(),district:$("cDist").value};
  data.reps=ra==="yes"?reps.map(r=>r.name+" ("+r.mobile+")").join(", "):"No";
  data.items=chosen();data.total=data.items.reduce((s,x)=>s+x.amount,0);
  const btn=e.submitter||document.querySelector(".btn");btn.disabled=true;btn.textContent="Sending…";
  try{
-  data.screenshot=await toB64($("shot").files[0]);
+  if(needBank)data.screenshot=await toB64($("shot").files[0]);
   if($("logo").files[0])data.logo=await toB64($("logo").files[0]);
   const ads=[...$("ads").files].slice(0,5);if(ads.length){data.ads=await Promise.all(ads.map(toB64));data.artwork=data.ads[0];}
-  if(ENDPOINT){const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});const j=await r.json();if(!j.ok)throw new Error(j.error||"Server error");}
+  let res={};if(ENDPOINT){const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});res=await r.json();if(!res.ok)throw new Error(res.error||"Server error");}
   let repMsg="";
   if(reps.length){btn.textContent="Saving ID card details…";
    try{const r=await fetch(GATE,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"enrol",kind:"sponsor",team:data.org,ref,people:reps})});const j=await r.json();if(!j.ok)throw new Error(j.error||"Server error");
     repMsg=`<p>ID card details saved for ${j.nos.length} ${j.nos.length>1?"people":"person"}:</p><ul class="nos">${j.nos.map(n=>`<li><b>${esc(n.name)}</b> · ${esc(n.no)}</li>`).join("")}</ul><p>The cards are made after the committee checks your payment. Each person can see the card at <a href="https://bengalvets.org/crew#check">bengalvets.org/crew</a> (“Check my card”) with this number and their mobile.</p>`;}
    catch(x){repMsg=`<p class="pv">The ID card details could not be saved (${esc(x.message)}). Please send the names, mobiles, e-mails and photos to sponsorship@bengalvets.org with your reference number.</p>`;}}
-  $("f").innerHTML=`<section class="card done"><h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${repMsg}${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
+  let body;
+  if(cash){const who=res.collector||[data.collector.hon,data.collector.first,data.collector.mid,data.collector.last].filter(Boolean).join(" ");
+   const slip=res.slip||"https://bengalvets.org/sponsor";
+   const msg=`🌸 Thank you, ${data.org}.\n${inr(data.paid)} for the 54th Veterinary Reunion (Sunday, 10 January 2027) is received by ${who} (AVD member) for the Organizing Committee.\nReference: ${ref}\n${held?"The final receipt comes after the Treasurer confirms the cash.":"The final receipt comes after the bank check."}\nSlip: ${slip}`;
+   const wa=`https://wa.me/91${data.wa}?text=${encodeURIComponent(msg)}`;
+   body=`<h2>Thank you. The ${held?"cash entry":"entry"} is saved.</h2><p>Reference number</p><div class="ref">${esc(ref)}</div>
+   ${res.mailed===false?`<p class="warn">The entry is saved, but the e-mail could not go out today. Use the WhatsApp button or the slip link below. The committee will send the e-mail later.</p>`:`<p>A ${held?"cash slip":"note"} has gone by e-mail to <b>${esc(data.collector.email)}</b>${data.email?" and <b>"+esc(data.email)+"</b>":""}.</p>`}
+   <div class="acts"><a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">Send slip to the sponsor on WhatsApp</a><a class="btn soft" href="${esc(slip)}" target="_blank" rel="noopener">Open the slip</a></div>
+   <p class="warn">${held?"Please hand the cash to the Treasurer, Dr. Tapas Gupta (94748 69425). After the Treasurer confirms, the final receipt goes by e-mail by itself.":"We will check the deposit in the bank account. Then the final receipt goes by e-mail."}</p>`;}
+  else body=`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${res.mailed===false?'<p class="warn">Your form is saved. The confirmation e-mail could not go out today; it will come later.</p>':""}`;
+  $("f").innerHTML=`<section class="card done">${body}${repMsg}${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
   window.scrollTo({top:0,behavior:"smooth"});
  }catch(x){btn.disabled=false;btn.textContent="Submit sponsorship form";$("err").textContent="Could not send. Please try again, or e-mail sponsorship@bengalvets.org. ("+x.message+")";}
 });

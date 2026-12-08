@@ -81,6 +81,7 @@
      <li><span>Ordinary Full Page</span><b>₹10,000</b><button class="bk" data-book="full">Select</button></li>
      <li><span>Ordinary Half Page</span><b>₹8,000</b><button class="bk" data-book="half">Select</button></li>
      <li><span>Ordinary Quarter Page</span><b>₹5,000</b><button class="bk" data-book="quarter">Select</button></li>
+     <li><span>Greeting / small advert <small>For shops, farms and local firms</small></span><b>₹2,000 – ₹10,000</b><button class="bk" data-book="small">Select</button></li>
     </ul>
    </article>
    <article class="tile stall rv">
@@ -148,6 +149,7 @@
    <details><summary>The price says “Negotiable”. What do I do?</summary><p>Call or WhatsApp any member of the Organizing Committee below, or write to sponsorship@bengalvets.org. Agree on the amount, then pay and fill the form.</p></details>
    <details><summary>Why do you need the Transaction ID and a screenshot?</summary><p>They help us match your payment in the bank quickly. Both are required.</p></details>
    <details><summary>Can I pay by cheque or DD?</summary><p>Yes. Make an A/c payee cheque or DD in favour of “Veterinary Reunion”, payable at Kolkata. Write the cheque or DD number in the Transaction ID box.</p></details>
+   <details><summary>I am an AVD member. I collected cash from a shop or farm. What do I do?</summary><p>Fill this form for the sponsor. In step 4 choose <b>“Cash given to an AVD member”</b> and give your own details. Your mobile number is checked with the AVD member list. A cash slip comes to your e-mail at once, and you can send it to the sponsor on WhatsApp. Hand the cash to the Treasurer, Dr. Tapas Gupta. After the Treasurer confirms, the final receipt goes by e-mail.</p></details>
    <details><summary>Where do I send my advertisement artwork?</summary><p>E-mail it to sponsorship@bengalvets.org: 300 dpi, CMYK, PDF or high-quality JPG.</p></details>
   </div>
  </section>
@@ -167,22 +169,23 @@
 <div class="formhead band" id="book"><div class="fh-in rv">
  <p class="kick">Sponsorship Form · Contract Form</p>
  <h2 class="big">Sponsorship &amp; advertisement form</h2>
- <p class="sub">Pay first, then fill this form. The Transaction ID and the payment screenshot are both required.</p>
+ <p class="sub">Pay first, then fill this form. The Transaction ID and the payment screenshot are both required.<br><b>AVD members collecting cash:</b> choose “Cash given to an AVD member” in step 4.</p>
 </div></div>
 
 <div class="main band">
 <form id="f" novalidate>
  <section class="card">
-  <h2><span class="step">1</span>Your organisation</h2>
-  <p class="lead">These details go on your receipt.</p>
+  <h2><span class="step">1</span>Sponsor details</h2>
+  <p class="lead">These details go on the receipt.</p>
   <div class="grid">
-   <div><label for="org">Company / organisation name <span class="req">*</span></label><input id="org" name="org" required></div>
-   <div><label for="kind">Type</label><select id="kind" name="kind"><option>Company</option><option>Institution / Association</option><option>Individual</option></select></div>
+   <div><label for="org">Sponsor's Trade Name <span class="req">*</span></label><input id="org" name="org" required placeholder="e.g. company, shop, farm, clinic"></div>
+   <div><label for="kind">Type</label><select id="kind" name="kind"><option>Company</option><option>Shop / small business</option><option>Farm</option><option>Clinic / laboratory</option><option>Institution / Association</option><option>Individual</option></select></div>
    <div><label for="person">Contact person <span class="req">*</span></label><input id="person" name="person" required></div>
    <div><label for="desig">Designation</label><input id="desig" name="desig"></div>
-   <div><label for="phone">Mobile / WhatsApp <span class="req">*</span></label><input id="phone" name="phone" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,15}"></div>
-   <div><label for="email">E-mail <span class="req">*</span></label><input id="email" name="email" type="email" required></div>
-   <div class="wide"><label for="addr">Billing address <span class="req">*</span></label><textarea id="addr" name="addr" required></textarea></div>
+   <div><label for="phone">Mobile <span class="req">*</span></label><input id="phone" name="phone" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,15}" placeholder="10 digits"></div>
+   <div><label for="wa">WhatsApp <span class="req">*</span></label><input id="wa" name="wa" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,15}" placeholder="10 digits"><label class="check sm"><input type="checkbox" id="waSame" checked>Same as mobile</label></div>
+   <div><label for="email">E-mail <span class="req" id="emailReq">*</span></label><input id="email" name="email" type="email" required><p class="hint" id="emailHint" hidden>Optional for cash sponsors. Leave it blank if the sponsor has no e-mail.</p></div>
+   <div class="wide"><label for="addr">Address <span class="req">*</span></label><textarea id="addr" name="addr" required></textarea></div>
    <div><label for="gst">GSTIN (if any)</label><input id="gst" name="gst" maxlength="15" class="upper"></div>
    <div><label for="pan">PAN (if any)</label><input id="pan" name="pan" maxlength="10" class="upper"></div>
   </div>
@@ -197,7 +200,7 @@
  <section class="card">
   <h2><span class="step">3</span>About you and your advertisement</h2>
   <div class="grid">
-   <div class="full"><label for="about">About your company: what you do, and what you want to promote or advertise *</label><textarea id="about" name="about" rows="4" minlength="20" maxlength="1500" required placeholder="For example: We make feed supplements for dairy cattle. We want to show our new calf starter to veterinarians."></textarea></div>
+   <div class="full"><label for="about">About the sponsor: what you do, and what you want to promote or advertise <span class="req" id="aboutReq">*</span></label><textarea id="about" name="about" rows="4" minlength="20" maxlength="1500" required placeholder="For example: We make feed supplements for dairy cattle. We want to show our new calf starter to veterinarians."></textarea></div>
    <div><label for="matter">Artwork</label><select id="matter" name="matter"><option>Will send by e-mail</option><option>Upload now</option><option>Not needed (no advertisement)</option></select></div>
    <div class="full"><label for="logo">Company logo (optional · PNG, JPG, SVG or WebP, up to 2 MB)</label><input id="logo" type="file" accept=".png,.jpg,.jpeg,.svg,.webp">
     <p class="hint">Why we ask: we thank every sponsor on the reunion website. Your logo will move slowly in the <b>“We are thankful to our sponsors”</b> band at the top of the home page and in the <b>“54th Reunion sponsored by”</b> carousel. We will tell you when it is up.</p></div>
@@ -207,18 +210,47 @@
  </section>
 
  <section class="card">
-  <h2><span class="step">4</span>Payment and proof</h2>
-  <p class="lead">Pay online to the bank account below first. Then give the transaction ID and attach the screenshot. Both are required.</p>
-  <dl class="bank" id="bank"></dl>
-  <div class="grid mt16">
-   <div><label for="mode">Payment mode <span class="req">*</span></label><select id="mode" name="mode" required><option value="">Choose</option><option>NEFT</option><option>RTGS</option><option>IMPS</option><option>UPI</option><option>Cheque / DD deposited in bank</option></select></div>
-   <div><label for="paid">Amount paid (₹) <span class="req">*</span></label><input id="paid" name="paid" type="number" min="1" step="1" inputmode="numeric" required></div>
-   <div><label for="pdate">Payment date <span class="req">*</span></label><input id="pdate" name="pdate" type="date" required></div>
-   <div><label for="utr">Transaction ID / UTR / cheque no. <span class="req">*</span></label><input id="utr" name="utr" required minlength="6"></div>
+  <h2><span class="step">4</span>Payment</h2>
+  <p class="lead">How is the money paid?</p>
+  <div class="yn route" role="radiogroup" aria-label="How is the money paid?">
+   <label class="ynb"><input type="radio" name="route" value="online" checked><span>Paid online to the reunion bank account</span></label>
+   <label class="ynb"><input type="radio" name="route" value="cash"><span>Cash given to an AVD member</span></label>
   </div>
-  <label for="shot" class="mt16">Payment screenshot or bank slip <span class="req">*</span></label>
-  <div class="drop" id="drop">Tap to attach the screenshot (JPG, PNG or PDF, up to 5 MB)</div>
-  <input id="shot" type="file" accept=".jpg,.jpeg,.png,.pdf" hidden>
+  <div id="cashBox" class="cashbox" hidden>
+   <p class="cashnote">For AVD members who collect cash from a shop, farm or small firm. Fill this form for the sponsor, on behalf of the Organizing Committee. Your mobile number is checked with the AVD member list.</p>
+   <h3 class="sub3">Collector (AVD member)</h3>
+   <div class="grid">
+    <div><label for="cHon">Title</label><select id="cHon"><option>Dr.</option><option>Mr.</option><option>Mrs.</option><option>Ms.</option><option>Miss</option></select></div>
+    <div><label for="cFirst">First name <span class="req">*</span></label><input id="cFirst" maxlength="40" autocomplete="given-name"></div>
+    <div><label for="cMid">Middle name</label><input id="cMid" maxlength="40" autocomplete="additional-name"></div>
+    <div><label for="cLast">Last name <span class="req">*</span></label><input id="cLast" maxlength="40" autocomplete="family-name"></div>
+    <div><label for="cPhone">Mobile <span class="req">*</span></label><input id="cPhone" type="tel" inputmode="tel" maxlength="15" placeholder="As given to AVD"></div>
+    <div><label for="cWa">WhatsApp <span class="req">*</span></label><input id="cWa" type="tel" inputmode="tel" maxlength="15" placeholder="10 digits"><label class="check sm"><input type="checkbox" id="cWaSame" checked>Same as mobile</label></div>
+    <div><label for="cEmail">E-mail <span class="req">*</span></label><input id="cEmail" type="email" maxlength="80" autocomplete="email"></div>
+    <div><label for="cDist">District</label><select id="cDist"><option value="">Choose (optional)</option><option>Alipurduar</option><option>Bankura</option><option>Birbhum</option><option>Cooch Behar</option><option>Dakshin Dinajpur</option><option>Darjeeling</option><option>Hooghly</option><option>Howrah</option><option>Jalpaiguri</option><option>Jhargram</option><option>Kalimpong</option><option>Kolkata</option><option>Malda</option><option>Murshidabad</option><option>Nadia</option><option>North 24 Parganas</option><option>Paschim Bardhaman</option><option>Paschim Medinipur</option><option>Purba Bardhaman</option><option>Purba Medinipur</option><option>Purulia</option><option>South 24 Parganas</option><option>Uttar Dinajpur</option><option>Outside West Bengal</option></select></div>
+   </div>
+   <h3 class="sub3">Where is the cash now?</h3>
+   <div class="yn" role="radiogroup" aria-label="Where is the cash now?">
+    <label class="ynb"><input type="radio" name="cashHow" value="held"><span>I am keeping it safely for the Treasurer</span></label>
+    <label class="ynb"><input type="radio" name="cashHow" value="deposited"><span>I have paid it into the reunion bank account</span></label>
+   </div>
+   <label class="check mt12" id="holdBox" hidden><input type="checkbox" id="holdOk">I have received this cash from the sponsor. I will keep it safely and hand it to the Treasurer, Dr. Tapas Gupta.</label>
+  </div>
+  <div class="grid mt16">
+   <div><label for="paid"><span id="paidT">Amount paid (₹)</span> <span class="req">*</span></label><input id="paid" name="paid" type="number" min="1" step="1" inputmode="numeric" required></div>
+   <div><label for="pdate"><span id="pdateT">Payment date</span> <span class="req">*</span></label><input id="pdate" name="pdate" type="date" required></div>
+  </div>
+  <div id="bankFields">
+   <p class="lead mt16" id="bankLead">Pay online to the bank account below first. Then give the transaction ID and attach the screenshot. Both are required.</p>
+   <dl class="bank" id="bank"></dl>
+   <div class="grid mt16">
+    <div><label for="mode">Payment mode <span class="req">*</span></label><select id="mode" name="mode" required><option value="">Choose</option><option>NEFT</option><option>RTGS</option><option>IMPS</option><option>UPI</option><option>Cash deposited in bank</option><option>Cheque / DD deposited in bank</option></select></div>
+    <div><label for="utr">Transaction ID / UTR / cheque no. <span class="req">*</span></label><input id="utr" name="utr" required minlength="6"></div>
+   </div>
+   <label for="shot" class="mt16">Payment screenshot or bank slip <span class="req">*</span></label>
+   <div class="drop" id="drop">Tap to attach the screenshot (JPG, PNG or PDF, up to 5 MB)</div>
+   <input id="shot" type="file" accept=".jpg,.jpeg,.png,.pdf" hidden>
+  </div>
  </section>
 
  <section class="card" id="repsCard">
@@ -238,7 +270,7 @@
 
  <section class="card">
   <h2><span class="step">6</span>Confirm</h2>
-  <label class="check"><input type="checkbox" id="agree" required>We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.</label>
+  <label class="check"><input type="checkbox" id="agree" required><span id="agreeT">We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.</span></label>
   <label class="check mt10"><input type="checkbox" id="agree2" required>Advertisements and stalls are confirmed after payment. Payments are not refunded unless the event is cancelled or the same payment is made twice.</label>
   <div class="mt18"><button class="btn" type="submit">Submit sponsorship form</button></div>
   <div class="err" id="err" role="alert"></div>
