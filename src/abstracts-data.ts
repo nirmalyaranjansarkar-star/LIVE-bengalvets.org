@@ -3,7 +3,7 @@
 
 /* Google Apps Script web app URL (Sheet + Drive + e-mail to Dr. Sridas).
    Empty = preview mode: the form checks everything but sends nothing. */
-export const ENDPOINT = '';
+export const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyUxYGQ_s7SO_-a514Otqr2JQ8f5Dv-ur_9O0-pqCwI03gY7pMg4HUCC0P4OPvQ4yg4/exec';
 
 export const DEADLINE_ISO = '2026-12-31T23:59:59+05:30';
 export const DEADLINE = '31st December, 2026';
