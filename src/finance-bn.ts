@@ -27,6 +27,7 @@ export const BN: Record<string, string> = {
   'Stall + sponsorship': 'স্টল + স্পনসরশিপ',
   'Sponsorship + banner': 'স্পনসরশিপ + ব্যানার',
   'Souvenir': 'স্মরণিকা',
+  'Farm': 'খামার',
   'Souvenir advert': 'স্মরণিকায় বিজ্ঞাপন',
   'Pages booked so far': 'এখনও পর্যন্ত বুক হওয়া পাতা',
   'Bank / finance': 'ব্যাঙ্ক / অর্থ',
@@ -70,6 +71,9 @@ export const BN: Record<string, string> = {
   'Balance on 30 Sep 2026': '৩০ সেপ্টেম্বর ২০২৬-এ ব্যালান্স',
   'Statements read: March 2025 to September 2026. The October and November statements have been asked from the bank.':
     'মার্চ ২০২৫ থেকে সেপ্টেম্বর ২০২৬ পর্যন্ত স্টেটমেন্ট দেখা হয়েছে। অক্টোবর ও নভেম্বরের স্টেটমেন্ট ব্যাঙ্কের কাছে চাওয়া হয়েছে।',
+  'Balance on 8 Dec 2026': '৮ ডিসেম্বর ২০২৬-এ ব্যালান্স',
+  'Statements read: March 2025 to 8 December 2026. The bank now sends a statement every day.':
+    'মার্চ ২০২৫ থেকে ৮ ডিসেম্বর ২০২৬ পর্যন্ত স্টেটমেন্ট দেখা হয়েছে। ব্যাঙ্ক এখন রোজ স্টেটমেন্ট পাঠায়।',
   'All money comes into the reunion bank account: cheque, UPI or bank transfer.': 'সব টাকা পুনর্মিলনের ব্যাঙ্ক অ্যাকাউন্টে আসে: চেক, UPI বা ব্যাঙ্ক ট্রান্সফারে।',
   'Every payment is matched with the bank statement.': 'প্রতিটি জমা ব্যাঙ্ক স্টেটমেন্টের সঙ্গে মিলিয়ে দেখা হয়।',
   'A receipt (54VR/SP/…) goes out only after the bank confirms the money.': 'ব্যাঙ্কে টাকা আসা নিশ্চিত হলে তবেই রসিদ (54VR/SP/…) দেওয়া হয়।',
