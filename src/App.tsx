@@ -8,6 +8,7 @@ import {
 } from './content';
 import { Shell, Logo, ease, tap, REGISTER } from './shell';
 import { SponsorStrips } from './sponsor-strips';
+import { CampusBand } from './campus';
 import { SPEAKERS, THEME } from './abstracts-data';
 import { useLang, bnDigits, type Lang } from './i18n';
 
@@ -540,6 +541,7 @@ export default function App() {
       <Hero />
       <Marquee />
       <About />
+      <CampusBand />
       <Venue />
       <Programme />
       <Fees />

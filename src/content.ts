@@ -1,3 +1,4 @@
+import { campusMore } from './campus-data';
 // ─────────────────────────────────────────────────────────────
 // ALL website text lives here. Change a value, commit on GitHub,
 // Cloudflare re-publishes the site in about one minute.
@@ -130,6 +131,8 @@ export const gallery = [
   { src: '/img/bvc-heritage-1893.webp', sm: '/img/bvc-heritage-1893-sm.webp', alt: 'Heritage building of Bengal Veterinary College, A.D. 1893', caption: 'Bengal Veterinary College · A.D. 1893' },
   { src: '/img/campus-1.webp', sm: '/img/campus-1-sm.webp', alt: 'WBUAFS campus building', caption: 'WBUAFS campus' },
   { src: '/img/campus-3.webp', sm: '/img/campus-3-sm.webp', alt: 'WBUAFS campus building front', caption: 'WBUAFS campus' },
+  // Campus photos sent by NRS on 09.12.2026 (see src/campus-data.ts). They load only after "Show all".
+  ...campusMore.map((p) => ({ src: `/img/campus/${p.slug}-${p.ws[p.ws.length - 1]}.webp`, sm: `/img/campus/${p.slug}-480.webp`, alt: p.en, caption: p.en })),
 ];
 
 // Hero background slideshow (photos from wbuafs.ac.in)
