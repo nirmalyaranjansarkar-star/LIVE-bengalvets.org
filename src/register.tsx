@@ -167,7 +167,6 @@ function validate(f: Form, p: Photos) {
     else if (+f.paid < tot) e.paid = `You paid less than the total (${inr(tot)}). Please pay the rest and write the full amount.`;
     need('pdate', 'Please choose the date.');
     if (!/^[A-Za-z0-9]{6,30}$/.test(f.utr.trim())) e.utr = 'Write the transaction ID / UTR (6–30 letters or numbers, no spaces).';
-    if (!p.shot) e.shot = 'Please attach the payment screenshot.';
   }
   f.links.forEach((l, i) => { if (l.trim() && !urlOk(l)) e['l' + i] = 'This link should start with https://'; });
   if (!f.agree) e.agree = 'Please tick this.';
@@ -1011,7 +1010,7 @@ function Register() {
 
             {/* 6. payment (10.12.2026: one-tap UPI after Submit; proof only for people who already paid) */}
             <Step id="s6" n={6} title={bn ? 'পেমেন্ট' : 'Payment'} done={stepDone('s6')} lead={f.paidAlready
-              ? <>Write the details of the money you already sent and attach the screenshot.</>
+              ? <>Write the details of the money you already sent. A screenshot is optional.</>
               : bn ? <>টাকা দেবে একদম শেষে। <b className="text-ink">Submit</b> চাপার পরে তোমার নিজের অঙ্কের একটা <b className="text-ink">QR কোড</b> আসবে। যেকোনো UPI অ্যাপে (Google Pay, PhonePe, Paytm…) স্ক্যান করো, অঙ্ক নিজেই বসে যাবে। শুধু PIN দাও। ট্রানজ্যাকশন আইডি বা পেমেন্টের স্ক্রিনশট জমা দিতে হবে না।</>
               : <>You pay at the very end. After you press <b className="text-ink">Submit</b>, a <b className="text-ink">QR code</b> with your own amount appears. Scan it with any UPI app (Google Pay, PhonePe, Paytm…) and the amount is filled in. Just enter your PIN. No transaction ID or payment screenshot to send.</>}>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -1056,7 +1055,7 @@ function Register() {
               </div>
               <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-ink/10 bg-white/50 p-4 text-sm text-ink-soft" data-field="paidAlready">
                 <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#a8402e]" checked={f.paidAlready} onChange={(e) => set('paidAlready', e.target.checked)} />
-                <span>{bn ? <>আমি <b className="text-ink">আগেই টাকা পাঠিয়ে দিয়েছি</b> (QR স্ক্যান করে বা NEFT দিয়ে)। তাহলে ট্রানজ্যাকশন আইডি আর স্ক্রিনশট দাও।</> : <>I have <b className="text-ink">already paid</b> (by scanning the QR, or by NEFT). Then give the transaction ID and screenshot.</>}</span>
+                <span>{bn ? <>আমি <b className="text-ink">আগেই টাকা পাঠিয়ে দিয়েছি</b> (QR স্ক্যান করে বা NEFT দিয়ে)। তাহলে ট্রানজ্যাকশন আইডি (UTR) দাও। স্ক্রিনশট দিলে ভালো, না দিলেও চলবে।</> : <>I have <b className="text-ink">already paid</b> (by scanning the QR, or by NEFT). Then give the transaction ID (UTR). A screenshot helps but is not required.</>}</span>
               </label>
               <AnimatePresence initial={false}>
                 {f.paidAlready && (
@@ -1070,7 +1069,7 @@ function Register() {
                 </label>
                 <Text id="utr" label="Transaction ID / UTR" req value={f.utr} onChange={(v) => set('utr', v.replace(/\s/g, ''))} onBlur={() => touch('utr')} err={show('utr')} max={30} hint="from your bank SMS or UPI app" placeholder="e.g. 403512345678" />
                 <div className="sm:col-span-2" data-field="shot">
-                  <Label req>Payment screenshot</Label>
+                  <Label>Payment screenshot (optional)</Label>
                   <ShotDrop pic={photos.shot} busy={busy.shot} onPick={addShot} onClear={() => setPhotos((s) => ({ ...s, shot: undefined }))} err={show('shot')} />
                 </div>
               </div>

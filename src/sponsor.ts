@@ -17,6 +17,9 @@ const payBox=(amount,ref)=>{const os=platform(),note="54th Reunion "+ref,link=up
  <ol class="steps">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>
  <p class="why" style="margin:14px 0 8px">Or pay by hand to the UPI ID</p>
  <div class="apps"><a href="#" data-copy="${UPI_VPA}">Copy UPI ID</a><a href="#" data-copy="${am(amount)}">Copy amount ${rupees(amount)}</a></div>
+ <p class="why" style="margin:8px 0 0">In your UPI app tap “Pay UPI ID”, paste the ID, and type exactly ${rupees(amount)}.</p>
+ <details class="neft"><summary>Or pay by NEFT / RTGS / IMPS</summary><p>Please send exactly <b>${rupees(amount)}</b> to:</p><p class="bk">VETERINARY RE UNION<br>A/c 774802010010527<br>IFSC UBIN0577481<br>Union Bank of India, Belgachia</p><p>Then reply to our e-mail with the UTR (transaction no.).</p></details>
+ <p class="why" style="margin:12px 0 0">Paid a different amount by mistake? Reply to our e-mail with the UTR or a screenshot. We will still find it.</p>
  <p class="safe">You only enter your UPI PIN in your own app. We never ask for OTP, PIN or card number.</p></div>`;};
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-saveqr],[data-copy]");if(!t)return;e.preventDefault();
  if(t.dataset.copy){navigator.clipboard?.writeText(t.dataset.copy).then(()=>{const o=t.textContent;t.textContent="Copied ✓";setTimeout(()=>t.textContent=o,1600);});return;}
@@ -84,7 +87,7 @@ const setRoute=()=>{const cash=route()==="cash",how=cashHow(),upi=route()==="upi
  $("bankFields").hidden=upi||(cash&&how!=="deposited");$("paid").required=!upi;$("pdate").required=!upi;
  $("paidT").textContent=cash?"Cash amount received (₹)":"Amount paid (₹)";
  $("pdateT").textContent=cash?"Date the cash was received":"Payment date";
- $("bankLead").textContent=cash?"Give the deposit details and attach the bank slip or screenshot.":"Pay online to the bank account below first. Then give the transaction ID and attach the screenshot. Both are required.";
+ $("bankLead").textContent=cash?"Give the deposit details and attach the bank slip or screenshot.":"Pay online to the bank account below first. Then give the transaction ID (UTR). A screenshot helps but is not required.";
  $("emailReq").hidden=cash;$("emailHint").hidden=!cash;$("email").required=!cash;
  $("aboutReq").hidden=cash;$("agreeT").textContent=cash?AGREE_CASH:AGREE_ON;};
 document.querySelectorAll("input[name=route],input[name=cashHow]").forEach(r=>r.addEventListener("change",setRoute));
@@ -141,7 +144,7 @@ $("f").addEventListener("submit",async e=>{
  if(cash&&!how)bad.push("where the cash is now");
  if(held&&!$("holdOk").checked)bad.push("the box: I will keep the cash safely");
  if(!chosen().length)bad.push("at least one item");
- if(needBank&&!$("shot").files[0]){bad.push("payment screenshot");$("drop").classList.add("bad");}else $("drop").classList.remove("bad");
+ if(needBank&&cash&&!$("shot").files[0]){bad.push("bank slip or screenshot");$("drop").classList.add("bad");}else $("drop").classList.remove("bad");
  const ra=repsAnswer();let reps=[];
  if(!ra){bad.push("step 5: will anyone come on the day");$("repsCard").classList.add("badcard");}else $("repsCard").classList.remove("badcard");
  if(ra==="yes")reps=readReps(bad);
@@ -157,7 +160,7 @@ $("f").addEventListener("submit",async e=>{
  if(upi){if(!(data.total>0)){$("err").textContent="Please tick at least one item with a price, or choose “Already paid online”.";return;}data.paid=String(data.total);data.pdate="";data.mode="";data.utr="";}
  const btn=e.submitter||document.querySelector(".btn");btn.disabled=true;btn.textContent="Sending…";
  try{
-  if(needBank)data.screenshot=await toB64($("shot").files[0]);
+  if(needBank&&$("shot").files[0])data.screenshot=await toB64($("shot").files[0]);
   if($("logo").files[0])data.logo=await toB64($("logo").files[0]);
   const ads=[...$("ads").files].slice(0,5);if(ads.length){data.ads=await Promise.all(ads.map(toB64));data.artwork=data.ads[0];}
   let res={};if(ENDPOINT){const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});res=await r.json();if(!res.ok)throw new Error(res.error||"Server error");}
