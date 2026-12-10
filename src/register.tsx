@@ -8,6 +8,7 @@ import {
 import { CropModal, loadSource, type CropKind, type Pic, type Src } from './photo-crop';
 import { Shell, Logo, ease, tap, wa } from './shell';
 import { useLang } from './i18n';
+import { PayBox, rupees } from './upi-pay';
 import { site, logos } from './content';
 import {
   CATEGORIES, type CategoryId, GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, BANK, TITLES, COLLEGES,
@@ -17,7 +18,9 @@ import {
 import './index.css';
 
 /* Google Apps Script web app (Sheet + Drive + Gmail). Empty = preview mode: the form works but nothing is sent. */
-const ENDPOINT = 'https://script.google.com/macros/s/AKfycbye9HE6xS2yv1r6W1syzQ-YrnPlb94Nux8hb9-W3s2zwf-U0xwm37whxUINH4AS077ang/exec';
+/* Test copies (e.g. *.pages.dev branch previews) never send, unless opened with ?live=1. */
+const ENDPOINT = (location.hostname.endsWith('bengalvets.org') || new URLSearchParams(location.search).has('live'))
+  ? 'https://script.google.com/macros/s/AKfycbye9HE6xS2yv1r6W1syzQ-YrnPlb94Nux8hb9-W3s2zwf-U0xwm37whxUINH4AS077ang/exec' : '';
 
 /* ───────────── helpers ───────────── */
 const inr = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -93,7 +96,7 @@ type Form = {
   house: string; area: string; po: string; town: string; block: string; state: string; district: string; districtOther: string; pin: string; country: string;
   food: string; stay: string; needs: string;
   guests: Guest[]; children: Child[]; drivers: Driver[]; vehicle: string;
-  mode: string; paid: string; pdate: string; utr: string;
+  mode: string; paid: string; pdate: string; utr: string; paidAlready: boolean;
   friends: string; message: string; ideas: string; memory: string; links: string[];
   perform: string[]; performNote: string; volunteer: boolean; symposium: string; paper: boolean;
   agree: boolean; consent: boolean; refund: boolean;
@@ -106,7 +109,7 @@ const EMPTY: Form = {
   house: '', area: '', po: '', town: '', block: '', state: 'West Bengal', district: '', districtOther: '', pin: '', country: '',
   food: 'Non-veg', stay: STAY[0], needs: '',
   guests: [], children: [], drivers: [], vehicle: '',
-  mode: '', paid: '', pdate: '', utr: '',
+  mode: '', paid: '', pdate: '', utr: '', paidAlready: false,
   friends: '', message: '', ideas: '', memory: '', links: [''],
   perform: [], performNote: '', volunteer: false, symposium: 'Yes', paper: false,
   agree: false, consent: false, refund: false,
@@ -156,13 +159,15 @@ function validate(f: Form, p: Photos) {
   });
   f.children.forEach((c, i) => { if (!c.name.trim()) e['c' + i] = 'Please write the name.'; if (!c.age) e['ca' + i] = 'Age?'; });
   f.drivers.forEach((d, i) => { if (!d.unknown && !d.name.trim()) e['d' + i] = 'Please write the name.'; if (d.phone.trim() && !phoneOk('+91', d.phone)) e['dp' + i] = '10-digit mobile.'; });
-  need('mode', 'Please choose.');
-  const tot = totalOf(f);
-  if (!(+f.paid > 0)) e.paid = 'Write the amount you paid.';
-  else if (+f.paid < tot) e.paid = `You paid less than the total (${inr(tot)}). Please pay the rest and write the full amount.`;
-  need('pdate', 'Please choose the date.');
-  if (!/^[A-Za-z0-9]{6,30}$/.test(f.utr.trim())) e.utr = 'Write the transaction ID / UTR (6–30 letters or numbers, no spaces).';
-  if (!p.shot) e.shot = 'Please attach the payment screenshot.';
+  /* 10.12.2026: normal way = one-tap UPI after Submit (nothing to fill). Only people who paid BEFORE give the proof. */
+  if (f.paidAlready) {
+    need('mode', 'Please choose.');
+    const tot = totalOf(f);
+    if (!(+f.paid > 0)) e.paid = 'Write the amount you paid.';
+    else if (+f.paid < tot) e.paid = `You paid less than the total (${inr(tot)}). Please pay the rest and write the full amount.`;
+    need('pdate', 'Please choose the date.');
+    if (!/^[A-Za-z0-9]{6,30}$/.test(f.utr.trim())) e.utr = 'Write the transaction ID / UTR (6–30 letters or numbers, no spaces).';
+  }
   f.links.forEach((l, i) => { if (l.trim() && !urlOk(l)) e['l' + i] = 'This link should start with https://'; });
   if (!f.agree) e.agree = 'Please tick this.';
   if (!f.consent) e.consent = 'Please tick this.';
@@ -499,7 +504,7 @@ function About() {
             <li className="flex justify-between gap-4"><span className="text-sand-200/85">Children below 10 years</span><b className="text-marigold-300">Free</b></li>
             <li className="flex justify-between gap-4"><span className="text-sand-200/85">Driver</span><b>{inr(DRIVER_FEE)} each</b></li>
           </ul>
-          <p className="mt-6 text-xs leading-relaxed text-sand-200/60">The form adds it all up for you. Pay the total to the reunion bank account first, then fill the form.</p>
+          <p className="mt-6 text-xs leading-relaxed text-sand-200/60">The form adds it all up for you. Fill the form first, then pay by scanning a UPI QR code.</p>
         </motion.div>
 
         {strip.map((p, i) => (
@@ -514,8 +519,8 @@ function About() {
         <p className="kicker">How it works</p>
         <ol className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-4">
           {[
-            ['Pay', 'Send the total to the reunion bank account by UPI or NEFT. Keep the screenshot.'],
-            ['Fill', 'Fill this form with your two photos, the transaction ID and the screenshot.'],
+            ['Fill', 'Fill this form with your two photos.'],
+            ['Pay by QR', 'Press Submit. A QR code with your amount appears. Scan it in any UPI app and enter your PIN.'],
             ['Get e-mail', 'You get an e-mail at once with your registration number.'],
             ['Receipt & ID card', 'After the money is checked in the bank, the receipt and your ID card (with QR code) come by e-mail. Show the card on your phone or print it.'],
           ].map(([t, d], i) => (
@@ -538,11 +543,11 @@ function KeepReady({ bn }: { bn: boolean }) {
   const items = bn ? [
     ['আইডি কার্ডের ছবি', 'পাসপোর্টের মতো সাধারণ ছবি, সামনে থেকে তোলা। তোমার নিজের, আর পরিবারের সদস্য বা অতিথি এলে তাঁদেরও।'],
     ['মেমেন্টোর ছবি', 'তোমার নিজের সবচেয়ে সুন্দর ছবি, হাসিমুখে হলে আরও ভালো। এই ছবি মেমেন্টোতে ছাপা হবে, সবাই দেখবে।'],
-    ['পেমেন্টের স্ক্রিনশট ও ট্রানজ্যাকশন আইডি', 'আগে টাকা পাঠিয়ে দাও (ব্যাংকের বিবরণ নিচে ৬ নম্বর ধাপে আছে)। তারপর স্ক্রিনশট আর ট্রানজ্যাকশন আইডি (UTR) রেডি রাখো।'],
+    ['UPI অ্যাপ আছে এমন ফোন', 'টাকা দেবে একদম শেষে, QR কোড স্ক্যান করে (Google Pay, PhonePe, Paytm…)। ট্রানজ্যাকশন আইডি বা পেমেন্টের স্ক্রিনশট জমা দিতে হবে না।'],
   ] : [
     ['ID card photo', 'A plain, passport-type photo, front view. For you, and for your family members or guests if they are coming.'],
     ['Memento photo', 'Your own best photo, smiling if you can. It will be printed on your memento for everyone to see.'],
-    ['Payment screenshot and transaction ID', 'Pay first (bank details are in step 6 below). Then keep the screenshot and the transaction ID (UTR) ready.'],
+    ['A phone with a UPI app', 'You pay at the very end by scanning a QR code (Google Pay, PhonePe, Paytm…). No transaction ID or payment screenshot to send.'],
   ];
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease }}
@@ -576,7 +581,7 @@ function Register() {
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendErr, setSendErr] = useState('');
-  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string }>(null);
+  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string; amount: number }>(null);
   const paidTouched = useRef(false);
   const [bar, setBar] = useState(false);
   /* Links like /register#form open straight at the form. The page is drawn by script after the
@@ -726,28 +731,31 @@ function Register() {
       children: f.children.map((c, i) => ({ name: tidyName(c.name), age: c.age, food: c.food, photo: photos.children[i] ? { name: photos.children[i]!.name, type: photos.children[i]!.type, data: photos.children[i]!.data } : null })),
       drivers: f.drivers.map((d) => ({ name: d.unknown ? `Driver of ${fullName}` : tidyName(d.name), phone: d.phone.trim() ? phoneFull('+91', d.phone) : '' })),
       vehicle: f.vehicle.trim().toUpperCase(),
-      total, mode: f.mode, paid: +f.paid, pdate: f.pdate, utr: f.utr.trim().toUpperCase(),
+      total, ...(f.paidAlready ? { mode: f.mode, paid: +f.paid, pdate: f.pdate, utr: f.utr.trim().toUpperCase() } : { payFlow: 'upi' }),
       friends: f.friends.trim(), message: f.message.trim(), ideas: f.ideas.trim(), memory: f.memory.trim(), links: f.links.map((l) => l.trim()).filter(Boolean),
       perform: f.perform, performNote: f.performNote.trim(), volunteer: f.volunteer, symposium: f.symposium, paper: f.paper,
       consent: true,
       idPhoto: { name: photos.id!.name, type: photos.id!.type, data: photos.id!.data },
       memento: { name: photos.memento!.name, type: photos.memento!.type, data: photos.memento!.data },
-      screenshot: { name: photos.shot!.name, type: photos.shot!.type, data: photos.shot!.data },
+      ...(f.paidAlready && photos.shot ? { screenshot: { name: photos.shot.name, type: photos.shot.type, data: photos.shot.data } } : {}),
       oldPhotos: photos.old.map((p) => ({ name: p.name, type: p.type, data: p.data })),
     };
     const body = JSON.stringify(data);
     if (body.length > 45 * 1024 * 1024) { setSendErr('Your photos are too big together. Please remove some old photos and try again.'); return; }
     setSending(true);
     try {
+      let amount = 0, gotRef = ref;
       if (ENDPOINT) {
         const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
         const j = await r.json();
         if (!j.ok) throw new Error(j.error || 'Server error');
+        amount = Number(j.amount) || 0; gotRef = j.ref || ref;
       } else {
         await new Promise((ok) => setTimeout(ok, 900));
+        if (!f.paidAlready) amount = total + 0.37;
       }
       store.del(DRAFT);
-      setDone({ ref, email: data.email, total, name: fullName });
+      setDone({ ref: gotRef, email: data.email, total, name: fullName, amount });
       smoothTo(document.getElementById('form')!, -120);
     } catch (x: any) {
       setSendErr(`Could not send. Please check your internet and try again. If it still fails, e-mail ${site.registrationEmail}. (${x?.message || 'error'})`);
@@ -764,7 +772,7 @@ function Register() {
   const isVet = f.category === 'inservice' || f.category === 'retired';
   const regLabel = isVet ? 'Veterinary Council registration no.' : 'University registration / roll no.';
 
-  if (done) return <Done d={done} preview={!ENDPOINT} />;
+  if (done) return <Done d={done} preview={!ENDPOINT} bn={bn} />;
 
   return (
     <section id="form" className="scroll-mt-28 px-5 pb-28 pt-4 md:pb-32">
@@ -1000,15 +1008,12 @@ function Register() {
               </div>
             </Step>
 
-            {/* 6. payment */}
-            <Step id="s6" n={6} title="Payment and proof" done={stepDone('s6')} lead={<>First pay <b className="text-ink">{inr(total)}</b> to the reunion bank account. Then write the details here and attach the screenshot.</>}>
+            {/* 6. payment (10.12.2026: one-tap UPI after Submit; proof only for people who already paid) */}
+            <Step id="s6" n={6} title={bn ? 'পেমেন্ট' : 'Payment'} done={stepDone('s6')} lead={f.paidAlready
+              ? <>Write the details of the money you already sent. A screenshot is optional.</>
+              : bn ? <>টাকা দেবে একদম শেষে। <b className="text-ink">Submit</b> চাপার পরে তোমার নিজের অঙ্কের একটা <b className="text-ink">QR কোড</b> আসবে। যেকোনো UPI অ্যাপে (Google Pay, PhonePe, Paytm…) স্ক্যান করো, অঙ্ক নিজেই বসে যাবে। শুধু PIN দাও। ট্রানজ্যাকশন আইডি বা পেমেন্টের স্ক্রিনশট জমা দিতে হবে না।</>
+              : <>You pay at the very end. After you press <b className="text-ink">Submit</b>, a <b className="text-ink">QR code</b> with your own amount appears. Scan it with any UPI app (Google Pay, PhonePe, Paytm…) and the amount is filled in. Just enter your PIN. No transaction ID or payment screenshot to send.</>}>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <div className="rounded-[24px] bg-kohl-900 p-6 text-sand-50">
-                  <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300"><Landmark size={14} /> Reunion bank account</p>
-                  <div className="mt-3">{BANK.map(([k, v]) => <CopyRow key={k} k={k} v={v} />)}</div>
-                  <p className="mt-3 text-xs text-sand-200/60">Tap a line to copy it. Pay by UPI, NEFT, IMPS or internet banking.</p>
-                  <p className="mt-3 flex gap-2 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-marigold-300" /> This is the only reunion account. We will never ask for your OTP, PIN, password or card number.</p>
-                </div>
                 <div className="rounded-[24px] border border-ink/10 bg-white/60 p-6">
                   <p className="text-[11px] font-semibold uppercase tracking-kicker text-brick-500">Amount to pay</p>
                   <ul className="mt-3 space-y-2 text-sm text-ink-soft">
@@ -1021,7 +1026,40 @@ function Register() {
                   <p className="flex items-baseline justify-between"><span className="font-semibold">Total</span><motion.span key={total} initial={{ scale: 1.15, color: '#a8402e' }} animate={{ scale: 1, color: '#2b2019' }} transition={{ duration: 0.5, ease }} className="font-display text-4xl">{inr(total)}</motion.span></p>
                   {!f.category && <p className="mt-2 text-xs text-brick-600">Choose your category in step 2 to see the total.</p>}
                 </div>
+                {f.paidAlready ? (
+                <div className="rounded-[24px] bg-kohl-900 p-6 text-sand-50">
+                    <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300"><Landmark size={14} /> Reunion bank account</p>
+                    <div className="mt-3">{BANK.map(([k, v]) => <CopyRow key={k} k={k} v={v} />)}</div>
+                    <p className="mt-3 text-xs text-sand-200/60">Tap a line to copy it. Pay by UPI, NEFT, IMPS or internet banking.</p>
+                    <p className="mt-3 flex gap-2 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-marigold-300" /> This is the only reunion account. We will never ask for your OTP, PIN, password or card number.</p>
+                  </div>
+                ) : (
+                  <div className="rounded-[24px] bg-kohl-900 p-6 text-sand-50">
+                    <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">{bn ? 'কীভাবে টাকা দেবে' : 'How you pay'}</p>
+                    <ol className="mt-3 space-y-3 text-sm leading-relaxed text-sand-200/90">
+                      {(bn ? [
+                        'নিচে Submit চাপো।',
+                        'তোমার অঙ্কের QR কোড আসবে। UPI অ্যাপে স্ক্যান করো (এই ফোনেই হলে স্ক্রিনশট নিয়ে গ্যালারি থেকে)।',
+                        'UPI PIN দাও। ব্যস! পরের দিন ব্যাংকে মিলিয়ে রসিদ আর আইডি কার্ড ই-মেলে যাবে।',
+                      ] : [
+                        'Press Submit at the bottom.',
+                        'A QR code with your amount appears. Scan it in your UPI app (on the same phone: screenshot it, then scan from gallery).',
+                        'Enter your UPI PIN. That’s all. We match it in the bank the next day and e-mail your receipt and ID card.',
+                      ]).map((t, i) => (
+                        <li key={i} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-marigold-400 text-xs font-bold text-kohl-900">{i + 1}</span><span className={bn ? 'font-bn' : ''}>{t}</span></li>
+                      ))}
+                    </ol>
+                    <p className="mt-4 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/75">{bn ? 'তোমার জন্য অঙ্কের শেষে কয়েক পয়সা যোগ হবে (যেমন ₹১,৫০০.৩৭)। এটা কোনো চার্জ নয় (₹১-এর কম)। এতে তোমার অঙ্কটা সবার থেকে আলাদা হয়, তাই ট্রানজ্যাকশন আইডি বা স্ক্রিনশট ছাড়াই ব্যাংকে তোমার টাকাটা খুঁজে পাই।' : 'A few paise are added just for you (like ₹1,500.37). This is not a fee (it is less than ₹1). It makes your amount different from everyone else’s, so we find your payment in the bank without a transaction ID or screenshot.'}</p>
+                  </div>
+                )}
               </div>
+              <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-ink/10 bg-white/50 p-4 text-sm text-ink-soft" data-field="paidAlready">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#a8402e]" checked={f.paidAlready} onChange={(e) => set('paidAlready', e.target.checked)} />
+                <span>{bn ? <>আমি <b className="text-ink">আগেই টাকা পাঠিয়ে দিয়েছি</b> (QR স্ক্যান করে বা NEFT দিয়ে)। তাহলে ট্রানজ্যাকশন আইডি (UTR) দাও। স্ক্রিনশট দিলে ভালো, না দিলেও চলবে।</> : <>I have <b className="text-ink">already paid</b> (by scanning the QR, or by NEFT). Then give the transaction ID (UTR). A screenshot helps but is not required.</>}</span>
+              </label>
+              <AnimatePresence initial={false}>
+                {f.paidAlready && (
+                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.5, ease }} className="overflow-hidden">
               <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <Pick id="mode" label="How did you pay?" req value={f.mode} onChange={(v) => set('mode', v)} options={PAY_MODES} err={show('mode')} />
                 <Text id="paid" label="Amount paid (₹)" req type="number" inputMode="numeric" value={f.paid} onChange={(v) => { paidTouched.current = true; set('paid', v.replace(/\D/g, '')); }} onBlur={() => touch('paid')} err={show('paid')} />
@@ -1031,10 +1069,13 @@ function Register() {
                 </label>
                 <Text id="utr" label="Transaction ID / UTR" req value={f.utr} onChange={(v) => set('utr', v.replace(/\s/g, ''))} onBlur={() => touch('utr')} err={show('utr')} max={30} hint="from your bank SMS or UPI app" placeholder="e.g. 403512345678" />
                 <div className="sm:col-span-2" data-field="shot">
-                  <Label req>Payment screenshot</Label>
+                  <Label>Payment screenshot (optional)</Label>
                   <ShotDrop pic={photos.shot} busy={busy.shot} onPick={addShot} onClear={() => setPhotos((s) => ({ ...s, shot: undefined }))} err={show('shot')} />
                 </div>
               </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </Step>
 
             {/* 7. memories */}
@@ -1126,7 +1167,7 @@ function Register() {
       <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-sand-50/90 px-4 py-3 backdrop-blur-md transition-transform duration-500 lg:hidden ${bar ? 'translate-y-0' : 'translate-y-full'}`} style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }} aria-hidden={!bar}>
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <div><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-mute">Total to pay</p><p className="font-display text-2xl leading-none">{inr(total)}</p></div>
-          <a href="#s6" className="btn-marigold !px-5 !py-3 text-sm">Pay & finish</a>
+          <a href="#s8" className="btn-marigold !px-5 !py-3 text-sm">Finish & pay</a>
         </div>
       </div>
 
@@ -1240,7 +1281,26 @@ function Slip({ f, total, stepDone }: { f: Form; total: number; stepDone: (s: st
   );
 }
 
-function Done({ d, preview }: { d: { ref: string; email: string; total: number; name: string }; preview: boolean }) {
+function Done({ d, preview, bn }: { d: { ref: string; email: string; total: number; name: string; amount: number }; preview: boolean; bn: boolean }) {
+  const key = 'bvr54-paid-' + d.ref;
+  const [paid, setPaid] = useState(() => store.get(key) === '1');
+  const [opened, setOpened] = useState(false);
+  if (d.amount && !paid) return (
+    <section id="form" className="scroll-mt-28 px-5 pb-28 pt-4">
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="mx-auto max-w-xl">
+        <p className="flex items-center gap-2 text-sm font-semibold text-[#2f6b3a]"><CheckCircle2 size={18} /> {bn ? 'তোমার ফর্ম জমা হয়েছে' : 'Your form is saved'} · <span className="font-mono">{d.ref}</span></p>
+        <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">{bn ? 'শেষ ধাপ: টাকা দাও' : 'Last step: pay now'}</h2>
+        <p className="mt-3 text-base leading-relaxed text-ink-soft">{bn ? 'নিচের QR কোডটা যেকোনো UPI অ্যাপে স্ক্যান করো। অঙ্ক নিজেই বসে যাবে। PIN দাও, তারপর এই পাতায় ফিরে এসো।' : 'Scan the QR code below with any UPI app. The amount is filled in. Enter your PIN, then come back to this page.'}</p>
+        <div className="mt-6"><PayBox amount={d.amount} note={`54th Reunion ${d.ref}`} lang={bn ? 'bn' : 'en'} onOpen={() => setOpened(true)} /></div>
+        <motion.button type="button" {...tap} onClick={() => { store.set(key, '1'); setPaid(true); smoothTo(document.getElementById('form')!, -120); }}
+          className={`mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border-2 px-6 py-4 text-base font-bold transition ${opened ? 'border-[#2f6b3a] bg-[#2f6b3a] text-white' : 'border-ink/15 bg-white text-ink'}`}>
+          <Check size={18} /> {bn ? `আমি ${rupees(d.amount)} দিয়েছি` : `I have paid ${rupees(d.amount)}`}
+        </motion.button>
+        <p className="mt-4 text-center text-sm text-ink-mute">{bn ? <>পরে দেবে? টাকা দেওয়ার লিংক তোমার ই-মেলেও আছে (<b className="break-all">{d.email}</b>)।</> : <>Pay later? The payment link is also in your e-mail (<b className="break-all">{d.email}</b>).</>}</p>
+        {preview && <p className="mt-6 rounded-2xl bg-marigold-200/50 p-3 text-sm text-ink-soft">Preview only: nothing was sent from this page.</p>}
+      </motion.div>
+    </section>
+  );
   return (
     <section id="form" className="scroll-mt-28 px-5 pb-28 pt-4">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="card mx-auto max-w-3xl overflow-hidden p-0 text-center">
@@ -1256,7 +1316,7 @@ function Done({ d, preview }: { d: { ref: string; email: string; total: number; 
           <p className="mt-2 text-sm text-ink-mute">Please take a screenshot of this page.</p>
           <ul className="mx-auto mt-8 max-w-lg space-y-3 text-left text-[15px] text-ink-soft">
             <li className="flex gap-3"><Mail size={18} className="mt-0.5 shrink-0 text-brick-500" /> An e-mail is on its way to <b className="break-all text-ink">{d.email}</b>. Check the spam folder too.</li>
-            <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{inr(d.total)}</b> in the bank. Then your receipt and ID card come by e-mail.</li>
+            <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{d.amount ? rupees(d.amount) : inr(d.total)}</b> in the bank{d.amount ? ' the next day' : ''}. Then your receipt and ID card come by e-mail.</li>
             <li className="flex gap-3"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brick-500" /> <span>Your ID card (and your guests’ cards) has a QR code. Show it on your phone at the gate, with the screen brightness up, or print it. <b className="text-ink">Both count as your real ID card.</b> A printed card may also be given at the registration desk.</span></li>
           </ul>
           {preview && <p className="mt-8 rounded-2xl bg-marigold-200/50 p-3 text-sm text-ink-soft">Preview only: nothing was sent from this page.</p>}

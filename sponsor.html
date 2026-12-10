@@ -135,8 +135,8 @@
   <div class="sec-head"><p class="kick">How to sponsor</p><h2 class="big">Two ways to pay</h2><p class="sub">Paying online is the best way. It is quick, safe, and the money comes straight to the reunion bank account.</p></div>
   <h3 class="way"><span class="best">Best</span>Way 1 · Pay online</h3>
   <ol class="steps">
-   <li><span>1</span><b>Pay</b><p>Send the amount to the reunion bank account above (NEFT, RTGS, IMPS, UPI, or a cheque / DD).</p></li>
-   <li><span>2</span><b>Fill the form</b><p>Give the Transaction ID (UTR) and attach the payment screenshot.</p></li>
+   <li><span>1</span><b>Fill the form</b><p>Tick what you want to book and give your details.</p></li>
+   <li><span>2</span><b>Scan and pay</b><p>Press Submit. A QR code with your exact amount appears. Scan it with any UPI app and enter your PIN. Or pay by NEFT / RTGS / cheque first and give the Transaction ID.</p></li>
    <li><span>3</span><b>Get your receipt</b><p>The receipt comes by e-mail after the amount is credited to the bank account.</p></li>
   </ol>
   <h3 class="way">Way 2 · Cash, for shops, farms and small local firms</h3>
@@ -153,7 +153,7 @@
    <details><summary>When will I get my receipt?</summary><p>After the amount is credited to the reunion bank account. We check every payment in the bank first. Then the receipt goes to the e-mail you give in the form.</p></details>
    <details><summary>Can I choose more than one item?</summary><p>Yes. Tick as many items as you like. The summary adds them up for you. Pay the total, then send one form.</p></details>
    <details><summary>The price says “Negotiable”. What do I do?</summary><p>Call or WhatsApp any member of the Organizing Committee below, or write to sponsorship@bengalvets.org. Agree on the amount, then pay and fill the form.</p></details>
-   <details><summary>Why do you need the Transaction ID and a screenshot?</summary><p>They help us match your payment in the bank quickly. Both are required.</p></details>
+   <details><summary>Do I need a Transaction ID or a screenshot?</summary><p>Not if you pay with the QR shown after Submit. Each payment gets a unique amount with a few paise, so we find it in the bank by ourselves. If you paid before filling the form (NEFT, cheque, or the old bank QR), then please give the Transaction ID. A screenshot helps but is not required.</p></details>
    <details><summary>Can I pay by cheque or DD?</summary><p>Yes. Make an A/c payee cheque or DD in favour of “Veterinary Reunion”, payable at Kolkata. Write the cheque or DD number in the Transaction ID box.</p></details>
    <details><summary>Can I pay in cash?</summary><p>Yes, if you are a shop, farm or small local firm. Give the cash to any veterinary doctor. The doctor fills the form for you and sends you a cash slip on WhatsApp. Your final receipt comes after the Treasurer gets the cash. Bigger companies are asked to pay online.</p></details>
    <details><summary>I am a veterinary doctor. I collected cash from a shop or farm. What do I do?</summary><p>Fill this form for the sponsor. In step 4 choose <b>“Cash given to a veterinary doctor”</b> and give your own details, with your council registration number if you have it. A cash slip comes to your e-mail at once, and you can send it to the sponsor on WhatsApp. Hand the cash to the Treasurer, Dr. Tapas Gupta. After the Treasurer confirms, the final receipt goes by e-mail.</p></details>
@@ -176,7 +176,7 @@
 <div class="formhead band" id="book"><div class="fh-in rv">
  <p class="kick">Sponsorship Form · Contract Form</p>
  <h2 class="big">Sponsorship &amp; advertisement form</h2>
- <p class="sub">Best way: pay online first, then fill this form. The Transaction ID and the payment screenshot are both required.<br><b>Veterinary doctors collecting cash:</b> choose “Cash given to a veterinary doctor” in step 4.</p>
+ <p class="sub">Easiest way: fill this form, press Submit, then scan the QR and pay by UPI. No Transaction ID or screenshot needed.<br><b>Veterinary doctors collecting cash:</b> choose “Cash given to a veterinary doctor” in step 4.</p>
 </div></div>
 
 <div class="main band">
@@ -220,8 +220,13 @@
   <h2><span class="step">4</span>Payment</h2>
   <p class="lead">How is the money paid?</p>
   <div class="yn route" role="radiogroup" aria-label="How is the money paid?">
-   <label class="ynb"><input type="radio" name="route" value="online" checked><span>Paid online to the reunion bank account</span></label>
+   <label class="ynb"><input type="radio" name="route" value="upi" checked><span>Pay now by UPI QR (after Submit)</span></label>
+   <label class="ynb"><input type="radio" name="route" value="online"><span>Already paid online (NEFT / RTGS / IMPS / UPI / cheque)</span></label>
    <label class="ynb"><input type="radio" name="route" value="cash"><span>Cash given to a veterinary doctor</span></label>
+  </div>
+  <div id="upiBox" class="upinote">
+   <p><b>Easiest way.</b> Press <b>Submit</b> at the end. A QR code with your exact amount then appears. Scan it with Google Pay, PhonePe, Paytm or your bank app (on the same phone: save the QR, then scan it from the gallery) and enter your UPI PIN. No transaction ID, no screenshot.</p>
+   <p class="dim">A few paise are added just for you (like ₹10,000.63), so we can find your payment in the bank. For very large amounts, NEFT may be easier: choose “Already paid online”.</p>
   </div>
   <div id="cashBox" class="cashbox" hidden>
    <p class="cashnote">For veterinary doctors who collect cash from a shop, farm or small firm. Fill this form for the sponsor, on behalf of the Organizing Committee. Give your own name, mobile and council registration number.</p>
@@ -244,18 +249,18 @@
    </div>
    <label class="check mt12" id="holdBox" hidden><input type="checkbox" id="holdOk">I have received this cash from the sponsor. I will keep it safely and hand it to the Treasurer, Dr. Tapas Gupta.</label>
   </div>
-  <div class="grid mt16">
+  <div class="grid mt16" id="amtGrid">
    <div><label for="paid"><span id="paidT">Amount paid (₹)</span> <span class="req">*</span></label><input id="paid" name="paid" type="number" min="1" step="1" inputmode="numeric" required></div>
    <div><label for="pdate"><span id="pdateT">Payment date</span> <span class="req">*</span></label><input id="pdate" name="pdate" type="date" required></div>
   </div>
   <div id="bankFields">
-   <p class="lead mt16" id="bankLead">Pay online to the bank account below first. Then give the transaction ID and attach the screenshot. Both are required.</p>
+   <p class="lead mt16" id="bankLead">Pay online to the bank account below first. Then give the transaction ID (UTR). A screenshot helps but is not required.</p>
    <dl class="bank" id="bank"></dl>
    <div class="grid mt16">
     <div><label for="mode">Payment mode <span class="req">*</span></label><select id="mode" name="mode" required><option value="">Choose</option><option>NEFT</option><option>RTGS</option><option>IMPS</option><option>UPI</option><option>Cash deposited in bank</option><option>Cheque / DD deposited in bank</option></select></div>
     <div><label for="utr">Transaction ID / UTR / cheque no. <span class="req">*</span></label><input id="utr" name="utr" required minlength="6"></div>
    </div>
-   <label for="shot" class="mt16">Payment screenshot or bank slip <span class="req">*</span></label>
+   <label for="shot" class="mt16">Payment screenshot or bank slip <span class="hint">(needed for cash; optional for online)</span></label>
    <div class="drop" id="drop">Tap to attach the screenshot (JPG, PNG or PDF, up to 5 MB)</div>
    <input id="shot" type="file" accept=".jpg,.jpeg,.png,.pdf" hidden>
   </div>
