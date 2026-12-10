@@ -257,3 +257,17 @@ input[readonly]{background:var(--soft);color:var(--mute)}
 #how .way{font:700 19px Fraunces,Georgia,serif;margin:22px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #how .way .best{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#1f7a3d;color:#fff;border-radius:999px;padding:4px 10px}
 #how .steps.cash li span{background:var(--line);color:inherit}
+
+/* one-tap UPI (10.12.2026) */
+.upinote{margin-top:14px;padding:14px 16px;border-radius:14px;background:#fff8e6;border:1.5px solid #e1951a}
+.upinote p{margin:0 0 6px}.upinote .dim{font-size:13px;margin:0}
+.paybox{margin:22px auto 6px;max-width:460px;text-align:center;background:#1c1511;color:#faf4e8;border-radius:22px;padding:24px 20px;box-shadow:0 24px 50px -20px rgba(0,0,0,.45)}
+.paybox .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#f7c65e;margin:0}
+.paybox .amt{font:600 46px Fraunces,Georgia,serif;margin:8px 0 4px;letter-spacing:-.01em}
+.paybox .why{font-size:13px;color:#e9dbc0;opacity:.8;margin:0 0 16px}
+.paybox .pay{display:block;background:#efab2c;color:#140e0b;font:800 19px Manrope,sans-serif;padding:16px;border-radius:16px;text-decoration:none;transition:transform .15s}
+.paybox .pay:hover{transform:translateY(-2px)}.paybox .pay:active{transform:scale(.98)}
+.paybox .apps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.paybox .apps a{border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px;color:#faf4e8;text-decoration:none;font-weight:600;font-size:14px}
+.paybox .qr{background:#fff;border-radius:16px;padding:10px;display:inline-block;margin-top:6px}
+.paybox .safe{font-size:12px;color:#e9dbc0;opacity:.75;margin:14px 0 0}

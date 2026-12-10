@@ -1,10 +1,18 @@
 // @ts-nocheck
 import './sponsor.css';
+import { upiLink, rupees, platform, qrSvg, APPS } from './upi';
 
 /* 54th Reunion sponsorship booking page. Posts to the Google Apps Script web app (Sheet + Drive + Gmail). */
 /* eslint-disable */
 /* Paste the Apps Script web app URL here after setup. Empty = preview mode (nothing is sent). */
-const ENDPOINT: string = "https://script.google.com/macros/s/AKfycbwznxhb23gWo1JmniF6vGpmwtQ_vmdiSsIKYOVWqp5MPLUAGM4x06GWrodNeHl1QTWWxA/exec";
+/* Test copies (e.g. *.pages.dev branch previews) never send, unless opened with ?live=1. */
+const ENDPOINT: string = (location.hostname.endsWith("bengalvets.org")||new URLSearchParams(location.search).has("live"))?"https://script.google.com/macros/s/AKfycbwznxhb23gWo1JmniF6vGpmwtQ_vmdiSsIKYOVWqp5MPLUAGM4x06GWrodNeHl1QTWWxA/exec":"";
+/* One-tap UPI pay box (plain HTML) */
+const payBox=(amount,ref)=>{const os=platform(),note="54th Reunion "+ref;
+ return `<div class="paybox"><p class="k">Pay to VETERINARY RE UNION · Union Bank</p><p class="amt">${rupees(amount)}</p><p class="why">Please do not change the amount. The paise tell us the money is yours.</p>
+ ${os==="desktop"?`<div class="qr">${qrSvg(upiLink(amount,note,"any","desktop"))}</div><p class="why" style="margin-top:8px">Scan with any UPI app on your phone</p>`
+ :`<a class="pay" href="${upiLink(amount,note,"any",os)}">Pay ${rupees(amount)} now</a><p class="why" style="margin:12px 0 0">Or open a different app</p><div class="apps">${APPS.map(a=>`<a href="${upiLink(amount,note,a.id,os)}">${a.name}</a>`).join("")}</div>`}
+ <p class="safe">You only enter your UPI PIN in your own app. We never ask for OTP, PIN or card number.</p></div>`;};
 const BANK = [["Account name","Veterinary Reunion"],["Account no.","774802010010527"],["Bank","Union Bank of India, Belgachia branch"],["IFSC","UBIN0577481"]];
 const ITEMS = [
  {id:"back",t:"Back cover",d:"Souvenir, full page, colour",p:0},
@@ -59,13 +67,13 @@ $("pdate").max=new Date().toISOString().slice(0,10);
 const linkWa=(ph,wa,same)=>{const sync=()=>{$(wa).readOnly=$(same).checked;if($(same).checked)$(wa).value=$(ph).value;};$(ph).addEventListener("input",sync);$(same).addEventListener("change",()=>{sync();if(!$(same).checked)$(wa).focus();});sync();};
 linkWa("phone","wa","waSame");linkWa("cPhone","cWa","cWaSame");
 /* Step 4: online payment, or cash given to a veterinary doctor (collector) */
-const route=()=>(document.querySelector("input[name=route]:checked")||{}).value||"online";
+const route=()=>(document.querySelector("input[name=route]:checked")||{}).value||"upi";
 const cashHow=()=>(document.querySelector("input[name=cashHow]:checked")||{}).value||"";
 const AGREE_ON="We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.";
 const AGREE_CASH="I confirm these details are true. I am a veterinary doctor and I collected this money for the 54th Reunion Organizing Committee.";
-const setRoute=()=>{const cash=route()==="cash",how=cashHow();
- $("cashBox").hidden=!cash;$("holdBox").hidden=!(cash&&how==="held");
- $("bankFields").hidden=cash&&how!=="deposited";
+const setRoute=()=>{const cash=route()==="cash",how=cashHow(),upi=route()==="upi";
+ $("cashBox").hidden=!cash;$("holdBox").hidden=!(cash&&how==="held");$("upiBox").hidden=!upi;$("amtGrid").hidden=upi;
+ $("bankFields").hidden=upi||(cash&&how!=="deposited");$("paid").required=!upi;$("pdate").required=!upi;
  $("paidT").textContent=cash?"Cash amount received (₹)":"Amount paid (₹)";
  $("pdateT").textContent=cash?"Date the cash was received":"Payment date";
  $("bankLead").textContent=cash?"Give the deposit details and attach the bank slip or screenshot.":"Pay online to the bank account below first. Then give the transaction ID and attach the screenshot. Both are required.";
@@ -113,8 +121,8 @@ $("drop").addEventListener("click",()=>$("shot").click());
 $("shot").addEventListener("change",()=>{const f=$("shot").files[0];const d=$("drop");if(!f)return;if(f.size>5*1024*1024){d.textContent="File is over 5 MB. Please attach a smaller one.";d.classList.remove("has");$("shot").value="";return;}d.textContent="Attached: "+f.name;d.classList.add("has");});
 $("f").addEventListener("submit",async e=>{
  e.preventDefault();$("err").textContent="";
- const cash=route()==="cash",how=cashHow(),held=cash&&how==="held",needBank=!cash||how==="deposited";
- const need=["org","person","phone","wa","addr","paid","pdate"];if(!cash)need.push("email");if(needBank)need.push("mode","utr");
+ const cash=route()==="cash",how=cashHow(),held=cash&&how==="held",upi=route()==="upi",needBank=!upi&&(!cash||how==="deposited");
+ const need=upi?["org","person","phone","wa","addr"]:["org","person","phone","wa","addr","paid","pdate"];if(!cash)need.push("email");if(needBank)need.push("mode","utr");
  if(cash)need.push("cFirst","cLast","cPhone","cWa","cEmail");let bad=[];
  const lbl=el=>(el.previousElementSibling?.textContent||el.id).replace("*","").trim();
  ["phone","wa","cPhone","cWa","email","cEmail","mode","utr","cFirst","cLast"].forEach(id=>$(id).classList.remove("bad"));
@@ -132,12 +140,13 @@ $("f").addEventListener("submit",async e=>{
  if(!$("agree").checked||!$("agree2").checked)bad.push("both confirm boxes");
  if(bad.length){$("err").textContent="Please fill: "+bad.join(", ")+".";return;}
  const ref="BVR54-SP-"+Date.now().toString(36).toUpperCase().slice(-6);
- const data={ref,submitted:new Date().toISOString(),route:cash?"cash":"online",cashHow:cash?how:""};["org","person","phone","wa","email","addr","paid","pdate","mode","utr","kind","desig","gst","pan","matter","about"].forEach(id=>data[id]=$(id).value.trim());
+ const data={ref,submitted:new Date().toISOString(),route:upi?"upi":cash?"cash":"online",cashHow:cash?how:""};["org","person","phone","wa","email","addr","paid","pdate","mode","utr","kind","desig","gst","pan","matter","about"].forEach(id=>data[id]=$(id).value.trim());
  data.phone=mob10(data.phone)||data.phone;data.wa=mob10(data.wa)||data.wa;
  if(held){data.mode="Cash";data.utr="";}
  if(cash)data.collector={hon:$("cHon").value,first:$("cFirst").value.trim(),mid:$("cMid").value.trim(),last:$("cLast").value.trim(),phone:mob10($("cPhone").value),wa:mob10($("cWa").value),email:$("cEmail").value.trim(),reg:$("cReg").value.trim(),district:$("cDist").value};
  data.reps=ra==="yes"?reps.map(r=>r.name+" ("+r.mobile+")").join(", "):"No";
  data.items=chosen();data.total=data.items.reduce((s,x)=>s+x.amount,0);
+ if(upi){if(!(data.total>0)){$("err").textContent="Please tick at least one item with a price, or choose “Already paid online”.";return;}data.paid=String(data.total);data.pdate="";data.mode="";data.utr="";}
  const btn=e.submitter||document.querySelector(".btn");btn.disabled=true;btn.textContent="Sending…";
  try{
   if(needBank)data.screenshot=await toB64($("shot").files[0]);
@@ -158,6 +167,9 @@ $("f").addEventListener("submit",async e=>{
    ${res.mailed===false?`<p class="warn">The entry is saved, but the e-mail could not go out today. Use the WhatsApp button or the slip link below. The committee will send the e-mail later.</p>`:`<p>A ${held?"cash slip":"note"} has gone by e-mail to <b>${esc(data.collector.email)}</b>${data.email?" and <b>"+esc(data.email)+"</b>":""}.</p>`}
    <div class="acts"><a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">Send slip to the sponsor on WhatsApp</a><a class="btn soft" href="${esc(slip)}" target="_blank" rel="noopener">Open the slip</a></div>
    <p class="warn">${held?"Please hand the cash to the Treasurer, Dr. Tapas Gupta (94748 69425). After the Treasurer confirms, the final receipt goes by e-mail by itself.":"We will check the deposit in the bank account. Then the final receipt goes by e-mail."}</p>`;}
+  else if(upi){const amt=Number(res.amount)||(ENDPOINT?0:data.total+0.63);
+   body=amt?`<h2>Form saved. Last step: pay now.</h2><p>Your reference number</p><div class="ref">${esc(res.ref||ref)}</div>${payBox(amt,res.ref||ref)}<p>Tap the button, enter your UPI PIN, and you are done. We find the payment in the bank the next day and send the receipt to <b>${esc(data.email)}</b>. The Pay button is in that e-mail too.</p>${res.mailed===false?'<p class="warn">Your form is saved. The e-mail could not go out today; it will come later.</p>':""}`
+   :`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>Please pay ${inr(data.total)} to the bank account shown above, and e-mail the Transaction ID to sponsorship@bengalvets.org.</p>`;}
   else body=`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${res.mailed===false?'<p class="warn">Your form is saved. The confirmation e-mail could not go out today; it will come later.</p>':""}`;
   $("f").innerHTML=`<section class="card done">${body}${repMsg}${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
   window.scrollTo({top:0,behavior:"smooth"});

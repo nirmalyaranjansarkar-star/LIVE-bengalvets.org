@@ -1168,7 +1168,7 @@ function Register() {
       <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-sand-50/90 px-4 py-3 backdrop-blur-md transition-transform duration-500 lg:hidden ${bar ? 'translate-y-0' : 'translate-y-full'}`} style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }} aria-hidden={!bar}>
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <div><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-mute">Total to pay</p><p className="font-display text-2xl leading-none">{inr(total)}</p></div>
-          <a href="#s6" className="btn-marigold !px-5 !py-3 text-sm">Pay & finish</a>
+          <a href="#s8" className="btn-marigold !px-5 !py-3 text-sm">Finish & pay</a>
         </div>
       </div>
 
