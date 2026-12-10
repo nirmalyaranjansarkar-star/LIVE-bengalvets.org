@@ -27,7 +27,7 @@ export function UpiQR({ text, className }: { text: string; className?: string })
 
 const T = {
   en: {
-    to: 'Paying to', exact: 'Please do not change the amount. The small paise part tells us it is you.',
+    to: 'Paying to', exact: 'Please pay this exact amount. The few extra paise (less than ₹1) are not a fee: they make your amount different from everyone else’s, so we find your payment in the bank without a transaction ID or screenshot.',
     phoneTitle: 'Pay from this phone', pcTitle: 'Scan with your phone',
     steps: ['Take a screenshot of this QR code (or tap “Save QR”).', 'Open Google Pay, PhonePe, Paytm or your bank app. Tap “Scan QR”.', 'Tap the photo / gallery icon and choose the screenshot.', 'The amount is filled in. Enter your UPI PIN. Done!'],
     pcSteps: ['Open Google Pay, PhonePe, Paytm or your bank app on your phone.', 'Tap “Scan QR” and scan this code.', 'The amount is filled in. Enter your UPI PIN. Done!'],
@@ -39,7 +39,7 @@ const T = {
     bank: [['Account name', 'VETERINARY RE UNION'], ['Account no.', '774802010010527'], ['IFSC', 'UBIN0577481'], ['Bank', 'Union Bank of India, Belgachia']],
   },
   bn: {
-    to: 'টাকা যাবে', exact: 'টাকার অঙ্কটা বদলিও না। শেষের পয়সাটুকু দেখেই আমরা বুঝব টাকাটা তোমার।',
+    to: 'টাকা যাবে', exact: 'ঠিক এই অঙ্কটাই পাঠাও। শেষের কয়েক পয়সা (₹১-এর কম) কোনো চার্জ নয়: এতে তোমার অঙ্কটা সবার থেকে আলাদা হয়, তাই ট্রানজ্যাকশন আইডি বা স্ক্রিনশট ছাড়াই ব্যাংকে তোমার টাকাটা খুঁজে পাই।',
     phoneTitle: 'এই ফোন থেকেই টাকা দাও', pcTitle: 'ফোন দিয়ে স্ক্যান করো',
     steps: ['এই QR কোডের একটা স্ক্রিনশট নাও (বা “QR সেভ করো” চাপো)।', 'Google Pay, PhonePe, Paytm বা ব্যাংকের অ্যাপ খোলো। “Scan QR” চাপো।', 'ছবি / গ্যালারির চিহ্নে চাপো, স্ক্রিনশটটা বেছে নাও।', 'অঙ্ক নিজেই বসে যাবে। UPI PIN দাও। ব্যস!'],
     pcSteps: ['ফোনে Google Pay, PhonePe, Paytm বা ব্যাংকের অ্যাপ খোলো।', '“Scan QR” চেপে এই কোডটা স্ক্যান করো।', 'অঙ্ক নিজেই বসে যাবে। UPI PIN দাও। ব্যস!'],

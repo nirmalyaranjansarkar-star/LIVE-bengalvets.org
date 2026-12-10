@@ -11,7 +11,7 @@ const ENDPOINT: string = (location.hostname.endsWith("bengalvets.org")||new URLS
 const payBox=(amount,ref)=>{const os=platform(),note="54th Reunion "+ref,link=upiLink(amount,note,"any","desktop"),phone=os!=="desktop";
  const steps=phone?["Press <b>Save QR</b> below (or take a screenshot).","Open Google Pay, PhonePe, Paytm or your bank app.","Tap <b>Scan QR</b>, then the <b>gallery / photo</b> icon, and pick the saved QR.","Check the amount, enter your UPI PIN. Done."]
   :["Open Google Pay, PhonePe, Paytm or your bank app on your phone.","Tap <b>Scan QR</b> and scan this code.","Check the amount, enter your UPI PIN. Done."];
- return `<div class="paybox"><p class="k">Pay to VETERINARY RE UNION · Union Bank</p><p class="amt">${rupees(amount)}</p><p class="why">Please do not change the amount. The paise tell us the money is yours.</p>
+ return `<div class="paybox"><p class="k">Pay to VETERINARY RE UNION · Union Bank</p><p class="amt">${rupees(amount)}</p><p class="why">Please pay this exact amount. The few extra paise (less than ₹1) are not a fee: they make your amount different from everyone else’s, so we find your payment in the bank without a transaction ID or screenshot.</p>
  <div class="qr">${qrSvg(link)}</div>
  ${phone?`<button type="button" class="pay" data-saveqr="${amount}">Save QR to your phone</button>`:""}
  <ol class="steps">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>
