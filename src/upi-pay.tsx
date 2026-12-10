@@ -70,11 +70,11 @@ const T = {
     to: 'Paying to', copied: 'Copied', copyAmt: 'Copy amount', copyId: 'Copy UPI ID',
   },
   bn: {
-    pay: 'পেমেন্ট করুন', now: '', other: 'অন্য অ্যাপ দিয়ে খুলুন', scan: 'যেকোনো UPI অ্যাপ দিয়ে স্ক্যান করুন',
-    showQr: 'QR কোড দেখান', hideQr: 'QR কোড লুকান',
-    exact: 'টাকার অঙ্কটা বদলাবেন না। শেষের পয়সাটুকু দেখেই আমরা বুঝব টাকাটা আপনার।',
-    safe: 'UPI PIN শুধু নিজের অ্যাপে দেবেন। আমরা কখনো OTP, PIN বা কার্ড নম্বর চাই না।',
-    to: 'টাকা যাবে', copied: 'কপি হয়েছে', copyAmt: 'অঙ্ক কপি করুন', copyId: 'UPI ID কপি করুন',
+    pay: 'পেমেন্ট করো', now: '', other: 'অন্য অ্যাপ দিয়ে খোলো', scan: 'যেকোনো UPI অ্যাপ দিয়ে স্ক্যান করো',
+    showQr: 'QR কোড দেখাও', hideQr: 'QR কোড লুকাও',
+    exact: 'টাকার অঙ্কটা বদলিও না। শেষের পয়সাটুকু দেখেই আমরা বুঝব টাকাটা তোমার।',
+    safe: 'UPI PIN শুধু নিজের অ্যাপে দেবে। আমরা কখনো OTP, PIN বা কার্ড নম্বর চাই না।',
+    to: 'টাকা যাবে', copied: 'কপি হয়েছে', copyAmt: 'অঙ্ক কপি করো', copyId: 'UPI ID কপি করো',
   },
 };
 
@@ -104,7 +104,7 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
       {os !== 'desktop' && (
         <motion.button type="button" whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }} onClick={() => open('any')}
           className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-marigold-400 px-6 py-4 text-lg font-bold text-kohl-950 shadow-lg shadow-marigold-500/20">
-          <Smartphone size={20} /> {t.pay} {rupees(amount)} {t.now}
+          <Smartphone size={20} /> {lang === 'bn' ? <>{rupees(amount)} {t.pay}</> : <>{t.pay} {rupees(amount)} {t.now}</>}
         </motion.button>
       )}
 
