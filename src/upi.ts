@@ -21,7 +21,7 @@ export const rupees = (n: number) => {
 };
 
 const query = (amount: number, note: string) =>
-  `pa=${encodeURIComponent(UPI_VPA)}&pn=${encodeURIComponent(UPI_NAME)}&am=${am(amount)}&cu=INR&tn=${encodeURIComponent(note.slice(0, 50))}`;
+  `pa=${UPI_VPA}&pn=${encodeURIComponent(UPI_NAME)}&am=${am(amount)}&cu=INR&tn=${encodeURIComponent(note.slice(0, 50))}`;
 
 export const platform = (): 'android' | 'ios' | 'desktop' => {
   const ua = navigator.userAgent || '';
