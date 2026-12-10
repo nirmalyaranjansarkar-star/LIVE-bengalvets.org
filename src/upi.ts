@@ -48,3 +48,17 @@ export function qrSvg(text: string, px = 224): string {
   q.data.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x} ${y}h1v1h-1z`; }));
   return `<svg viewBox="0 0 ${q.size} ${q.size}" width="${px}" height="${px}" role="img" aria-label="UPI QR code" shape-rendering="crispEdges"><rect width="${q.size}" height="${q.size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
+
+/** QR as a PNG data URL (to save into the phone's gallery, then "scan from gallery" in the UPI app). */
+export function qrPng(text: string, px = 720, caption = ''): string {
+  const q = encode(text, { ecc: 'M', border: 3 });
+  const cell = Math.floor(px / q.size), side = cell * q.size, capH = caption ? Math.round(cell * 5) : 0;
+  const c = document.createElement('canvas');
+  c.width = side; c.height = side + capH;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#000';
+  q.data.forEach((row, y) => row.forEach((on, x) => { if (on) g.fillRect(x * cell, y * cell, cell, cell); }));
+  if (caption) { g.font = `bold ${Math.round(cell * 2.2)}px sans-serif`; g.textAlign = 'center'; g.fillText(caption, side / 2, side + capH * 0.55); }
+  return c.toDataURL('image/png');
+}

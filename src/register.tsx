@@ -505,7 +505,7 @@ function About() {
             <li className="flex justify-between gap-4"><span className="text-sand-200/85">Children below 10 years</span><b className="text-marigold-300">Free</b></li>
             <li className="flex justify-between gap-4"><span className="text-sand-200/85">Driver</span><b>{inr(DRIVER_FEE)} each</b></li>
           </ul>
-          <p className="mt-6 text-xs leading-relaxed text-sand-200/60">The form adds it all up for you. Fill the form first, then pay in one tap by UPI.</p>
+          <p className="mt-6 text-xs leading-relaxed text-sand-200/60">The form adds it all up for you. Fill the form first, then pay by scanning a UPI QR code.</p>
         </motion.div>
 
         {strip.map((p, i) => (
@@ -521,7 +521,7 @@ function About() {
         <ol className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-4">
           {[
             ['Fill', 'Fill this form with your two photos.'],
-            ['Pay in one tap', 'Press Submit, then Pay. Your UPI app opens with the amount filled in. Just enter your PIN.'],
+            ['Pay by QR', 'Press Submit. A QR code with your amount appears. Scan it in any UPI app and enter your PIN.'],
             ['Get e-mail', 'You get an e-mail at once with your registration number.'],
             ['Receipt & ID card', 'After the money is checked in the bank, the receipt and your ID card (with QR code) come by e-mail. Show the card on your phone or print it.'],
           ].map(([t, d], i) => (
@@ -544,11 +544,11 @@ function KeepReady({ bn }: { bn: boolean }) {
   const items = bn ? [
     ['আইডি কার্ডের ছবি', 'পাসপোর্টের মতো সাধারণ ছবি, সামনে থেকে তোলা। তোমার নিজের, আর পরিবারের সদস্য বা অতিথি এলে তাঁদেরও।'],
     ['মেমেন্টোর ছবি', 'তোমার নিজের সবচেয়ে সুন্দর ছবি, হাসিমুখে হলে আরও ভালো। এই ছবি মেমেন্টোতে ছাপা হবে, সবাই দেখবে।'],
-    ['UPI অ্যাপ আছে এমন ফোন', 'টাকা দেবে একদম শেষে, এক ট্যাপে (Google Pay, PhonePe, Paytm…)। স্ক্রিনশট বা ট্রানজ্যাকশন আইডি লাগবে না।'],
+    ['UPI অ্যাপ আছে এমন ফোন', 'টাকা দেবে একদম শেষে, QR কোড স্ক্যান করে (Google Pay, PhonePe, Paytm…)। ট্রানজ্যাকশন আইডি বা পেমেন্টের স্ক্রিনশট জমা দিতে হবে না।'],
   ] : [
     ['ID card photo', 'A plain, passport-type photo, front view. For you, and for your family members or guests if they are coming.'],
     ['Memento photo', 'Your own best photo, smiling if you can. It will be printed on your memento for everyone to see.'],
-    ['A phone with a UPI app', 'You pay at the very end in one tap (Google Pay, PhonePe, Paytm…). No screenshot, no transaction ID.'],
+    ['A phone with a UPI app', 'You pay at the very end by scanning a QR code (Google Pay, PhonePe, Paytm…). No transaction ID or payment screenshot to send.'],
   ];
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease }}
@@ -1012,8 +1012,8 @@ function Register() {
             {/* 6. payment (10.12.2026: one-tap UPI after Submit; proof only for people who already paid) */}
             <Step id="s6" n={6} title={bn ? 'পেমেন্ট' : 'Payment'} done={stepDone('s6')} lead={f.paidAlready
               ? <>Write the details of the money you already sent and attach the screenshot.</>
-              : bn ? <>টাকা দেবে একদম শেষে, এক ট্যাপে। <b className="text-ink">Submit</b> চাপার পরে একটা <b className="text-ink">Pay</b> বোতাম আসবে। সেটা চাপলে তোমার UPI অ্যাপ (Google Pay, PhonePe, Paytm…) টাকার অঙ্ক বসিয়ে খুলে যাবে। শুধু PIN দাও। স্ক্রিনশট বা ট্রানজ্যাকশন আইডি লাগবে না।</>
-              : <>You pay at the very end, in one tap. After you press <b className="text-ink">Submit</b>, a <b className="text-ink">Pay</b> button opens your UPI app (Google Pay, PhonePe, Paytm…) with the amount filled in. Just enter your PIN. No screenshot, no transaction ID.</>}>
+              : bn ? <>টাকা দেবে একদম শেষে। <b className="text-ink">Submit</b> চাপার পরে তোমার নিজের অঙ্কের একটা <b className="text-ink">QR কোড</b> আসবে। যেকোনো UPI অ্যাপে (Google Pay, PhonePe, Paytm…) স্ক্যান করো, অঙ্ক নিজেই বসে যাবে। শুধু PIN দাও। ট্রানজ্যাকশন আইডি বা পেমেন্টের স্ক্রিনশট জমা দিতে হবে না।</>
+              : <>You pay at the very end. After you press <b className="text-ink">Submit</b>, a <b className="text-ink">QR code</b> with your own amount appears. Scan it with any UPI app (Google Pay, PhonePe, Paytm…) and the amount is filled in. Just enter your PIN. No transaction ID or payment screenshot to send.</>}>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div className="rounded-[24px] border border-ink/10 bg-white/60 p-6">
                   <p className="text-[11px] font-semibold uppercase tracking-kicker text-brick-500">Amount to pay</p>
@@ -1040,11 +1040,11 @@ function Register() {
                     <ol className="mt-3 space-y-3 text-sm leading-relaxed text-sand-200/90">
                       {(bn ? [
                         'নিচে Submit চাপো।',
-                        'Pay বোতাম চাপো। UPI অ্যাপ টাকার অঙ্ক বসিয়ে খুলবে।',
+                        'তোমার অঙ্কের QR কোড আসবে। UPI অ্যাপে স্ক্যান করো (এই ফোনেই হলে স্ক্রিনশট নিয়ে গ্যালারি থেকে)।',
                         'UPI PIN দাও। ব্যস! পরের দিন ব্যাংকে মিলিয়ে রসিদ আর আইডি কার্ড ই-মেলে যাবে।',
                       ] : [
                         'Press Submit at the bottom.',
-                        'Tap Pay. Your UPI app opens with the amount filled in.',
+                        'A QR code with your amount appears. Scan it in your UPI app (on the same phone: screenshot it, then scan from gallery).',
                         'Enter your UPI PIN. That’s all. We match it in the bank the next day and e-mail your receipt and ID card.',
                       ]).map((t, i) => (
                         <li key={i} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-marigold-400 text-xs font-bold text-kohl-900">{i + 1}</span><span className={bn ? 'font-bn' : ''}>{t}</span></li>
@@ -1291,13 +1291,13 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="mx-auto max-w-xl">
         <p className="flex items-center gap-2 text-sm font-semibold text-[#2f6b3a]"><CheckCircle2 size={18} /> {bn ? 'তোমার ফর্ম জমা হয়েছে' : 'Your form is saved'} · <span className="font-mono">{d.ref}</span></p>
         <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">{bn ? 'শেষ ধাপ: টাকা দাও' : 'Last step: pay now'}</h2>
-        <p className="mt-3 text-base leading-relaxed text-ink-soft">{bn ? 'নিচের বোতাম চাপো। তোমার UPI অ্যাপ অঙ্ক বসিয়ে খুলবে। শুধু PIN দাও, তারপর এই পাতায় ফিরে এসো।' : 'Tap the button below. Your UPI app opens with the amount filled in. Enter your PIN, then come back to this page.'}</p>
+        <p className="mt-3 text-base leading-relaxed text-ink-soft">{bn ? 'নিচের QR কোডটা যেকোনো UPI অ্যাপে স্ক্যান করো। অঙ্ক নিজেই বসে যাবে। PIN দাও, তারপর এই পাতায় ফিরে এসো।' : 'Scan the QR code below with any UPI app. The amount is filled in. Enter your PIN, then come back to this page.'}</p>
         <div className="mt-6"><PayBox amount={d.amount} note={`54th Reunion ${d.ref}`} lang={bn ? 'bn' : 'en'} onOpen={() => setOpened(true)} /></div>
         <motion.button type="button" {...tap} onClick={() => { store.set(key, '1'); setPaid(true); smoothTo(document.getElementById('form')!, -120); }}
           className={`mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border-2 px-6 py-4 text-base font-bold transition ${opened ? 'border-[#2f6b3a] bg-[#2f6b3a] text-white' : 'border-ink/15 bg-white text-ink'}`}>
           <Check size={18} /> {bn ? `আমি ${rupees(d.amount)} দিয়েছি` : `I have paid ${rupees(d.amount)}`}
         </motion.button>
-        <p className="mt-4 text-center text-sm text-ink-mute">{bn ? <>পরে দেবে? Pay বোতাম তোমার ই-মেলেও আছে (<b className="break-all">{d.email}</b>)।</> : <>Pay later? The Pay button is also in your e-mail (<b className="break-all">{d.email}</b>).</>}</p>
+        <p className="mt-4 text-center text-sm text-ink-mute">{bn ? <>পরে দেবে? টাকা দেওয়ার লিংক তোমার ই-মেলেও আছে (<b className="break-all">{d.email}</b>)।</> : <>Pay later? The payment link is also in your e-mail (<b className="break-all">{d.email}</b>).</>}</p>
         {preview && <p className="mt-6 rounded-2xl bg-marigold-200/50 p-3 text-sm text-ink-soft">Preview only: nothing was sent from this page.</p>}
       </motion.div>
     </section>

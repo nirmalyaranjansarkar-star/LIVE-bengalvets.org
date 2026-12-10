@@ -2,23 +2,25 @@ import React, { useEffect, useMemo, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { MotionConfig, motion } from 'framer-motion';
 import { CheckCircle2, XCircle, Copy, Check } from 'lucide-react';
-import { PayBox, UpiQR, upiLink, rupees, platform, type UpiApp } from './upi-pay';
+import { PayBox, UpiQR, upiLink, rupees, platform, UPI_VPA, UPI_NAME } from './upi-pay';
+import { qrPng, am } from './upi';
 import './index.css';
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const params = new URLSearchParams(window.location.search);
 
 /* ───── ₹1 test (only with ?test=1): one small payment per app ───── */
-type Test = { id: string; app: UpiApp | 'qr'; label: string; amount: number; how: string };
+/* Round 1 (10.12): tap-to-pay links were blocked by GPay/PhonePe/Amazon Pay; scanning the QR from a 2nd device worked.
+   Round 2: the same phone. Save the QR (or screenshot), then scan it from the gallery inside the app. */
+type Test = { id: string; app: string; label: string; amount: number; how: string; kind: 'gallery' | 'hand' };
 const TESTS: Test[] = [
-  { id: 't1', app: 'gpay', label: 'Google Pay', amount: 1.01, how: 'Opens Google Pay straight away.' },
-  { id: 't2', app: 'phonepe', label: 'PhonePe', amount: 1.02, how: 'Opens PhonePe straight away.' },
-  { id: 't3', app: 'paytm', label: 'Paytm', amount: 1.03, how: 'Opens Paytm straight away.' },
-  { id: 't4', app: 'any', label: 'Any app (phone asks which)', amount: 1.04, how: 'This is the main "Pay now" button people will see.' },
-  { id: 't5', app: 'qr', label: 'Scan the QR code', amount: 1.05, how: 'Open this page on a computer or a 2nd phone, then scan this QR with your phone’s UPI app.' },
+  { id: 't6', app: 'Google Pay', label: 'Google Pay · scan from gallery', amount: 1.06, kind: 'gallery', how: 'Tap Save QR (or take a screenshot). Open Google Pay → Scan any QR code → gallery icon → pick the QR.' },
+  { id: 't7', app: 'PhonePe', label: 'PhonePe · scan from gallery', amount: 1.07, kind: 'gallery', how: 'Tap Save QR (or take a screenshot). Open PhonePe → Scan & Pay → gallery icon → pick the QR.' },
+  { id: 't8', app: 'Paytm', label: 'Paytm or bank app · scan from gallery', amount: 1.08, kind: 'gallery', how: 'Tap Save QR (or take a screenshot). Open Paytm (or BHIM / your bank app) → Scan → gallery → pick the QR.' },
+  { id: 't9', app: 'any', label: 'Pay by hand to the UPI ID', amount: 1.09, kind: 'hand', how: 'Copy the UPI ID, open any UPI app → Pay to UPI ID → paste → type the amount ₹1.09.' },
 ];
 type Res = Record<string, 'ok' | 'fail' | undefined>;
-const KEY = 'upi-test-results';
+const KEY = 'upi-test-results-2';
 
 function TestPage() {
   const os = useMemo(platform, []);
@@ -26,13 +28,13 @@ function TestPage() {
   const [copied, setCopied] = useState(false);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(res)); } catch { /* private mode */ } }, [res]);
   const mark = (id: string, v: 'ok' | 'fail') => setRes((r) => ({ ...r, [id]: r[id] === v ? undefined : v }));
-  const summary = 'UPI test (' + os + '):\n' + TESTS.map((t) => `${t.label} ${rupees(t.amount)}: ${res[t.id] === 'ok' ? 'PAID ✓' : res[t.id] === 'fail' ? 'DID NOT WORK ✗' : 'not tried'}`).join('\n');
+  const summary = 'UPI test round 2 (' + os + '):\n' + TESTS.map((t) => `${t.label} ${rupees(t.amount)}: ${res[t.id] === 'ok' ? 'PAID ✓' : res[t.id] === 'fail' ? 'DID NOT WORK ✗' : 'not tried'}`).join('\n');
   return (
     <main className="mx-auto max-w-2xl px-5 py-12 sm:py-16">
       <p className="font-mono text-xs uppercase tracking-widest text-brick-500">Test page · not public</p>
       <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">₹1 UPI test</h1>
       <p className="mt-4 text-base leading-relaxed text-ink-soft">
-        Tap each button on your phone. Each one pays a tiny different amount (₹1.01, ₹1.02 …) to the reunion account,
+        Round 2, on <b>one phone only</b>. Each test pays a tiny different amount (₹1.06 … ₹1.09) to the reunion account,
         so we can find each one in tomorrow’s bank statement. After each try, tap <b>Paid</b> or <b>Did not work</b>.
         If an app shows an error, please take a screenshot of it.
       </p>
@@ -45,11 +47,18 @@ function TestPage() {
               <p className="font-display text-2xl">{rupees(t.amount)}</p>
             </div>
             <p className="mt-1 text-sm text-ink-mute">{t.how}</p>
-            {t.app === 'qr' ? (
-              <div className="mt-4 flex justify-center"><div className="rounded-2xl border border-ink/10 bg-white p-2"><UpiQR text={upiLink(t.amount, `54th Reunion UPI test ${t.id.toUpperCase()}`, 'any', 'desktop')} className="h-52 w-52" /></div></div>
+            {t.kind === 'gallery' ? (
+              <div className="mt-4 flex flex-col items-center gap-3">
+                <div className="rounded-2xl border border-ink/10 bg-white p-2"><UpiQR text={upiLink(t.amount, `54th Reunion UPI test ${t.id.toUpperCase()}`, 'any', 'desktop')} className="h-48 w-48" /></div>
+                <motion.button type="button" whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }}
+                  onClick={() => { const l = document.createElement('a'); l.href = qrPng(upiLink(t.amount, `54th Reunion UPI test ${t.id.toUpperCase()}`, 'any', 'desktop'), 720, `${UPI_NAME} · ${rupees(t.amount)}`); l.download = `Reunion-test-${am(t.amount)}.png`; document.body.appendChild(l); l.click(); l.remove(); }}
+                  className="flex w-full items-center justify-center rounded-2xl bg-kohl-900 px-5 py-3.5 font-bold text-marigold-300">Save QR ({rupees(t.amount)})</motion.button>
+              </div>
             ) : (
-              <motion.a href={upiLink(t.amount, `54th Reunion UPI test ${t.id.toUpperCase()}`, t.app, os)} whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }}
-                className="mt-4 flex w-full items-center justify-center rounded-2xl bg-kohl-900 px-5 py-3.5 font-bold text-marigold-300">Pay {rupees(t.amount)} with {t.label.split(' (')[0]}</motion.a>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => navigator.clipboard?.writeText(UPI_VPA)} className="rounded-2xl bg-kohl-900 px-3 py-3 text-sm font-bold text-marigold-300">Copy UPI ID</button>
+                <button type="button" onClick={() => navigator.clipboard?.writeText(am(t.amount))} className="rounded-2xl bg-kohl-900 px-3 py-3 text-sm font-bold text-marigold-300">Copy {rupees(t.amount)}</button>
+              </div>
             )}
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" onClick={() => mark(t.id, 'ok')} className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${res[t.id] === 'ok' ? 'border-green-700 bg-green-700 text-white' : 'border-ink/15 bg-white'}`}><CheckCircle2 size={16} /> Paid</button>

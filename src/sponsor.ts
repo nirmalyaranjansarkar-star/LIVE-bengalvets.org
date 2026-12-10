@@ -1,18 +1,26 @@
 // @ts-nocheck
 import './sponsor.css';
-import { upiLink, rupees, platform, qrSvg, APPS } from './upi';
+import { upiLink, rupees, platform, qrSvg, qrPng, am, UPI_VPA, UPI_NAME } from './upi';
 
 /* 54th Reunion sponsorship booking page. Posts to the Google Apps Script web app (Sheet + Drive + Gmail). */
 /* eslint-disable */
 /* Paste the Apps Script web app URL here after setup. Empty = preview mode (nothing is sent). */
 /* Test copies (e.g. *.pages.dev branch previews) never send, unless opened with ?live=1. */
 const ENDPOINT: string = (location.hostname.endsWith("bengalvets.org")||new URLSearchParams(location.search).has("live"))?"https://script.google.com/macros/s/AKfycbwznxhb23gWo1JmniF6vGpmwtQ_vmdiSsIKYOVWqp5MPLUAGM4x06GWrodNeHl1QTWWxA/exec":"";
-/* One-tap UPI pay box (plain HTML) */
-const payBox=(amount,ref)=>{const os=platform(),note="54th Reunion "+ref;
+/* UPI pay box (plain HTML): QR first. Tap-to-pay links are blocked by the apps for this (non-merchant) account; QR scan works. */
+const payBox=(amount,ref)=>{const os=platform(),note="54th Reunion "+ref,link=upiLink(amount,note,"any","desktop"),phone=os!=="desktop";
+ const steps=phone?["Press <b>Save QR</b> below (or take a screenshot).","Open Google Pay, PhonePe, Paytm or your bank app.","Tap <b>Scan QR</b>, then the <b>gallery / photo</b> icon, and pick the saved QR.","Check the amount, enter your UPI PIN. Done."]
+  :["Open Google Pay, PhonePe, Paytm or your bank app on your phone.","Tap <b>Scan QR</b> and scan this code.","Check the amount, enter your UPI PIN. Done."];
  return `<div class="paybox"><p class="k">Pay to VETERINARY RE UNION · Union Bank</p><p class="amt">${rupees(amount)}</p><p class="why">Please do not change the amount. The paise tell us the money is yours.</p>
- ${os==="desktop"?`<div class="qr">${qrSvg(upiLink(amount,note,"any","desktop"))}</div><p class="why" style="margin-top:8px">Scan with any UPI app on your phone</p>`
- :`<a class="pay" href="${upiLink(amount,note,"any",os)}">Pay ${rupees(amount)} now</a><p class="why" style="margin:12px 0 0">Or open a different app</p><div class="apps">${APPS.map(a=>`<a href="${upiLink(amount,note,a.id,os)}">${a.name}</a>`).join("")}</div>`}
+ <div class="qr">${qrSvg(link)}</div>
+ ${phone?`<button type="button" class="pay" data-saveqr="${amount}">Save QR to your phone</button>`:""}
+ <ol class="steps">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>
+ <p class="why" style="margin:14px 0 8px">Or pay by hand to the UPI ID</p>
+ <div class="apps"><a href="#" data-copy="${UPI_VPA}">Copy UPI ID</a><a href="#" data-copy="${am(amount)}">Copy amount ${rupees(amount)}</a></div>
  <p class="safe">You only enter your UPI PIN in your own app. We never ask for OTP, PIN or card number.</p></div>`;};
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-saveqr],[data-copy]");if(!t)return;e.preventDefault();
+ if(t.dataset.copy){navigator.clipboard?.writeText(t.dataset.copy).then(()=>{const o=t.textContent;t.textContent="Copied ✓";setTimeout(()=>t.textContent=o,1600);});return;}
+ const amt=Number(t.dataset.saveqr),a=document.createElement("a");a.href=qrPng(upiLink(amt,"54th Reunion","any","desktop"),720,`${UPI_NAME} · ${rupees(amt)}`);a.download=`Reunion-pay-${am(amt)}.png`;document.body.appendChild(a);a.click();a.remove();t.textContent="Saved ✓ Now scan it from the gallery";});
 const BANK = [["Account name","Veterinary Reunion"],["Account no.","774802010010527"],["Bank","Union Bank of India, Belgachia branch"],["IFSC","UBIN0577481"]];
 const ITEMS = [
  {id:"back",t:"Back cover",d:"Souvenir, full page, colour",p:0},
@@ -168,7 +176,7 @@ $("f").addEventListener("submit",async e=>{
    <div class="acts"><a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">Send slip to the sponsor on WhatsApp</a><a class="btn soft" href="${esc(slip)}" target="_blank" rel="noopener">Open the slip</a></div>
    <p class="warn">${held?"Please hand the cash to the Treasurer, Dr. Tapas Gupta (94748 69425). After the Treasurer confirms, the final receipt goes by e-mail by itself.":"We will check the deposit in the bank account. Then the final receipt goes by e-mail."}</p>`;}
   else if(upi){const amt=Number(res.amount)||(ENDPOINT?0:data.total+0.63);
-   body=amt?`<h2>Form saved. Last step: pay now.</h2><p>Your reference number</p><div class="ref">${esc(res.ref||ref)}</div>${payBox(amt,res.ref||ref)}<p>Tap the button, enter your UPI PIN, and you are done. We find the payment in the bank the next day and send the receipt to <b>${esc(data.email)}</b>. The Pay button is in that e-mail too.</p>${res.mailed===false?'<p class="warn">Your form is saved. The e-mail could not go out today; it will come later.</p>':""}`
+   body=amt?`<h2>Form saved. Last step: pay now.</h2><p>Your reference number</p><div class="ref">${esc(res.ref||ref)}</div>${payBox(amt,res.ref||ref)}<p>Scan the QR, enter your UPI PIN, and you are done. We find the payment in the bank the next day and send the receipt to <b>${esc(data.email)}</b>. A link to this QR is in that e-mail too.</p>${res.mailed===false?'<p class="warn">Your form is saved. The e-mail could not go out today; it will come later.</p>':""}`
    :`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>Please pay ${inr(data.total)} to the bank account shown above, and e-mail the Transaction ID to sponsorship@bengalvets.org.</p>`;}
   else body=`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${res.mailed===false?'<p class="warn">Your form is saved. The confirmation e-mail could not go out today; it will come later.</p>':""}`;
   $("f").innerHTML=`<section class="card done">${body}${repMsg}${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
