@@ -136,9 +136,10 @@ $("f").addEventListener("submit",async e=>{
  const need=upi?["org","person","phone","wa","addr"]:["org","person","phone","wa","addr","paid","pdate"];if(!cash)need.push("email");if(needBank)need.push("mode","utr");
  if(cash)need.push("cFirst","cLast","cPhone","cWa","cEmail");let bad=[];
  const lbl=el=>(el.previousElementSibling?.textContent||el.id).replace("*","").trim();
- ["phone","wa","cPhone","cWa","email","cEmail","mode","utr","cFirst","cLast"].forEach(id=>$(id).classList.remove("bad"));
+ ["phone","wa","cPhone","cWa","email","cEmail","mode","utr","cFirst","cLast","refPhone"].forEach(id=>$(id).classList.remove("bad"));
  need.forEach(id=>{const el=$(id);const ok=el.checkValidity()&&String(el.value).trim();el.classList.toggle("bad",!ok);if(!ok)bad.push((/^c[A-Z]/.test(id)?"collector ":"")+lbl(el).toLowerCase());});
  ["phone","wa"].concat(cash?["cPhone","cWa"]:[]).forEach(id=>{const el=$(id);if(String(el.value).trim()&&!mob10(el.value)){el.classList.add("bad");bad.push("10-digit "+(/^c[A-Z]/.test(id)?"collector ":"")+lbl(el).toLowerCase());}});
+ if($("refPhone").value.trim()&&!mob10($("refPhone").value)){$("refPhone").classList.add("bad");bad.push("10-digit mobile of the veterinarian who contacted you (or leave it blank)");}
  if(cash&&$("email").value.trim()&&!$("email").checkValidity()){$("email").classList.add("bad");bad.push("sponsor e-mail (or leave it blank)");}
  const ab=$("about");const abOk=cash||ab.value.trim().length>=20;ab.classList.toggle("bad",!abOk);if(!abOk)bad.push("about your company (a few lines)");
  if(cash&&!how)bad.push("where the cash is now");
@@ -153,6 +154,7 @@ $("f").addEventListener("submit",async e=>{
  const ref="BVR54-SP-"+Date.now().toString(36).toUpperCase().slice(-6);
  const data={ref,submitted:new Date().toISOString(),route:upi?"upi":cash?"cash":"online",cashHow:cash?how:""};["org","person","phone","wa","email","addr","paid","pdate","mode","utr","kind","desig","gst","pan","matter","about"].forEach(id=>data[id]=$(id).value.trim());
  data.phone=mob10(data.phone)||data.phone;data.wa=mob10(data.wa)||data.wa;
+ data.contactedBy={name:$("refName").value.trim(),phone:mob10($("refPhone").value)};
  if(held){data.mode="Cash";data.utr="";}
  if(cash)data.collector={hon:$("cHon").value,first:$("cFirst").value.trim(),mid:$("cMid").value.trim(),last:$("cLast").value.trim(),phone:mob10($("cPhone").value),wa:mob10($("cWa").value),email:$("cEmail").value.trim(),reg:$("cReg").value.trim(),district:$("cDist").value};
  data.reps=ra==="yes"?reps.map(r=>r.name+" ("+r.mobile+")").join(", "):"No";
