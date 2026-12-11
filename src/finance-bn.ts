@@ -35,6 +35,7 @@ export const BN: Record<string, string> = {
   'Diagnostics': 'রোগ নির্ণয়',
   'Equipment / supplies': 'যন্ত্রপাতি / সরঞ্জাম',
   'Feed': 'পশুখাদ্য',
+  'Genetics': 'প্রজনন ও জেনেটিক্স',
   'Govt body': 'সরকারি সংস্থা',
   'Local business': 'স্থানীয় ব্যবসা',
   'Medicine': 'ওষুধ',
