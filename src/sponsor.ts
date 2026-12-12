@@ -18,7 +18,7 @@ const payBox=(amount,ref)=>{const os=platform(),note="54th Reunion "+ref,link=up
  <p class="why" style="margin:14px 0 8px">Or pay by hand to the UPI ID</p>
  <div class="apps"><a href="#" data-copy="${UPI_VPA}">Copy UPI ID</a><a href="#" data-copy="${am(amount)}">Copy amount ${rupees(amount)}</a></div>
  <p class="why" style="margin:8px 0 0">In your UPI app tap “Pay UPI ID”, paste the ID, and type exactly ${rupees(amount)}.</p>
- <details class="neft"><summary>Or pay by NEFT / RTGS / IMPS</summary><p>Please send exactly <b>${rupees(amount)}</b> to:</p><p class="bk">VETERINARY RE UNION<br>A/c 774802010010527<br>IFSC UBIN0577481<br>Union Bank of India, Belgachia</p><p>Then reply to our e-mail with the UTR (transaction no.).</p></details>
+ <details class="neft" open><summary>Or pay by NEFT / RTGS / IMPS</summary><p>Please send exactly <b>${rupees(amount)}</b> to:</p><p class="bk">VETERINARY RE UNION<br>A/c 774802010010527<br>IFSC UBIN0577481<br>Union Bank of India, Belgachia</p><p>Then reply to our e-mail with the UTR (transaction no.).</p></details>
  <p class="why" style="margin:12px 0 0">Paid a different amount by mistake? Reply to our e-mail with the UTR or a screenshot. We will still find it.</p>
  <p class="safe">You only enter your UPI PIN in your own app. We never ask for OTP, PIN or card number.</p></div>`;};
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-saveqr],[data-copy]");if(!t)return;e.preventDefault();
@@ -44,7 +44,7 @@ const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bankHTML=BANK.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
-$("bank").innerHTML=bankHTML;if($("bank2"))$("bank2").innerHTML=bankHTML;
+$("bank").innerHTML=bankHTML;if($("bank2"))$("bank2").innerHTML=bankHTML;if($("bank3"))$("bank3").innerHTML=bankHTML;
 $("items").innerHTML=ITEMS.map(i=>`<div class="item" data-id="${i.id}">
  <input type="checkbox" id="c_${i.id}" aria-label="${esc(i.t)}">
  <label for="c_${i.id}"><b>${esc(i.t)}</b><small>${esc(i.d)}</small></label>
