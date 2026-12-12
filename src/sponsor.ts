@@ -12,6 +12,7 @@ const payBox=(amount,ref)=>{const os=platform(),note="54th Reunion "+ref,link=up
  const steps=phone?["Press <b>Save QR</b> below (or take a screenshot).","Open Google Pay, PhonePe, Paytm or your bank app.","Tap <b>Scan QR</b>, then the <b>gallery / photo</b> icon, and pick the saved QR.","Check the amount, enter your UPI PIN. Done."]
   :["Open Google Pay, PhonePe, Paytm or your bank app on your phone.","Tap <b>Scan QR</b> and scan this code.","Check the amount, enter your UPI PIN. Done."];
  return `<div class="paybox"><p class="k">Pay to VETERINARY RE UNION · Union Bank</p><p class="amt">${rupees(amount)}</p><p class="why">Please pay this exact amount. The few extra paise (less than ₹1) are not a fee: they make your amount different from everyone else’s, so we find your payment in the bank without a transaction ID or screenshot.</p>
+ <p class="why" style="margin:10px 0;padding:10px;border:1px solid #e1951a;border-radius:10px;font-weight:600">UPI app says “receiver has reached their daily limit” or “declined”? Our bank allows only a few UPI payments a day. Then send the same amount by IMPS or NEFT to the bank account shown below. That works any time.</p>
  <div class="qr">${qrSvg(link)}</div>
  ${phone?`<button type="button" class="pay" data-saveqr="${amount}">Save QR to your phone</button>`:""}
  <ol class="steps">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>
