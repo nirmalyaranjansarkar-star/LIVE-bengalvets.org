@@ -34,7 +34,7 @@ const T = {
     save: 'Save QR', saved: 'Saved. Now open your UPI app.', other: 'Or pay to the UPI ID by hand', copied: 'Copied', copyAmt: 'Copy amount', copyId: 'Copy UPI ID',
     safe: 'You only enter your UPI PIN in your own app. We never ask for OTP, PIN or card number.',
     idHow: 'In your UPI app tap “Pay UPI ID” (or “To UPI ID / number”), paste the ID, and type exactly this amount.',
-    neft: 'Or pay by NEFT / IMPS (bank transfer)', neftExact: 'Please send exactly', neftUtr: 'After a bank transfer, reply to our e-mail with the UTR (transaction no.).',
+    neft: 'Or pay by NEFT / IMPS (bank transfer)', neftExact: 'Please send exactly', neftUtr: 'After a bank transfer, type the UTR (transaction no.) in the box below, or reply to our e-mail with it.',
     diff: 'Paid a different amount by mistake? Just reply to our e-mail with the UTR or a screenshot. We will still find it.',
     bank: [['Account name', 'VETERINARY RE UNION'], ['Account no.', '774802010010527'], ['IFSC', 'UBIN0577481'], ['Bank', 'Union Bank of India, Belgachia']],
   },
@@ -46,7 +46,7 @@ const T = {
     save: 'QR সেভ করো', saved: 'সেভ হয়েছে। এবার UPI অ্যাপ খোলো।', other: 'অথবা UPI ID-তে নিজে টাকা পাঠাও', copied: 'কপি হয়েছে', copyAmt: 'অঙ্ক কপি করো', copyId: 'UPI ID কপি করো',
     safe: 'UPI PIN শুধু নিজের অ্যাপে দেবে। আমরা কখনো OTP, PIN বা কার্ড নম্বর চাই না।',
     idHow: 'UPI অ্যাপে “Pay UPI ID” (বা “To UPI ID / number”) চাপো, ID-টা পেস্ট করো, ঠিক এই অঙ্কটাই লেখো।',
-    neft: 'অথবা NEFT / IMPS (ব্যাংক ট্রান্সফার)', neftExact: 'ঠিক এই অঙ্কটাই পাঠাও', neftUtr: 'ব্যাংক ট্রান্সফারের পরে আমাদের ই-মেলের উত্তরে UTR (ট্রানজাকশন নম্বর) লিখে দাও।',
+    neft: 'অথবা NEFT / IMPS (ব্যাংক ট্রান্সফার)', neftExact: 'ঠিক এই অঙ্কটাই পাঠাও', neftUtr: 'ব্যাংক ট্রান্সফারের পরে নিচের বাক্সে UTR (ট্রানজাকশন নম্বর) লেখো, বা আমাদের ই-মেলের উত্তরে লিখে দাও।',
     diff: 'ভুল করে অন্য অঙ্ক পাঠিয়ে ফেলেছ? আমাদের ই-মেলের উত্তরে UTR বা স্ক্রিনশট দাও। আমরা খুঁজে নেব।',
     bank: [['অ্যাকাউন্টের নাম', 'VETERINARY RE UNION'], ['অ্যাকাউন্ট নং', '774802010010527'], ['IFSC', 'UBIN0577481'], ['ব্যাংক', 'Union Bank of India, Belgachia']],
   },
@@ -111,14 +111,14 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
         </div>
         <p className={`mt-2 text-xs leading-relaxed text-sand-200/70 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.idHow}</p>
       </div>
-      <details className="group mt-4 border-t border-white/10 pt-4">
-        <summary className="cursor-pointer list-none text-xs font-semibold text-sand-100 marker:hidden"><span className="text-marigold-300 transition group-open:rotate-90 inline-block">›</span> {t.neft}</summary>
+      <div className="mt-4 border-t border-white/10 pt-4">
+        <p className="text-xs font-semibold text-sand-100">{t.neft}</p>
         <p className="mt-3 text-xs text-sand-200/70">{t.neftExact}: <b className="font-mono text-sand-50">{rupees(amount)}</b></p>
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
           {t.bank.map(([k, v]) => (<React.Fragment key={k}><dt className="text-sand-200/60">{k}</dt><dd className="select-all font-mono text-sand-50">{v}</dd></React.Fragment>))}
         </dl>
         <p className={`mt-2 text-xs leading-relaxed text-sand-200/70 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.neftUtr}</p>
-      </details>
+      </div>
       <p className={`mt-4 text-xs leading-relaxed text-sand-200/70 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.diff}</p>
       <p className="mt-5 flex gap-2 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-marigold-300" /> {t.safe}</p>
     </div>

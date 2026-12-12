@@ -1051,6 +1051,11 @@ function Register() {
                         <li key={i} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-marigold-400 text-xs font-bold text-kohl-900">{i + 1}</span><span className={bn ? 'font-bn' : ''}>{t}</span></li>
                       ))}
                     </ol>
+                    <div className="mt-5 border-t border-white/10 pt-4">
+                      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300"><Landmark size={14} /> {bn ? 'অথবা NEFT / RTGS / IMPS / নেট ব্যাংকিং' : 'Or pay by NEFT / RTGS / IMPS / net banking'}</p>
+                      <div className="mt-2">{BANK.map(([k, v]) => <CopyRow key={k} k={k} v={v} />)}</div>
+                      <p className={`mt-2 text-xs leading-relaxed text-sand-200/70 ${bn ? 'font-bn' : ''}`}>{bn ? 'এই অ্যাকাউন্টে মোট টাকা পাঠাও, তারপর নিচে “আগেই টাকা পাঠিয়ে দিয়েছি” টিক দিয়ে UTR লেখো। লাইনে চাপলে কপি হবে।' : 'Send the total to this account. Then tick “I have already paid” below and write the UTR. Tap a line to copy it.'}</p>
+                    </div>
                     <p className="mt-4 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/75">{bn ? 'তোমার জন্য অঙ্কের শেষে কয়েক পয়সা যোগ হবে (যেমন ₹১,৫০০.৩৭)। এটা কোনো চার্জ নয় (₹১-এর কম)। এতে তোমার অঙ্কটা সবার থেকে আলাদা হয়, তাই ট্রানজ্যাকশন আইডি বা স্ক্রিনশট ছাড়াই ব্যাংকে তোমার টাকাটা খুঁজে পাই।' : 'A few paise are added just for you (like ₹1,500.37). This is not a fee (it is less than ₹1). It makes your amount different from everyone else’s, so we find your payment in the bank without a transaction ID or screenshot.'}</p>
                   </div>
                 )}
