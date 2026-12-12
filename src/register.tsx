@@ -1317,16 +1317,16 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 18 }}
             className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-marigold-400 text-kohl-900"><BadgeCheck size={40} /></motion.span>
           <h2 className="mt-6 font-display text-4xl font-semibold tracking-tight md:text-5xl">Thank you, {d.name}.</h2>
-          <p className="mt-3 text-sand-200/80">We have your registration. See you at Belgachia on 10 January!</p>
+          <p className="mt-3 text-sand-200/80">{bn ? 'তোমার ফর্ম আমরা পেয়েছি। ব্যাংকে টাকা এসেছে দেখার পরেই রেজিস্ট্রেশন সম্পূর্ণ হবে।' : 'We have your form. Your registration is complete only after we see your payment in the bank.'}</p>
         </div>
         <div className="p-8 md:p-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-ink-mute">Your registration number</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-ink-mute">{bn ? 'তোমার ফর্ম নম্বর' : 'Your form number'}</p>
           <p className="mt-2 select-all font-display text-4xl tracking-wide text-brick-600 md:text-5xl">{d.ref}</p>
           <p className="mt-2 text-sm text-ink-mute">Please take a screenshot of this page.</p>
           {d.updated && <p className="mx-auto mt-4 max-w-lg rounded-xl bg-marigold-200/50 p-3 text-sm text-ink-soft">You had filled the form before. We updated that same form, so you have only one registration.</p>}
           <ul className="mx-auto mt-8 max-w-lg space-y-3 text-left text-[15px] text-ink-soft">
             <li className="flex gap-3"><Mail size={18} className="mt-0.5 shrink-0 text-brick-500" /> An e-mail is on its way to <b className="break-all text-ink">{d.email}</b>. Check the spam folder too.</li>
-            <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{d.amount ? rupees(d.amount) : inr(d.total)}</b> in the bank{d.amount ? ' the next day' : ''}. Then your receipt and ID card come by e-mail.</li>
+            <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{d.amount ? rupees(d.amount) : inr(d.total)}</b> in the bank{d.amount ? ' the next day' : ''}. Then your receipt and ID card come by e-mail. <b className="text-ink">That e-mail confirms your registration.</b></li>
             <li className="flex gap-3"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brick-500" /> <span>Your ID card (and your guests’ cards) has a QR code. Show it on your phone at the gate, with the screen brightness up, or print it. <b className="text-ink">Both count as your real ID card.</b> A printed card may also be given at the registration desk.</span></li>
           </ul>
           {d.amount > 0 && <div className="mx-auto max-w-lg text-left"><UtrBox refNo={d.ref} email={d.email} lang={bn ? 'bn' : 'en'} /></div>}
