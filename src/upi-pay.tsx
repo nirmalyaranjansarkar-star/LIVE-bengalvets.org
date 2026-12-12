@@ -35,6 +35,7 @@ const T = {
     safe: 'You only enter your UPI PIN in your own app. We never ask for OTP, PIN or card number.',
     idHow: 'In your UPI app tap “Pay UPI ID” (or “To UPI ID / number”), paste the ID, and type exactly this amount.',
     neft: 'Or pay by NEFT / IMPS (bank transfer)', neftExact: 'Please send exactly', neftUtr: 'After a bank transfer, type the UTR (transaction no.) in the box below, or reply to our e-mail with it.',
+    limit: 'UPI app says “receiver has reached their daily limit” or “declined”? Our bank allows only a few UPI payments a day. Then send the same amount by IMPS or NEFT (net banking or your bank app) to the bank account shown below. That works any time.',
     diff: 'Paid a different amount by mistake? Just reply to our e-mail with the UTR or a screenshot. We will still find it.',
     bank: [['Account name', 'VETERINARY RE UNION'], ['Account no.', '774802010010527'], ['IFSC', 'UBIN0577481'], ['Bank', 'Union Bank of India, Belgachia']],
   },
@@ -47,6 +48,7 @@ const T = {
     safe: 'UPI PIN শুধু নিজের অ্যাপে দেবে। আমরা কখনো OTP, PIN বা কার্ড নম্বর চাই না।',
     idHow: 'UPI অ্যাপে “Pay UPI ID” (বা “To UPI ID / number”) চাপো, ID-টা পেস্ট করো, ঠিক এই অঙ্কটাই লেখো।',
     neft: 'অথবা NEFT / IMPS (ব্যাংক ট্রান্সফার)', neftExact: 'ঠিক এই অঙ্কটাই পাঠাও', neftUtr: 'ব্যাংক ট্রান্সফারের পরে নিচের বাক্সে UTR (ট্রানজাকশন নম্বর) লেখো, বা আমাদের ই-মেলের উত্তরে লিখে দাও।',
+    limit: 'UPI অ্যাপ যদি বলে “receiver has reached their daily limit” বা “declined”? আমাদের ব্যাংক দিনে অল্প কয়েকটা UPI পেমেন্টই নেয়। তখন একই অঙ্ক IMPS বা NEFT দিয়ে (নেট ব্যাংকিং বা ব্যাংকের অ্যাপে) নিচের ব্যাংক অ্যাকাউন্টে পাঠাও। এটা সবসময় কাজ করে।',
     diff: 'ভুল করে অন্য অঙ্ক পাঠিয়ে ফেলেছ? আমাদের ই-মেলের উত্তরে UTR বা স্ক্রিনশট দাও। আমরা খুঁজে নেব।',
     bank: [['অ্যাকাউন্টের নাম', 'VETERINARY RE UNION'], ['অ্যাকাউন্ট নং', '774802010010527'], ['IFSC', 'UBIN0577481'], ['ব্যাংক', 'Union Bank of India, Belgachia']],
   },
@@ -84,6 +86,7 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
       <p className="mt-1 text-sm text-sand-200/80">{UPI_NAME} · Union Bank of India</p>
       <p className="mt-4 font-display text-5xl tracking-tight sm:text-6xl">{rupees(amount)}</p>
       <p className="mt-2 text-xs leading-relaxed text-sand-200/70">{t.exact}</p>
+      <p className={`mt-3 rounded-xl border border-marigold-400/40 bg-marigold-400/10 p-3 text-xs font-semibold leading-relaxed text-marigold-200 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.limit}</p>
 
       <div className="mt-6 flex flex-col items-center">
         <div className="rounded-2xl bg-white p-3 shadow-xl shadow-black/30"><UpiQR text={link} className="h-60 w-60 sm:h-64 sm:w-64" /></div>
