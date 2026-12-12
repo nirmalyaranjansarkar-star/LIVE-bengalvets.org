@@ -23,6 +23,7 @@ export const BN: Record<string, string> = {
   'Wildlife': 'বন্যপ্রাণী',
   // what they give / type
   'Sponsorship': 'স্পনসরশিপ',
+  'Gift': 'উপহার',
   'Stall': 'স্টল',
   'Stall + sponsorship': 'স্টল + স্পনসরশিপ',
   'Sponsorship + banner': 'স্পনসরশিপ + ব্যানার',
