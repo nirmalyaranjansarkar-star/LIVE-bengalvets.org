@@ -35,7 +35,10 @@ const T = {
     safe: 'You only enter your UPI PIN in your own app. We never ask for OTP, PIN or card number.',
     idHow: 'In your UPI app tap “Pay UPI ID” (or “To UPI ID / number”), paste the ID, and type exactly this amount.',
     neft: 'Or pay by NEFT / IMPS (bank transfer)', neftExact: 'Please send exactly', neftUtr: 'After a bank transfer, type the UTR (transaction no.) in the box below, or reply to our e-mail with it.',
-    limit: 'UPI app says “receiver has reached their daily limit” or “declined”? Our bank allows only a few UPI payments a day. Then send the same amount by IMPS or NEFT (net banking or your bank app) to the bank account shown below. That works any time.',
+    limit: 'UPI not working? No problem. Your form is saved. Pay by bank transfer. See the easy steps below.',
+    failTitle: 'UPI not working? Pay by bank transfer',
+    failSteps: ['Open your bank app (or net banking).', 'Tap “Send money” or “Fund transfer”. Pick IMPS (or NEFT). Add this account:', 'Send this exact amount:', 'Done! If you like, type the UTR (payment number) in the box below.', 'We check the bank. Then we e-mail your receipt and ID card. That means you are registered.'],
+    copyAc: 'Copy A/c no.', copyIfsc: 'Copy IFSC',
     diff: 'Paid a different amount by mistake? Just reply to our e-mail with the UTR or a screenshot. We will still find it.',
     bank: [['Account name', 'VETERINARY RE UNION'], ['Account no.', '774802010010527'], ['IFSC', 'UBIN0577481'], ['Bank', 'Union Bank of India, Belgachia']],
   },
@@ -48,7 +51,10 @@ const T = {
     safe: 'UPI PIN শুধু নিজের অ্যাপে দেবে। আমরা কখনো OTP, PIN বা কার্ড নম্বর চাই না।',
     idHow: 'UPI অ্যাপে “Pay UPI ID” (বা “To UPI ID / number”) চাপো, ID-টা পেস্ট করো, ঠিক এই অঙ্কটাই লেখো।',
     neft: 'অথবা NEFT / IMPS (ব্যাংক ট্রান্সফার)', neftExact: 'ঠিক এই অঙ্কটাই পাঠাও', neftUtr: 'ব্যাংক ট্রান্সফারের পরে নিচের বাক্সে UTR (ট্রানজাকশন নম্বর) লেখো, বা আমাদের ই-মেলের উত্তরে লিখে দাও।',
-    limit: 'UPI অ্যাপ যদি বলে “receiver has reached their daily limit” বা “declined”? আমাদের ব্যাংক দিনে অল্প কয়েকটা UPI পেমেন্টই নেয়। তখন একই অঙ্ক IMPS বা NEFT দিয়ে (নেট ব্যাংকিং বা ব্যাংকের অ্যাপে) নিচের ব্যাংক অ্যাকাউন্টে পাঠাও। এটা সবসময় কাজ করে।',
+    limit: 'UPI কাজ করছে না? কোনো অসুবিধা নেই। তোমার ফর্ম জমা হয়ে গেছে। ব্যাংক ট্রান্সফারে টাকা দাও। নিচে সহজ ধাপগুলো দেখো।',
+    failTitle: 'UPI কাজ করছে না? ব্যাংক ট্রান্সফারে টাকা দাও',
+    failSteps: ['ব্যাংকের অ্যাপ (বা নেট ব্যাংকিং) খোলো।', '“Send money” বা “Fund transfer” চাপো। IMPS (বা NEFT) বেছে নাও। এই অ্যাকাউন্টটা যোগ করো:', 'ঠিক এই অঙ্কটাই পাঠাও:', 'ব্যস! চাইলে নিচের বাক্সে UTR (পেমেন্ট নম্বর) লিখে দাও।', 'আমরা ব্যাংকে দেখে নিই। তারপর রসিদ আর আইডি কার্ড ই-মেলে পাঠাই। তখনই রেজিস্ট্রেশন সম্পূর্ণ।'],
+    copyAc: 'অ্যাকাউন্ট নং কপি করো', copyIfsc: 'IFSC কপি করো',
     diff: 'ভুল করে অন্য অঙ্ক পাঠিয়ে ফেলেছ? আমাদের ই-মেলের উত্তরে UTR বা স্ক্রিনশট দাও। আমরা খুঁজে নেব।',
     bank: [['অ্যাকাউন্টের নাম', 'VETERINARY RE UNION'], ['অ্যাকাউন্ট নং', '774802010010527'], ['IFSC', 'UBIN0577481'], ['ব্যাংক', 'Union Bank of India, Belgachia']],
   },
@@ -86,7 +92,7 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
       <p className="mt-1 text-sm text-sand-200/80">{UPI_NAME} · Union Bank of India</p>
       <p className="mt-4 font-display text-5xl tracking-tight sm:text-6xl">{rupees(amount)}</p>
       <p className="mt-2 text-xs leading-relaxed text-sand-200/70">{t.exact}</p>
-      <p className={`mt-3 rounded-xl border border-marigold-400/40 bg-marigold-400/10 p-3 text-xs font-semibold leading-relaxed text-marigold-200 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.limit}</p>
+      <p className={`mt-3 rounded-xl border border-marigold-400/40 bg-marigold-400/10 p-3 text-xs font-semibold leading-relaxed text-marigold-200 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.limit} <a href="#upi-fails" className="underline underline-offset-2">↓</a></p>
 
       <div className="mt-6 flex flex-col items-center">
         <div className="rounded-2xl bg-white p-3 shadow-xl shadow-black/30"><UpiQR text={link} className="h-60 w-60 sm:h-64 sm:w-64" /></div>
@@ -114,13 +120,35 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
         </div>
         <p className={`mt-2 text-xs leading-relaxed text-sand-200/70 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.idHow}</p>
       </div>
-      <div className="mt-4 border-t border-white/10 pt-4">
-        <p className="text-xs font-semibold text-sand-100">{t.neft}</p>
-        <p className="mt-3 text-xs text-sand-200/70">{t.neftExact}: <b className="font-mono text-sand-50">{rupees(amount)}</b></p>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-          {t.bank.map(([k, v]) => (<React.Fragment key={k}><dt className="text-sand-200/60">{k}</dt><dd className="select-all font-mono text-sand-50">{v}</dd></React.Fragment>))}
-        </dl>
-        <p className={`mt-2 text-xs leading-relaxed text-sand-200/70 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.neftUtr}</p>
+      <div id="upi-fails" className="mt-6 scroll-mt-24 rounded-2xl border border-marigold-400/40 bg-marigold-400/[0.07] p-4 sm:p-5">
+        <p className={`text-sm font-bold text-marigold-200 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.failTitle}</p>
+        <ol className="mt-3 space-y-3 text-sm leading-relaxed text-sand-100/90">
+          {t.failSteps.map((x, i) => (
+            <li key={i} className="flex gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-marigold-400/20 text-xs font-bold text-marigold-200">{i + 1}</span>
+              <div className="min-w-0 flex-1">
+                <span className={lang === 'bn' ? 'font-bn' : ''}>{x}</span>
+                {i === 1 && (
+                  <>
+                    <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-xl bg-black/20 p-3 text-xs">
+                      {t.bank.map(([k, v]) => (<React.Fragment key={k}><dt className="text-sand-200/60">{k}</dt><dd className="select-all break-words font-mono text-sand-50">{v}</dd></React.Fragment>))}
+                    </dl>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <CopyChip label={t.copyAc} value="774802010010527" done={t.copied} />
+                      <CopyChip label={t.copyIfsc} value="UBIN0577481" done={t.copied} />
+                    </div>
+                  </>
+                )}
+                {i === 2 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <b className="font-mono text-lg text-sand-50">{rupees(amount)}</b>
+                    <CopyChip label={`${t.copyAmt} (${am(amount)})`} value={am(amount)} done={t.copied} />
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
       <p className={`mt-4 text-xs leading-relaxed text-sand-200/70 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.diff}</p>
       <p className="mt-5 flex gap-2 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-marigold-300" /> {t.safe}</p>
