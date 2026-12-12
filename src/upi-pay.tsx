@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { encode } from 'uqr';
-import { Copy, Check, Download, ShieldCheck } from 'lucide-react';
+import { Copy, Check, Download, ShieldCheck, Send } from 'lucide-react';
 
 import { UPI_VPA, UPI_NAME, APPS, am, rupees, platform, upiLink, qrPng, type UpiApp } from './upi';
 export { UPI_VPA, UPI_NAME, APPS, am, rupees, platform, upiLink, type UpiApp };
@@ -121,6 +121,61 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
       </details>
       <p className={`mt-4 text-xs leading-relaxed text-sand-200/70 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.diff}</p>
       <p className="mt-5 flex gap-2 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-marigold-300" /> {t.safe}</p>
+    </div>
+  );
+}
+
+/* 12.12.2026: people who paid (often a round amount) filled the whole form again just to give the UTR.
+   This box adds the UTR to the SAME registration instead (registration script, action "utr"). */
+export const REG_ENDPOINT = (typeof location !== 'undefined' && (location.hostname.endsWith('bengalvets.org') || new URLSearchParams(location.search).has('live')))
+  ? 'https://script.google.com/macros/s/AKfycbye9HE6xS2yv1r6W1syzQ-YrnPlb94Nux8hb9-W3s2zwf-U0xwm37whxUINH4AS077ang/exec' : '';
+const U = {
+  en: { title: 'Already paid? Tell us the UTR (optional)', hint: 'Paid a different amount, or by NEFT? Type the UTR / transaction no. from your payment app. You do NOT need to fill the form again.',
+    ph: 'UTR, e.g. 512345678901', send: 'Send', sending: 'Sending…', ok: 'Thank you. We added it to your registration', bad: 'Please type the UTR (letters and numbers, 8 to 30 long).', fail: 'Could not send. Please try again, or reply to our e-mail with the UTR.' },
+  bn: { title: 'টাকা দিয়ে দিয়েছ? UTR জানাও (না দিলেও চলবে)', hint: 'অন্য অঙ্ক বা NEFT দিয়ে দিয়েছ? পেমেন্ট অ্যাপ থেকে UTR / ট্রানজাকশন নম্বর লেখো। ফর্ম আবার পূরণ করতে হবে না।',
+    ph: 'UTR, যেমন 512345678901', send: 'পাঠাও', sending: 'পাঠানো হচ্ছে…', ok: 'ধন্যবাদ। তোমার রেজিস্ট্রেশনে যোগ হয়েছে', bad: 'UTR লেখো (অক্ষর ও সংখ্যা, ৮ থেকে ৩০টি)।', fail: 'পাঠানো গেল না। আবার চেষ্টা করো, বা আমাদের ই-মেলের উত্তরে UTR লিখে দাও।' },
+};
+export function UtrBox({ refNo, email, lang = 'en', dark = false }: { refNo: string; email?: string; lang?: 'en' | 'bn'; dark?: boolean }) {
+  const t = U[lang];
+  const [utr, setUtr] = useState('');
+  const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'bad' | 'fail'>('idle');
+  const [msg, setMsg] = useState('');
+  if (!/^BVR54-RG-/i.test(refNo)) return null;
+  const send = async () => {
+    const v = utr.replace(/\s+/g, '').toUpperCase();
+    if (!/^[A-Z0-9]{8,30}$/.test(v)) { setState('bad'); return; }
+    setState('sending');
+    try {
+      if (REG_ENDPOINT) {
+        const r = await fetch(REG_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'utr', ref: refNo, utr: v, email: email || '' }) });
+        const j = await r.json();
+        if (!j.ok) { setMsg(j.error || ''); setState('fail'); return; }
+      } else await new Promise((ok) => setTimeout(ok, 700));
+      setState('ok');
+    } catch { setMsg(''); setState('fail'); }
+  };
+  const box = dark ? 'border-white/10 bg-white/5 text-sand-50' : 'border-ink/10 bg-white/70 text-ink';
+  const sub = dark ? 'text-sand-200/70' : 'text-ink-soft';
+  return (
+    <div className={`mt-5 rounded-2xl border p-4 ${box}`}>
+      <p className={`text-sm font-semibold ${lang === 'bn' ? 'font-bn' : ''}`}>{t.title}</p>
+      <p className={`mt-1 text-xs leading-relaxed ${sub} ${lang === 'bn' ? 'font-bn' : ''}`}>{t.hint}</p>
+      {state === 'ok' ? (
+        <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#2f6b3a]"><Check size={16} /> {t.ok} ({refNo}).</p>
+      ) : (
+        <>
+          <div className="mt-3 flex gap-2">
+            <input value={utr} onChange={(e) => { setUtr(e.target.value); if (state !== 'sending') setState('idle'); }} inputMode="text" autoComplete="off" placeholder={t.ph} maxLength={40}
+              className="min-w-0 flex-1 rounded-xl border border-ink/15 bg-white px-3 py-2.5 font-mono text-sm uppercase text-ink outline-none focus:border-marigold-500" />
+            <motion.button type="button" whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }} onClick={send} disabled={state === 'sending'}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-marigold-400 px-4 py-2.5 text-sm font-bold text-kohl-950 disabled:opacity-60">
+              <Send size={15} /> {state === 'sending' ? t.sending : t.send}
+            </motion.button>
+          </div>
+          {state === 'bad' && <p className="mt-2 text-xs font-medium text-brick-600">{t.bad}</p>}
+          {state === 'fail' && <p className="mt-2 text-xs font-medium text-brick-600">{msg || t.fail}</p>}
+        </>
+      )}
     </div>
   );
 }
