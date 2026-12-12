@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { MotionConfig, motion } from 'framer-motion';
 import { CheckCircle2, XCircle, Copy, Check } from 'lucide-react';
-import { PayBox, rupees, platform, UPI_VPA, UPI_NAME } from './upi-pay';
+import { PayBox, UtrBox, rupees, platform, UPI_VPA, UPI_NAME } from './upi-pay';
 import { am } from './upi';
 import './index.css';
 
@@ -86,6 +86,7 @@ function PayPage() {
         <>
           <p className="mt-3 text-base text-ink-soft">{name && <>{name} · </>}<span className="font-mono text-sm">{ref}</span></p>
           <div className="mt-6"><PayBox amount={amount} note={`54th Reunion ${ref}`} lang={lang} /></div>
+          <UtrBox refNo={ref} lang={lang} />
         </>
       ) : (
         <p className="mt-6 rounded-2xl border border-ink/10 bg-white/70 p-5 text-ink-soft">This payment link is not complete. Please open the link from your e-mail again, or contact the reunion office.</p>

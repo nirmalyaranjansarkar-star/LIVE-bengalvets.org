@@ -8,7 +8,7 @@ import {
 import { CropModal, loadSource, type CropKind, type Pic, type Src } from './photo-crop';
 import { Shell, Logo, ease, tap, wa } from './shell';
 import { useLang } from './i18n';
-import { PayBox, rupees } from './upi-pay';
+import { PayBox, UtrBox, rupees } from './upi-pay';
 import { site, logos } from './content';
 import {
   CATEGORIES, type CategoryId, GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, BANK, TITLES, COLLEGES,
@@ -581,7 +581,7 @@ function Register() {
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendErr, setSendErr] = useState('');
-  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string; amount: number }>(null);
+  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean }>(null);
   const paidTouched = useRef(false);
   const [bar, setBar] = useState(false);
   /* Links like /register#form open straight at the form. The page is drawn by script after the
@@ -744,18 +744,20 @@ function Register() {
     if (body.length > 45 * 1024 * 1024) { setSendErr('Your photos are too big together. Please remove some old photos and try again.'); return; }
     setSending(true);
     try {
-      let amount = 0, gotRef = ref;
+      let amount = 0, gotRef = ref, updated = false;
       if (ENDPOINT) {
         const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
         const j = await r.json();
+        /* 12.12.2026: same person already registered and payment confirmed: show the plain message, not "check your internet". */
+        if (!j.ok && j.code === 'registered') { setSendErr(j.error); return; }
         if (!j.ok) throw new Error(j.error || 'Server error');
-        amount = Number(j.amount) || 0; gotRef = j.ref || ref;
+        amount = Number(j.amount) || 0; gotRef = j.ref || ref; updated = !!j.updated;
       } else {
         await new Promise((ok) => setTimeout(ok, 900));
         if (!f.paidAlready) amount = total + 0.37;
       }
       store.del(DRAFT);
-      setDone({ ref: gotRef, email: data.email, total, name: fullName, amount });
+      setDone({ ref: gotRef, email: data.email, total, name: fullName, amount, updated });
       smoothTo(document.getElementById('form')!, -120);
     } catch (x: any) {
       setSendErr(`Could not send. Please check your internet and try again. If it still fails, e-mail ${site.registrationEmail}. (${x?.message || 'error'})`);
@@ -1281,7 +1283,7 @@ function Slip({ f, total, stepDone }: { f: Form; total: number; stepDone: (s: st
   );
 }
 
-function Done({ d, preview, bn }: { d: { ref: string; email: string; total: number; name: string; amount: number }; preview: boolean; bn: boolean }) {
+function Done({ d, preview, bn }: { d: { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean }; preview: boolean; bn: boolean }) {
   const key = 'bvr54-paid-' + d.ref;
   const [paid, setPaid] = useState(() => store.get(key) === '1');
   const [opened, setOpened] = useState(false);
@@ -1290,12 +1292,14 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="mx-auto max-w-xl">
         <p className="flex items-center gap-2 text-sm font-semibold text-[#2f6b3a]"><CheckCircle2 size={18} /> {bn ? 'তোমার ফর্ম জমা হয়েছে' : 'Your form is saved'} · <span className="font-mono">{d.ref}</span></p>
         <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">{bn ? 'শেষ ধাপ: টাকা দাও' : 'Last step: pay now'}</h2>
+        {d.updated && <p className="mt-3 rounded-xl bg-marigold-200/50 p-3 text-sm text-ink-soft">{bn ? <>তুমি আগেই ফর্ম পূরণ করেছিলে। আমরা সেই ফর্মটাই বদলে দিয়েছি, নম্বর একই আছে (<b className="font-mono">{d.ref}</b>)। নতুন অঙ্কটা নিচে।</> : <>You had filled the form before. We updated that same form, and your number stays the same (<b className="font-mono">{d.ref}</b>). Your amount is below.</>}</p>}
         <p className="mt-3 text-base leading-relaxed text-ink-soft">{bn ? 'নিচের QR কোডটা যেকোনো UPI অ্যাপে স্ক্যান করো। অঙ্ক নিজেই বসে যাবে। PIN দাও, তারপর এই পাতায় ফিরে এসো।' : 'Scan the QR code below with any UPI app. The amount is filled in. Enter your PIN, then come back to this page.'}</p>
         <div className="mt-6"><PayBox amount={d.amount} note={`54th Reunion ${d.ref}`} lang={bn ? 'bn' : 'en'} onOpen={() => setOpened(true)} /></div>
         <motion.button type="button" {...tap} onClick={() => { store.set(key, '1'); setPaid(true); smoothTo(document.getElementById('form')!, -120); }}
           className={`mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border-2 px-6 py-4 text-base font-bold transition ${opened ? 'border-[#2f6b3a] bg-[#2f6b3a] text-white' : 'border-ink/15 bg-white text-ink'}`}>
           <Check size={18} /> {bn ? `আমি ${rupees(d.amount)} দিয়েছি` : `I have paid ${rupees(d.amount)}`}
         </motion.button>
+        <UtrBox refNo={d.ref} email={d.email} lang={bn ? 'bn' : 'en'} />
         <p className="mt-4 text-center text-sm text-ink-mute">{bn ? <>পরে দেবে? টাকা দেওয়ার লিংক তোমার ই-মেলেও আছে (<b className="break-all">{d.email}</b>)।</> : <>Pay later? The payment link is also in your e-mail (<b className="break-all">{d.email}</b>).</>}</p>
         {preview && <p className="mt-6 rounded-2xl bg-marigold-200/50 p-3 text-sm text-ink-soft">Preview only: nothing was sent from this page.</p>}
       </motion.div>
@@ -1314,11 +1318,13 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-ink-mute">Your registration number</p>
           <p className="mt-2 select-all font-display text-4xl tracking-wide text-brick-600 md:text-5xl">{d.ref}</p>
           <p className="mt-2 text-sm text-ink-mute">Please take a screenshot of this page.</p>
+          {d.updated && <p className="mx-auto mt-4 max-w-lg rounded-xl bg-marigold-200/50 p-3 text-sm text-ink-soft">You had filled the form before. We updated that same form, so you have only one registration.</p>}
           <ul className="mx-auto mt-8 max-w-lg space-y-3 text-left text-[15px] text-ink-soft">
             <li className="flex gap-3"><Mail size={18} className="mt-0.5 shrink-0 text-brick-500" /> An e-mail is on its way to <b className="break-all text-ink">{d.email}</b>. Check the spam folder too.</li>
             <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{d.amount ? rupees(d.amount) : inr(d.total)}</b> in the bank{d.amount ? ' the next day' : ''}. Then your receipt and ID card come by e-mail.</li>
             <li className="flex gap-3"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brick-500" /> <span>Your ID card (and your guests’ cards) has a QR code. Show it on your phone at the gate, with the screen brightness up, or print it. <b className="text-ink">Both count as your real ID card.</b> A printed card may also be given at the registration desk.</span></li>
           </ul>
+          {d.amount > 0 && <div className="mx-auto max-w-lg text-left"><UtrBox refNo={d.ref} email={d.email} lang={bn ? 'bn' : 'en'} /></div>}
           {preview && <p className="mt-8 rounded-2xl bg-marigold-200/50 p-3 text-sm text-ink-soft">Preview only: nothing was sent from this page.</p>}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <motion.a {...tap} href="/" className="btn-marigold">Back to the reunion page</motion.a>
