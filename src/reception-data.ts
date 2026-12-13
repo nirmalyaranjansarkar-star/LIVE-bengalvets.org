@@ -13,13 +13,21 @@ export const COCHAIRS: [string, string][] = [
   ['Dr. Manik Pakhira', 'ডাঃ মানিক পাখিরা'],
   ['Dr. Gopal Patra', 'ডাঃ গোপাল পাত্র'],
 ];
+/* Student members. 13.12.2026 NRS added 11 (in his order); Koyel Paul and Ankita Sarkar stay from the 03.12 list. */
 export const STUDENTS: [string, string][] = [
+  ['Dibyendu Biswas', 'দিব্যেন্দু বিশ্বাস'],
+  ['Debjit Mondal', 'দেবজিৎ মণ্ডল'],
+  ['Soumyaranjan', 'সৌম্যরঞ্জন'],
+  ['Amritangshu Bhanja', 'অমৃতাংশু ভঞ্জ'],
+  ['Koushik Patra', 'কৌশিক পাত্র'],
+  ['Rupam Dutta', 'রূপম দত্ত'],
   ['Mou Saha', 'মৌ সাহা'],
-  ['Rupsa Mandal', 'রূপসা মণ্ডল'],
+  ['Swajita Bhunia', 'স্বজিতা ভুঁইয়া'],
+  ['Arunima Mondal', 'অরুণিমা মণ্ডল'],
+  ['Rupsa Mondal', 'রূপসা মণ্ডল'],
   ['Pracheta Sarkar', 'প্রচেতা সরকার'],
   ['Koyel Paul', 'কোয়েল পাল'],
   ['Ankita Sarkar', 'অঙ্কিতা সরকার'],
-  ['Swajita Bhunia', 'স্বজিতা ভুঁইয়া'],
 ];
 /* Works hand in hand with the IT Sub-committee (online registration, ID cards, this website). */
 export const IT: Person[] = [
@@ -30,9 +38,9 @@ export const IT: Person[] = [
 /* Live tracker. Read from the registration sheet and the ID-card sheet (Enrolments tab); updated by the IT team. */
 export const COUNT = {
   asOf: '2026-12-13',
-  registered: 258,   // delegate forms received
+  registered: 282,   // delegate forms received
   verified: 164,     // payment seen in the bank account
-  guests: 35,        // family / guests 10 years and above
+  guests: 39,        // family / guests 10 years and above
   children: 13,     // below 10 years
   drivers: 4,
   sponsorReps: 0,   // people sent by sponsor companies (max 4 a company)
