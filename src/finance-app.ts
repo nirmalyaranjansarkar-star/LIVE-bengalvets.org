@@ -208,14 +208,14 @@ function render(root: HTMLElement, first: boolean) {
     </div>`).join('')}</div>`);
 
   /* --- 3. team ranking --- */
-  const ranked = [...DATA.liaisons].sort((a, b) => (b.t ? b.p / b.t : -1) - (a.t ? a.p / a.t : -1) || b.p - a.p);
+  const ranked = [...DATA.liaisons].sort((a, b) => b.r - a.r || b.p - a.p);
   const medal = (i: number) => (i < 3 ? `<div class="medal m${i + 1}">${['🥇', '🥈', '🥉'][i]}</div>` : `<div class="medal">${ordinal(i + 1)}</div>`);
-  const team = sec('team', L('Our team', 'আমাদের দল'), L('Who is bringing in how much. Rank is by the share of each person’s target that is promised. Targets are rough. Tap a name to see the companies.',
-    'কে কত টাকা আনছেন। নিজের লক্ষ্যের কত ভাগ প্রতিশ্রুতি এসেছে, সেই হিসাবে ক্রম। লক্ষ্যগুলি আনুমানিক। নামে চাপ দিলে সংস্থাগুলি দেখা যাবে।'),
+  const team = sec('team', L('Our team', 'আমাদের দল'), L('Who is bringing in how much. Rank is by the money that has actually come into the bank; when that is equal, by the money promised. Tap a name to see the companies.',
+    'কে কত টাকা আনছেন। যাঁর আনা টাকা সত্যিই ব্যাঙ্কে বেশি ঢুকেছে, তিনি আগে; সমান হলে যাঁর প্রতিশ্রুতি বেশি। নামে চাপ দিলে সংস্থাগুলি দেখা যাবে।'),
     `<div>${ranked.map((l: Liaison, i) => `<div class="rank tap" data-person="${esc(l.n)}" role="button" tabindex="0">
-      ${l.t ? medal(i) : '<div class="medal">·</div>'}
+      ${l.r > 0 ? medal(i) : '<div class="medal">·</div>'}
       <div class="nm">${esc(l.n)}<small>${esc(l.sh)} · ${nCo(l.c)}</small></div>
-      <div class="pc num">${l.t ? pc(l.p, l.t) : '—'}</div>
+      <div class="pc num">${lakh(l.r)}</div>
       ${l.t ? bar(l.r, l.p, Math.max(l.t, l.p)) : ''}
       <div class="s">${L(`${lakh(l.p)} promised${l.t ? ` of ${lakh(l.t)}` : ''} · ${lakh(l.r)} in bank`, `${l.t ? `${lakh(l.t)}-এর মধ্যে ` : ''}${lakh(l.p)} প্রতিশ্রুতি · ${lakh(l.r)} ব্যাঙ্কে`)}</div>
     </div>`).join('')}</div>
