@@ -1051,6 +1051,7 @@ function Register() {
                         <li key={i} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-marigold-400 text-xs font-bold text-kohl-900">{i + 1}</span><span className={bn ? 'font-bn' : ''}>{t}</span></li>
                       ))}
                     </ol>
+                    <p className={`mt-4 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-xs font-semibold leading-relaxed text-emerald-100 ${bn ? 'font-bn' : ''}`}>{bn ? 'সবচেয়ে নিশ্চিত উপায়: IMPS ব্যাংক ট্রান্সফার। এখনো পর্যন্ত এটা সবসময় কাজ করেছে। UPI-ও চলে, কিন্তু আমাদের ব্যাংক দিনে প্রায় ২৫টা UPI পেমেন্টের পরে UPI বন্ধ করে দেয়। Submit চাপার পরে দুটো উপায়ই দেখানো হবে।' : 'Surest way: IMPS bank transfer. So far it has always worked. UPI also works, but our bank stops UPI after about 25 payments a day. After Submit, both ways are shown.'}</p>
                     <div className="mt-5 border-t border-white/10 pt-4">
                       <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300"><Landmark size={14} /> {bn ? 'অথবা NEFT / RTGS / IMPS / নেট ব্যাংকিং' : 'Or pay by NEFT / RTGS / IMPS / net banking'}</p>
                       <div className="mt-2">{BANK.map(([k, v]) => <CopyRow key={k} k={k} v={v} />)}</div>
