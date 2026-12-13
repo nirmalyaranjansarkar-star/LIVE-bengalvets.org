@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   CalendarDays, MapPin, Mic2, Users, Camera, ImagePlus, Check, CheckCircle2, Copy, Plus, Minus, Trash2,
-  Mail, Phone, MessageCircle, ShieldCheck, Sparkles, Landmark, Send, AlertCircle, Link2, Heart, Car, BadgeCheck, Crop, XCircle,
+  Mail, Phone, MessageCircle, ShieldCheck, Sparkles, Landmark, Send, AlertCircle, Link2, Heart, Car, BadgeCheck, Crop, XCircle, Video,
 } from 'lucide-react';
 import { CropModal, loadSource, type CropKind, type Pic, type Src } from './photo-crop';
 import { Shell, Logo, ease, tap, wa } from './shell';
@@ -98,7 +98,7 @@ type Form = {
   guests: Guest[]; children: Child[]; drivers: Driver[]; vehicle: string;
   mode: string; paid: string; pdate: string; utr: string; paidAlready: boolean;
   friends: string; message: string; ideas: string; memory: string; links: string[];
-  perform: string[]; performNote: string; volunteer: boolean; symposium: string; paper: boolean;
+  perform: string[]; performNote: string; clip: boolean; volunteer: boolean; symposium: string; paper: boolean;
   agree: boolean; consent: boolean; refund: boolean;
 };
 const EMPTY: Form = {
@@ -111,7 +111,7 @@ const EMPTY: Form = {
   guests: [], children: [], drivers: [], vehicle: '',
   mode: '', paid: '', pdate: '', utr: '', paidAlready: false,
   friends: '', message: '', ideas: '', memory: '', links: [''],
-  perform: [], performNote: '', volunteer: false, symposium: 'Yes', paper: false,
+  perform: [], performNote: '', clip: false, volunteer: false, symposium: 'Yes', paper: false,
   agree: false, consent: false, refund: false,
 };
 const DRAFT = 'bvr54-register-draft-v1';
@@ -260,6 +260,39 @@ function Toggle({ checked, onChange, children, err, id }: { checked: boolean; on
         <span className="text-[15px] leading-relaxed text-ink-soft">{children}</span>
       </label>
       <Err msg={err} />
+    </div>
+  );
+}
+/* optional: a short phone video for the reunion song video, sent on WhatsApp (too big for this form) */
+const CLIP_WA = '919563221146';
+const CLIP_WA_SHOW = '+91 95632 21146';
+const CLIP_EMAIL = 'contact@bengalvets.org';
+function clipWa(name: string, batch: string) {
+  const t = `My video invite for the reunion song.\nName: ${name.trim() || ''}\nBatch: ${batch || ''}\n(The video is attached.)`;
+  return `https://wa.me/${CLIP_WA}?text=${encodeURIComponent(t)}`;
+}
+function ClipCard({ checked, onChange, name, batch }: { checked: boolean; onChange: (v: boolean) => void; name: string; batch: string }) {
+  return (
+    <div data-field="clip" className="overflow-hidden rounded-3xl border border-ink/10 bg-kohl-950 text-sand-50 shadow-2xl shadow-black/20">
+      <div className="p-5 md:p-6">
+        <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-marigold-300"><Video size={14} /> Be in the reunion song <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] tracking-[0.18em] text-sand-200/80">optional</span></p>
+        <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">Your face. Your voice. Your batch.</h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-sand-200/80">We are making the music video of “ফিরে আয় বেলগাছিয়া” with short phone videos from Belgachia people of every batch. Your friends will see you and know you are coming.</p>
+        <div className="mt-4 rounded-2xl bg-white/5 p-4 text-[15px] leading-relaxed">
+          <p className="font-bn text-sand-50">“আমি ডাঃ ______, ______ ব্যাচ। ১০ই জানুয়ারি আমি আসছি। তোরা আসছিস তো?”</p>
+          <p className="mt-2 text-sm text-sand-200/70">4 to 5 seconds · phone held sideways · face the light · any language</p>
+        </div>
+      </div>
+      <div className="flex flex-col gap-3 border-t border-white/10 bg-white/[0.03] p-5 md:flex-row md:items-center md:justify-between md:p-6">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input id="clip" type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+          <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition peer-focus-visible:ring-4 peer-focus-visible:ring-marigold-300/60 ${checked ? 'border-marigold-400 bg-marigold-400 text-kohl-900' : 'border-sand-200/40'}`}>
+            {checked && <Check size={16} strokeWidth={3} />}
+          </span>
+          <span className="text-[15px] text-sand-100">Yes, I will WhatsApp my short video to <b className="text-marigold-300">{CLIP_WA_SHOW}</b> <span className="text-sand-200/70">(Dr. Debi Das)</span>, or e-mail it to {CLIP_EMAIL}</span>
+        </label>
+        <motion.a {...tap} href={clipWa(name, batch)} target="_blank" rel="noopener noreferrer" className="btn-marigold shrink-0 justify-center"><MessageCircle size={16} /> WhatsApp my video</motion.a>
+      </div>
     </div>
   );
 }
@@ -733,7 +766,7 @@ function Register() {
       vehicle: f.vehicle.trim().toUpperCase(),
       total, ...(f.paidAlready ? { mode: f.mode, paid: +f.paid, pdate: f.pdate, utr: f.utr.trim().toUpperCase() } : { payFlow: 'upi' }),
       friends: f.friends.trim(), message: f.message.trim(), ideas: f.ideas.trim(), memory: f.memory.trim(), links: f.links.map((l) => l.trim()).filter(Boolean),
-      perform: f.perform, performNote: f.performNote.trim(), volunteer: f.volunteer, symposium: f.symposium, paper: f.paper,
+      perform: f.clip ? [...f.perform, 'Video invite clip (will send)'] : f.perform, performNote: f.performNote.trim(), volunteer: f.volunteer, symposium: f.symposium, paper: f.paper,
       consent: true,
       idPhoto: { name: photos.id!.name, type: photos.id!.type, data: photos.id!.data },
       memento: { name: photos.memento!.name, type: photos.memento!.type, data: photos.memento!.data },
@@ -1095,6 +1128,8 @@ function Register() {
                 <Text id="message" label="A message for your friends / batch" area rows={2} max={200} value={f.message} onChange={(v) => set('message', v)} placeholder="One or two lines. We may print it on a banner with your name." />
                 <Text id="ideas" label="What would you love to have at the reunion?" area rows={3} max={1000} value={f.ideas} onChange={(v) => set('ideas', v)} placeholder="A batch photo corner, a hostel tour, a song from our time…" />
                 <Text id="memory" label="Share a memory of your college days" area rows={4} max={2000} value={f.memory} onChange={(v) => set('memory', v)} placeholder="A teacher, a friend, the hostel, a funny day…" />
+
+                <ClipCard checked={f.clip} onChange={(v) => set('clip', v)} name={f.first.trim() ? [f.title, tidyName(f.first), tidyName(f.last)].filter(Boolean).join(' ') : ''} batch={f.passYear || f.admYear} />
 
                 <div data-field="old">
                   <Label hint="up to 6 photos">Old photos from your college days</Label>
