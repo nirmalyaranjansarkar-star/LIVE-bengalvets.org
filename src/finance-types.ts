@@ -39,4 +39,6 @@ export interface FinanceData {
   companies: Company[];
   budget: BudgetLine[];
   accounts: Accounts;
+  /** cash given to our collectors, not yet with the Treasurer (money in hand) */
+  withCollectors?: { count: number; amount: number };
 }

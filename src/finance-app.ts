@@ -64,10 +64,10 @@ const personLink = (name: string, label?: string) => name
 const sectorLink = (s: string) => `<button type="button" class="lnk soft" data-sector="${esc(s)}">${esc(tr(s))}</button>`;
 
 /** a 3-part bar: received | promised-not-yet-received | rest. Widths are set later by CSSOM (CSP-safe). */
-const bar = (got: number, prom: number, whole: number, cls = 'mini') => {
+const bar = (got: number, prom: number, whole: number, cls = 'mini', cash = 0) => {
   const w = whole || 1;
-  return `<div class="${cls}" role="img" aria-label="${esc(L(`${inr(got)} received, ${inr(prom)} promised, of ${inr(whole)}`, `${inr(whole)}-এর মধ্যে ${inr(prom)} কথা দেওয়া, ${inr(got)} এসেছে`))}">` +
-    `<i class="g" data-w="${Math.min(100, (got / w) * 100)}"></i><i class="p" data-w="${Math.min(100, (Math.max(0, prom - got) / w) * 100)}"></i><i class="e"></i></div>`;
+  return `<div class="${cls}" role="img" aria-label="${esc(L(`${inr(got)} received${cash ? `, ${inr(cash)} with collectors` : ''}, ${inr(prom)} promised, of ${inr(whole)}`, `${inr(whole)}-এর মধ্যে ${inr(prom)} কথা দেওয়া, ${inr(got)} এসেছে${cash ? `, ${inr(cash)} সংগ্রাহকদের কাছে` : ''}`))}">` +
+    `<i class="g" data-w="${Math.min(100, (got / w) * 100)}"></i>${cash ? `<i class="c" data-w="${Math.min(100, (cash / w) * 100)}"></i>` : ''}<i class="p" data-w="${Math.min(100, (Math.max(0, prom - got - cash) / w) * 100)}"></i><i class="e"></i></div>`;
 };
 const showAll = (n: number) => L(`Show all ${n}`, `সব ${bd(String(n))}টি দেখুন`);
 /** show the first n rows, with a 'Show all' button for the rest */
@@ -149,6 +149,8 @@ function render(root: HTMLElement, first: boolean) {
   const promised = S.reduce((a, s) => a + s.promised, 0);
   const received = S.reduce((a, s) => a + s.received, 0);
   const left = Math.max(0, T - promised);
+  const cash = DATA.withCollectors?.amount || 0;
+  const cashN = DATA.withCollectors?.count || 0;
   const event = istDate(DATA.event);
   const daysLeft = Math.max(0, Math.ceil((event - Date.now()) / DAY));
   const span = Math.max(1, Math.round((event - istDate('2026-11-30')) / DAY));
@@ -170,8 +172,8 @@ function render(root: HTMLElement, first: boolean) {
 
   /* --- in short --- */
   const short1 = `<p class="inshort"><b>${L('In short:', 'এক কথায়:')}</b> ${L(
-    `we need <b>${lakh(T)}</b>. <b>${lakh(promised)}</b> has been promised so far, and <b class="tg">${lakh(received)}</b> of it is in the bank. <b class="tb">${lakh(left)}</b> is still to be raised, with <b>${daysLeft} days</b> to go.`,
-    `দরকার <b>${lakh(T)}</b>। এখনও পর্যন্ত <b>${lakh(promised)}</b> দেওয়ার কথা পাওয়া গেছে, তার মধ্যে <b class="tg">${lakh(received)}</b> ব্যাঙ্কে এসেছে। আরও <b class="tb">${lakh(left)}</b> তুলতে হবে, হাতে আর <b>${num(daysLeft)} দিন</b>।`)}</p>`;
+    `we need <b>${lakh(T)}</b>. <b>${lakh(promised)}</b> has been promised so far, and <b class="tg">${lakh(received)}</b> of it is in the bank${cash ? `, and <b class="tc">${lakh(cash)}</b> is cash with our collectors` : ''}. <b class="tb">${lakh(left)}</b> is still to be raised, with <b>${daysLeft} days</b> to go.`,
+    `দরকার <b>${lakh(T)}</b>। এখনও পর্যন্ত <b>${lakh(promised)}</b> দেওয়ার কথা পাওয়া গেছে, তার মধ্যে <b class="tg">${lakh(received)}</b> ব্যাঙ্কে এসেছে${cash ? `, আর <b class="tc">${lakh(cash)}</b> নগদ সংগ্রাহকদের হাতে আছে` : ''}। আরও <b class="tb">${lakh(left)}</b> তুলতে হবে, হাতে আর <b>${num(daysLeft)} দিন</b>।`)}</p>`;
 
   /* --- 1. hero --- */
   const hero = `<section class="hero rv" id="glance" aria-label="${L('Fund at a glance', 'এক নজরে তহবিল')}">
@@ -184,8 +186,8 @@ function render(root: HTMLElement, first: boolean) {
         <div class="lab">${L('to 10 January', '১০ জানুয়ারি পর্যন্ত')}</div>
       </div>
     </div>
-    ${bar(received, promised, Math.max(T, promised), 'bar')}
-    <div class="legend"><span><i class="dot g"></i>${L('In bank', 'ব্যাঙ্কে এসেছে')} ${lakh(received)}</span><span><i class="dot p"></i>${L('Promised, not yet paid', 'কথা দিয়েছে, এখনও দেয়নি')} ${lakh(promised - received)}</span><span><i class="dot e"></i>${L('Still to raise', 'আরও তুলতে হবে')} ${lakh(left)}</span></div>
+    ${bar(received, promised, Math.max(T, promised), 'bar', cash)}
+    <div class="legend"><span><i class="dot g"></i>${L('In bank', 'ব্যাঙ্কে এসেছে')} ${lakh(received)}</span>${cash ? `<span title="${esc(L(`${cashN} payment(s) in cash, to be handed to the Treasurer`, `${num(cashN)}টি নগদ জমা, কোষাধ্যক্ষের হাতে দেওয়া হবে`))}"><i class="dot c"></i>${L('Cash with collectors', 'নগদ, সংগ্রাহকদের হাতে')} ${lakh(cash)}</span>` : ''}<span><i class="dot p"></i>${L('Promised, not yet paid', 'কথা দিয়েছে, এখনও দেয়নি')} ${lakh(Math.max(0, promised - received - cash))}</span><span><i class="dot e"></i>${L('Still to raise', 'আরও তুলতে হবে')} ${lakh(left)}</span></div>
     <div class="kpis">
       <button type="button" class="kpi k1" data-go="streams"><span class="ki" aria-hidden="true">🎯</span><b class="num">${lakh(T)}</b><span>${L('Our target', 'আমাদের লক্ষ্য')} →</span></button>
       <button type="button" class="kpi k2" data-go="promises"><span class="ki" aria-hidden="true">📜</span><b class="num">${lakh(promised)}</b><span>${L('Promised', 'প্রতিশ্রুতি')} →</span></button>
