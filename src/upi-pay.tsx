@@ -35,8 +35,8 @@ const T = {
     safe: 'You only enter your UPI PIN in your own app. We never ask for OTP, PIN or card number.',
     idHow: 'In your UPI app tap “Pay UPI ID” (or “To UPI ID / number”), paste the ID, and type exactly this amount.',
     neft: 'Or pay by NEFT / IMPS (bank transfer)', neftExact: 'Please send exactly', neftUtr: 'After a bank transfer, type the UTR (transaction no.) in the box below, or reply to our e-mail with it.',
-    limit: 'UPI not working? No problem. Your form is saved. Pay by bank transfer. See the easy steps below.',
-    failTitle: 'UPI not working? Pay by bank transfer',
+    limit: 'Surest way: IMPS bank transfer. So far it has always worked. UPI also works, but our bank stops UPI after about 25 payments a day. Then UPI says “daily limit” or “declined”. Your form is saved, so just pay by IMPS. See the easy steps below.',
+    failTitle: 'Surest way: IMPS bank transfer (also if UPI fails)',
     failSteps: ['Open your bank app (or net banking).', 'Tap “Send money” or “Fund transfer”. Pick IMPS (or NEFT). Add this account:', 'Send this exact amount:', 'Done! If you like, type the UTR (payment number) in the box below.', 'We check the bank. Then we e-mail your receipt and ID card. That means you are registered.'],
     copyAc: 'Copy A/c no.', copyIfsc: 'Copy IFSC',
     diff: 'Paid a different amount by mistake? Just reply to our e-mail with the UTR or a screenshot. We will still find it.',
@@ -51,8 +51,8 @@ const T = {
     safe: 'UPI PIN শুধু নিজের অ্যাপে দেবে। আমরা কখনো OTP, PIN বা কার্ড নম্বর চাই না।',
     idHow: 'UPI অ্যাপে “Pay UPI ID” (বা “To UPI ID / number”) চাপো, ID-টা পেস্ট করো, ঠিক এই অঙ্কটাই লেখো।',
     neft: 'অথবা NEFT / IMPS (ব্যাংক ট্রান্সফার)', neftExact: 'ঠিক এই অঙ্কটাই পাঠাও', neftUtr: 'ব্যাংক ট্রান্সফারের পরে নিচের বাক্সে UTR (ট্রানজাকশন নম্বর) লেখো, বা আমাদের ই-মেলের উত্তরে লিখে দাও।',
-    limit: 'UPI কাজ করছে না? কোনো অসুবিধা নেই। তোমার ফর্ম জমা হয়ে গেছে। ব্যাংক ট্রান্সফারে টাকা দাও। নিচে সহজ ধাপগুলো দেখো।',
-    failTitle: 'UPI কাজ করছে না? ব্যাংক ট্রান্সফারে টাকা দাও',
+    limit: 'সবচেয়ে নিশ্চিত উপায়: IMPS ব্যাংক ট্রান্সফার। এখনো পর্যন্ত এটা সবসময় কাজ করেছে। UPI-ও চলে, কিন্তু আমাদের ব্যাংক দিনে প্রায় ২৫টা UPI পেমেন্টের পরে UPI বন্ধ করে দেয়। তখন UPI বলে “daily limit” বা “declined”। তোমার ফর্ম জমা হয়ে গেছে, তাই IMPS দিয়ে টাকা দাও। নিচে সহজ ধাপগুলো দেখো।',
+    failTitle: 'সবচেয়ে নিশ্চিত: IMPS ব্যাংক ট্রান্সফার (UPI না চললেও)',
     failSteps: ['ব্যাংকের অ্যাপ (বা নেট ব্যাংকিং) খোলো।', '“Send money” বা “Fund transfer” চাপো। IMPS (বা NEFT) বেছে নাও। এই অ্যাকাউন্টটা যোগ করো:', 'ঠিক এই অঙ্কটাই পাঠাও:', 'ব্যস! চাইলে নিচের বাক্সে UTR (পেমেন্ট নম্বর) লিখে দাও।', 'আমরা ব্যাংকে দেখে নিই। তারপর রসিদ আর আইডি কার্ড ই-মেলে পাঠাই। তখনই রেজিস্ট্রেশন সম্পূর্ণ।'],
     copyAc: 'অ্যাকাউন্ট নং কপি করো', copyIfsc: 'IFSC কপি করো',
     diff: 'ভুল করে অন্য অঙ্ক পাঠিয়ে ফেলেছ? আমাদের ই-মেলের উত্তরে UTR বা স্ক্রিনশট দাও। আমরা খুঁজে নেব।',
@@ -92,7 +92,7 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
       <p className="mt-1 text-sm text-sand-200/80">{UPI_NAME} · Union Bank of India</p>
       <p className="mt-4 font-display text-5xl tracking-tight sm:text-6xl">{rupees(amount)}</p>
       <p className="mt-2 text-xs leading-relaxed text-sand-200/70">{t.exact}</p>
-      <p className={`mt-3 rounded-xl border border-marigold-400/40 bg-marigold-400/10 p-3 text-xs font-semibold leading-relaxed text-marigold-200 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.limit} <a href="#upi-fails" className="underline underline-offset-2">↓</a></p>
+      <p className={`mt-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-sm font-semibold leading-relaxed text-emerald-100 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.limit} <a href="#upi-fails" className="underline underline-offset-2">↓</a></p>
 
       <div className="mt-6 flex flex-col items-center">
         <div className="rounded-2xl bg-white p-3 shadow-xl shadow-black/30"><UpiQR text={link} className="h-60 w-60 sm:h-64 sm:w-64" /></div>
