@@ -1,0 +1,23 @@
+/* bengalvets.org/cultural — extras on top of abstracts.css (.abs look) */
+.abs .dls{display:grid;gap:12px}
+@media (min-width:720px){.abs .dls{grid-template-columns:repeat(3,1fr)}}
+.abs .dl{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:#fffdf8;text-decoration:none;color:var(--ink);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s var(--ease)}
+.abs .dl:hover{transform:translateY(-2px) scale(1.01);border-color:#cdbfa6;box-shadow:0 16px 28px -20px rgba(60,40,20,.7)}
+.abs .dl:active{transform:scale(.98)}
+.abs .dl:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.abs .dl .di{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;flex:none;color:#fff}
+.abs .dl .di svg{width:22px;height:22px}
+.abs .dl .di.pdf{background:linear-gradient(140deg,#a8402e,#d0643f)}
+.abs .dl .di.doc{background:linear-gradient(140deg,#2f5d9e,#4f7fc4)}
+.abs .dl .dt{display:flex;flex-direction:column;min-width:0;flex:1}
+.abs .dl .dt b{font-size:16px;line-height:1.3}
+.abs .dl .dt small{color:var(--ink-3);font-size:13px;line-height:1.4}
+.abs .dl .dg{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--brick);flex:none}
+.abs .dl.main{background:var(--kohl);border-color:var(--kohl);color:#f6e7cf}
+.abs .dl.main .dt small{color:#d8c6a8}
+.abs .dl.main .dg{background:var(--mari);border-color:var(--mari);color:var(--kohl)}
+@media (min-width:720px){.abs .dl.main{grid-column:1/-1}}
+.abs .pv2{display:grid;gap:18px;grid-template-columns:1fr 1fr;max-width:720px}
+@media (max-width:560px){.abs .pv2{grid-template-columns:1fr}.abs .pv2 .flyer{max-width:340px;margin:0 auto}}
+#cul .seq{grid-auto-flow:row;grid-template-rows:none}

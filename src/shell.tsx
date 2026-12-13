@@ -59,6 +59,7 @@ export const SUBCOMMITTEES: { en: string; bn: string; href: string }[] = [
   { en: 'Accommodation', bn: 'থাকার ব্যবস্থা', href: '/accommodation' },
   { en: 'Reception & Registration', bn: 'অভ্যর্থনা ও রেজিস্ট্রেশন', href: '/reception' },
   { en: 'Scientific · Call for Abstracts', bn: 'বৈজ্ঞানিক · অ্যাবস্ট্রাক্ট আহ্বান', href: '/abstracts' },
+  { en: 'Cultural · Artiste Agreement', bn: 'সাংস্কৃতিক · শিল্পী চুক্তিপত্র', href: '/cultural' },
   { en: 'Refreshment', bn: 'আপ্যায়ন', href: '' },
   { en: 'Pandal & Decoration', bn: 'প্যান্ডেল ও সাজসজ্জা', href: '' },
   { en: 'IT', bn: 'আইটি', href: '' },
