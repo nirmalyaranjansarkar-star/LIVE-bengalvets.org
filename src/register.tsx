@@ -12,7 +12,7 @@ import { PayBox, UtrBox, rupees } from './upi-pay';
 import { site, logos } from './content';
 import {
   CATEGORIES, type CategoryId, GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, BANK, TITLES, COLLEGES,
-  SECTORS, PG_DEGREES, UG_YEARS, RELATIONS, FOOD, STAY, PERFORM, PAY_MODES, COUNTRY_CODES, YEARS, OTHER, OUTSIDE_INDIA,
+  SECTORS, PRIVATE_PRACTICE, sectorHints, PG_DEGREES, UG_YEARS, RELATIONS, FOOD, STAY, PERFORM, PAY_MODES, COUNTRY_CODES, YEARS, OTHER, OUTSIDE_INDIA,
   STATES, STATE_NAMES, PIN_PREFIX, HIGHLIGHTS, SYMPOSIUM,
 } from './register-data';
 import './index.css';
@@ -138,7 +138,7 @@ function validate(f: Form, p: Photos) {
   if (f.category === 'inservice' || f.category === 'retired') {
     need('passYear', 'Please choose the year.');
   }
-  if (f.category === 'inservice') { need('sector', 'Please choose.'); need('desig'); need('posting'); }
+  if (f.category === 'inservice') { need('sector', 'Please choose.'); if (f.sector !== PRIVATE_PRACTICE) need('desig'); need('posting'); }
   if (f.category === 'retired') { need('desig'); need('retYear', 'Please choose the year.'); }
   if (f.category === 'pg') { need('regNo', 'Please write your university registration / roll number.'); need('pgDegree', 'Please choose.'); need('pgDept'); }
   if (f.category === 'ug') { need('regNo', 'Please write your university registration / roll number.'); need('ugYear', 'Please choose.'); }
@@ -527,7 +527,7 @@ function About() {
           <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">Registration fees</p>
           <ul className="mt-5 divide-y divide-white/10">
             {CATEGORIES.map((c) => (
-              <li key={c.id} className="flex items-baseline justify-between gap-4 py-3"><span className="text-sand-200/85">{c.label}</span><span className="font-display text-2xl text-sand-50">{inr(c.fee)}</span></li>
+              <li key={c.id} className="flex items-baseline justify-between gap-4 py-3"><span className="text-sand-200/85">{(c as { show?: string }).show ?? c.label}</span><span className="font-display text-2xl text-sand-50">{inr(c.fee)}</span></li>
             ))}
           </ul>
           <div className="ticket-cut my-5 opacity-60" />
@@ -754,7 +754,7 @@ function Register() {
       email: f.email.trim().toLowerCase(), mobile: phoneFull(f.code, f.mobile), whatsapp: f.waSame ? phoneFull(f.code, f.mobile) : phoneFull(f.wacode, f.whatsapp),
       category: cat.label, fee: cat.fee,
       college: f.college === 'Other college' ? f.collegeOther.trim() : f.college, admYear: f.category === 'ug' ? f.admYear : '', passYear: f.passYear, regNo: regFull(f),
-      sector: f.sector, desig: f.desig.trim(), posting: f.posting.trim(), postDist: f.postDist.trim(), retYear: f.retYear,
+      sector: f.sector, desig: f.desig.trim() || (f.category === 'inservice' && f.sector === PRIVATE_PRACTICE ? 'Private practitioner' : ''), posting: f.posting.trim(), postDist: f.postDist.trim(), retYear: f.retYear,
       pgDegree: f.pgDegree, pgDept: f.pgDept.trim(), ugYear: f.ugYear,
       house: f.house.trim(), area: f.area.trim(), po: f.po.trim(), town: f.town.trim(), block: f.block.trim(),
       district: f.state === OUTSIDE_INDIA ? '' : f.district === OTHER ? f.districtOther.trim() : f.district,
@@ -886,7 +886,7 @@ function Register() {
                       {on && <motion.span layoutId="cat-glow" className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-marigold-400/30 blur-2xl" transition={{ duration: 0.5, ease }} />}
                       <span className="relative flex items-start justify-between gap-3">
                         <span>
-                          <span className="block font-semibold">{c.label}</span>
+                          <span className="block font-semibold">{(c as { show?: string }).show ?? c.label}</span>
                           <span className={`mt-0.5 block text-xs ${on ? 'text-sand-200/70' : 'text-ink-mute'}`}>{c.note}</span>
                         </span>
                         <span className={`font-display text-2xl ${on ? 'text-marigold-300' : 'text-brick-600'}`}>{inr(c.fee)}</span>
@@ -912,10 +912,12 @@ function Register() {
                     <Text id="regNo" label={regLabel} req={isVet ? null : true} value={f.regNo} onChange={(v) => set('regNo', v)} onBlur={() => touch('regNo')} err={show('regNo')} max={40} />
 
                     {f.category === 'inservice' && <>
-                      <Pick id="sector" label="Where do you work?" req value={f.sector} onChange={(v) => set('sector', v)} options={SECTORS} err={show('sector')} />
-                      <Text id="desig" label="Designation" req value={f.desig} onChange={(v) => set('desig', v)} onBlur={() => touch('desig')} err={show('desig')} placeholder="e.g. Veterinary Officer" />
-                      <Text id="posting" label="Present posting / office" req value={f.posting} onChange={(v) => set('posting', v)} onBlur={() => touch('posting')} err={show('posting')} placeholder="e.g. BAHC, Chinsurah-Mogra" />
-                      <Text id="postDist" label="District of posting" value={f.postDist} onChange={(v) => set('postDist', v)} placeholder="e.g. Hooghly" />
+                      <Pick id="sector" label="Your field of work" req value={f.sector} onChange={(v) => set('sector', v)} options={SECTORS} err={show('sector')} />
+                      {(() => { const h = sectorHints(f.sector); return <>
+                        <Text id="desig" label={h.desig} req={h.desigOpt ? undefined : true} value={f.desig} onChange={(v) => set('desig', v)} onBlur={() => touch('desig')} err={h.desigOpt ? undefined : show('desig')} placeholder={h.desigPh} />
+                        <Text id="posting" label={h.post} req value={f.posting} onChange={(v) => set('posting', v)} onBlur={() => touch('posting')} err={show('posting')} placeholder={h.postPh} />
+                        <Text id="postDist" label={h.dist} value={f.postDist} onChange={(v) => set('postDist', v)} placeholder="e.g. Hooghly" />
+                      </>; })()}
                     </>}
                     {f.category === 'retired' && <>
                       <Text id="desig" label="Last designation" req value={f.desig} onChange={(v) => set('desig', v)} onBlur={() => touch('desig')} err={show('desig')} />
