@@ -2,7 +2,7 @@
 // Fees come from the final brochure (02.12.2026) and the OC decision of 01.12.2026.
 
 export const CATEGORIES = [
-  { id: 'inservice', label: 'In-service Veterinarian', short: 'In-service', fee: 1500, note: 'Working veterinarians in any sector' },
+  { id: 'inservice', label: 'In-service Veterinarian', short: 'In-service', fee: 1500, note: 'Any working vet: Govt, university, company, private practice or self-employed' },
   { id: 'retired', label: 'Retired Veterinarian', short: 'Retired', fee: 1000, note: 'Retired from service' },
   { id: 'pg', label: 'Post Graduate Veterinary Student', short: 'PG student', fee: 500, note: 'M.V.Sc. / Ph.D. scholars' },
   { id: 'ug', label: 'Under Graduate Veterinary Student', short: 'UG student', fee: 200, note: 'B.V.Sc. & A.H. students and interns' },
@@ -30,6 +30,8 @@ export const COLLEGES = [
   'Faculty of Veterinary & Animal Sciences, WBUAFS',
   'Other college',
 ];
+
+export const PRIVATE_PRACTICE = 'Private practice / self-employed';
 
 export const SECTORS = [
   'Govt. of West Bengal – প্রাণী সম্পদ বিকাশ বিভাগ (ARD)',

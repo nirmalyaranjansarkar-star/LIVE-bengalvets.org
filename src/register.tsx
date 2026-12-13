@@ -12,7 +12,7 @@ import { PayBox, UtrBox, rupees } from './upi-pay';
 import { site, logos } from './content';
 import {
   CATEGORIES, type CategoryId, GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, BANK, TITLES, COLLEGES,
-  SECTORS, PG_DEGREES, UG_YEARS, RELATIONS, FOOD, STAY, PERFORM, PAY_MODES, COUNTRY_CODES, YEARS, OTHER, OUTSIDE_INDIA,
+  SECTORS, PRIVATE_PRACTICE, PG_DEGREES, UG_YEARS, RELATIONS, FOOD, STAY, PERFORM, PAY_MODES, COUNTRY_CODES, YEARS, OTHER, OUTSIDE_INDIA,
   STATES, STATE_NAMES, PIN_PREFIX, HIGHLIGHTS, SYMPOSIUM,
 } from './register-data';
 import './index.css';
@@ -138,7 +138,7 @@ function validate(f: Form, p: Photos) {
   if (f.category === 'inservice' || f.category === 'retired') {
     need('passYear', 'Please choose the year.');
   }
-  if (f.category === 'inservice') { need('sector', 'Please choose.'); need('desig'); need('posting'); }
+  if (f.category === 'inservice') { need('sector', 'Please choose.'); if (f.sector !== PRIVATE_PRACTICE) need('desig'); need('posting'); }
   if (f.category === 'retired') { need('desig'); need('retYear', 'Please choose the year.'); }
   if (f.category === 'pg') { need('regNo', 'Please write your university registration / roll number.'); need('pgDegree', 'Please choose.'); need('pgDept'); }
   if (f.category === 'ug') { need('regNo', 'Please write your university registration / roll number.'); need('ugYear', 'Please choose.'); }
@@ -754,7 +754,7 @@ function Register() {
       email: f.email.trim().toLowerCase(), mobile: phoneFull(f.code, f.mobile), whatsapp: f.waSame ? phoneFull(f.code, f.mobile) : phoneFull(f.wacode, f.whatsapp),
       category: cat.label, fee: cat.fee,
       college: f.college === 'Other college' ? f.collegeOther.trim() : f.college, admYear: f.category === 'ug' ? f.admYear : '', passYear: f.passYear, regNo: regFull(f),
-      sector: f.sector, desig: f.desig.trim(), posting: f.posting.trim(), postDist: f.postDist.trim(), retYear: f.retYear,
+      sector: f.sector, desig: f.desig.trim() || (f.category === 'inservice' && f.sector === PRIVATE_PRACTICE ? 'Private practitioner' : ''), posting: f.posting.trim(), postDist: f.postDist.trim(), retYear: f.retYear,
       pgDegree: f.pgDegree, pgDept: f.pgDept.trim(), ugYear: f.ugYear,
       house: f.house.trim(), area: f.area.trim(), po: f.po.trim(), town: f.town.trim(), block: f.block.trim(),
       district: f.state === OUTSIDE_INDIA ? '' : f.district === OTHER ? f.districtOther.trim() : f.district,
@@ -913,9 +913,15 @@ function Register() {
 
                     {f.category === 'inservice' && <>
                       <Pick id="sector" label="Where do you work?" req value={f.sector} onChange={(v) => set('sector', v)} options={SECTORS} err={show('sector')} />
-                      <Text id="desig" label="Designation" req value={f.desig} onChange={(v) => set('desig', v)} onBlur={() => touch('desig')} err={show('desig')} placeholder="e.g. Veterinary Officer" />
-                      <Text id="posting" label="Present posting / office" req value={f.posting} onChange={(v) => set('posting', v)} onBlur={() => touch('posting')} err={show('posting')} placeholder="e.g. BAHC, Chinsurah-Mogra" />
-                      <Text id="postDist" label="District of posting" value={f.postDist} onChange={(v) => set('postDist', v)} placeholder="e.g. Hooghly" />
+                      {f.sector === PRIVATE_PRACTICE ? <>
+                        <Text id="desig" label="Your work" value={f.desig} onChange={(v) => set('desig', v)} placeholder="e.g. Private practitioner" />
+                        <Text id="posting" label="Clinic / place of practice" req value={f.posting} onChange={(v) => set('posting', v)} onBlur={() => touch('posting')} err={show('posting')} placeholder="e.g. Pet clinic, Barasat" />
+                        <Text id="postDist" label="District where you practise" value={f.postDist} onChange={(v) => set('postDist', v)} placeholder="e.g. North 24 Parganas" />
+                      </> : <>
+                        <Text id="desig" label="Designation" req value={f.desig} onChange={(v) => set('desig', v)} onBlur={() => touch('desig')} err={show('desig')} placeholder="e.g. Veterinary Officer" />
+                        <Text id="posting" label="Present posting / office" req value={f.posting} onChange={(v) => set('posting', v)} onBlur={() => touch('posting')} err={show('posting')} placeholder="e.g. BAHC, Chinsurah-Mogra" />
+                        <Text id="postDist" label="District of posting" value={f.postDist} onChange={(v) => set('postDist', v)} placeholder="e.g. Hooghly" />
+                      </>}
                     </>}
                     {f.category === 'retired' && <>
                       <Text id="desig" label="Last designation" req value={f.desig} onChange={(v) => set('desig', v)} onBlur={() => touch('desig')} err={show('desig')} />
