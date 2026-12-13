@@ -142,7 +142,7 @@ function render(root: HTMLElement, first: boolean) {
     <div class="mgrid">${lead(CHAIRMAN, true)}${lead(CONVENOR)}</div>
     <h3 class="grp">${L('Co-Chairmen', 'কো-চেয়ারম্যান')}</h3>
     <ul class="names rv">${COCHAIRS.map((p) => `<li>${nm(p)}</li>`).join('')}</ul>
-    <h3 class="grp">${L('Student members', 'ছাত্রী সদস্য')}</h3>
+    <h3 class="grp">${L('Student members', 'ছাত্রছাত্রী সদস্য')}</h3>
     <ul class="names st rv">${STUDENTS.map((p) => `<li>${nm(p)}</li>`).join('')}</ul>
     <div class="partner rv">
       <p class="pk">${L('Works hand in hand with', 'যাদের সঙ্গে হাতে হাত মিলিয়ে কাজ')}</p>
