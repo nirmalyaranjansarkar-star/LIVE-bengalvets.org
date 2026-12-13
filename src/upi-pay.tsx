@@ -27,7 +27,7 @@ export function UpiQR({ text, className }: { text: string; className?: string })
 
 const T = {
   en: {
-    to: 'Paying to', exact: 'Please pay this exact amount. The few extra paise (less than ₹1) are not a fee: they make your amount different from everyone else’s, so we find your payment in the bank without a transaction ID or screenshot.',
+    to: 'Paying to', exact: 'Please pay this exact amount. The few extra paise (less than ₹1) are not a fee: they make your amount different from everyone else’s, so we find your payment in the bank without a transaction ID or screenshot. Pay only once. Already paid a round ₹1,500 (without the paise)? That is fine. Please do not pay again.',
     phoneTitle: 'Pay from this phone', pcTitle: 'Scan with your phone',
     steps: ['Take a screenshot of this QR code (or tap “Save QR”).', 'Open Google Pay, PhonePe, Paytm or your bank app. Tap “Scan QR”.', 'Tap the photo / gallery icon and choose the screenshot.', 'The amount is filled in. Enter your UPI PIN. Done!'],
     pcSteps: ['Open Google Pay, PhonePe, Paytm or your bank app on your phone.', 'Tap “Scan QR” and scan this code.', 'The amount is filled in. Enter your UPI PIN. Done!'],
@@ -39,11 +39,11 @@ const T = {
     failTitle: 'Surest way: IMPS bank transfer (also if UPI fails)',
     failSteps: ['Open your bank app (or net banking).', 'Tap “Send money” or “Fund transfer”. Pick IMPS (or NEFT). Add this account:', 'Send this exact amount:', 'Done! If you like, type the UTR (payment number) in the box below.', 'We check the bank. Then we e-mail your receipt and ID card. That means you are registered.'],
     copyAc: 'Copy A/c no.', copyIfsc: 'Copy IFSC',
-    diff: 'Paid a different amount by mistake? Just reply to our e-mail with the UTR or a screenshot. We will still find it.',
+    diff: 'Paid a round ₹1,500, or another amount? That is fine. Please do not pay again. Just type the UTR in the box below, or reply to our e-mail with it. We will find it.',
     bank: [['Account name', 'VETERINARY RE UNION'], ['Account no.', '774802010010527'], ['IFSC', 'UBIN0577481'], ['Bank', 'Union Bank of India, Belgachia']],
   },
   bn: {
-    to: 'টাকা যাবে', exact: 'ঠিক এই অঙ্কটাই পাঠাও। শেষের কয়েক পয়সা (₹১-এর কম) কোনো চার্জ নয়: এতে তোমার অঙ্কটা সবার থেকে আলাদা হয়, তাই ট্রানজ্যাকশন আইডি বা স্ক্রিনশট ছাড়াই ব্যাংকে তোমার টাকাটা খুঁজে পাই।',
+    to: 'টাকা যাবে', exact: 'ঠিক এই অঙ্কটাই পাঠাও। শেষের কয়েক পয়সা (₹১-এর কম) কোনো চার্জ নয়: এতে তোমার অঙ্কটা সবার থেকে আলাদা হয়, তাই ট্রানজ্যাকশন আইডি বা স্ক্রিনশট ছাড়াই ব্যাংকে তোমার টাকাটা খুঁজে পাই। টাকা একবারই দেবে। পয়সা ছাড়া গোটা ₹১,৫০০ আগেই দিয়ে দিয়েছ? তাতেই চলবে। আর টাকা দিও না।',
     phoneTitle: 'এই ফোন থেকেই টাকা দাও', pcTitle: 'ফোন দিয়ে স্ক্যান করো',
     steps: ['এই QR কোডের একটা স্ক্রিনশট নাও (বা “QR সেভ করো” চাপো)।', 'Google Pay, PhonePe, Paytm বা ব্যাংকের অ্যাপ খোলো। “Scan QR” চাপো।', 'ছবি / গ্যালারির চিহ্নে চাপো, স্ক্রিনশটটা বেছে নাও।', 'অঙ্ক নিজেই বসে যাবে। UPI PIN দাও। ব্যস!'],
     pcSteps: ['ফোনে Google Pay, PhonePe, Paytm বা ব্যাংকের অ্যাপ খোলো।', '“Scan QR” চেপে এই কোডটা স্ক্যান করো।', 'অঙ্ক নিজেই বসে যাবে। UPI PIN দাও। ব্যস!'],
@@ -55,7 +55,7 @@ const T = {
     failTitle: 'সবচেয়ে নিশ্চিত: IMPS ব্যাংক ট্রান্সফার (UPI না চললেও)',
     failSteps: ['ব্যাংকের অ্যাপ (বা নেট ব্যাংকিং) খোলো।', '“Send money” বা “Fund transfer” চাপো। IMPS (বা NEFT) বেছে নাও। এই অ্যাকাউন্টটা যোগ করো:', 'ঠিক এই অঙ্কটাই পাঠাও:', 'ব্যস! চাইলে নিচের বাক্সে UTR (পেমেন্ট নম্বর) লিখে দাও।', 'আমরা ব্যাংকে দেখে নিই। তারপর রসিদ আর আইডি কার্ড ই-মেলে পাঠাই। তখনই রেজিস্ট্রেশন সম্পূর্ণ।'],
     copyAc: 'অ্যাকাউন্ট নং কপি করো', copyIfsc: 'IFSC কপি করো',
-    diff: 'ভুল করে অন্য অঙ্ক পাঠিয়ে ফেলেছ? আমাদের ই-মেলের উত্তরে UTR বা স্ক্রিনশট দাও। আমরা খুঁজে নেব।',
+    diff: 'গোটা ₹১,৫০০ বা অন্য অঙ্ক পাঠিয়েছ? তাতেই চলবে। আর টাকা দিও না। নিচের বাক্সে UTR লেখো, বা আমাদের ই-মেলের উত্তরে লিখে দাও। আমরা খুঁজে নেব।',
     bank: [['অ্যাকাউন্টের নাম', 'VETERINARY RE UNION'], ['অ্যাকাউন্ট নং', '774802010010527'], ['IFSC', 'UBIN0577481'], ['ব্যাংক', 'Union Bank of India, Belgachia']],
   },
 };
@@ -161,10 +161,10 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
 export const REG_ENDPOINT = (typeof location !== 'undefined' && (location.hostname.endsWith('bengalvets.org') || new URLSearchParams(location.search).has('live')))
   ? 'https://script.google.com/macros/s/AKfycbye9HE6xS2yv1r6W1syzQ-YrnPlb94Nux8hb9-W3s2zwf-U0xwm37whxUINH4AS077ang/exec' : '';
 const U = {
-  en: { title: 'Already paid? Tell us the UTR (optional)', hint: 'Paid a different amount, or by NEFT? Type the UTR / transaction no. from your payment app. You do NOT need to fill the form again.',
-    ph: 'UTR, e.g. 512345678901', send: 'Send', sending: 'Sending…', ok: 'Thank you. We added it to your registration', bad: 'Please type the UTR (letters and numbers, 8 to 30 long).', fail: 'Could not send. Please try again, or reply to our e-mail with the UTR.' },
-  bn: { title: 'টাকা দিয়ে দিয়েছ? UTR জানাও (না দিলেও চলবে)', hint: 'অন্য অঙ্ক বা NEFT দিয়ে দিয়েছ? পেমেন্ট অ্যাপ থেকে UTR / ট্রানজাকশন নম্বর লেখো। ফর্ম আবার পূরণ করতে হবে না।',
-    ph: 'UTR, যেমন 512345678901', send: 'পাঠাও', sending: 'পাঠানো হচ্ছে…', ok: 'ধন্যবাদ। তোমার রেজিস্ট্রেশনে যোগ হয়েছে', bad: 'UTR লেখো (অক্ষর ও সংখ্যা, ৮ থেকে ৩০টি)।', fail: 'পাঠানো গেল না। আবার চেষ্টা করো, বা আমাদের ই-মেলের উত্তরে UTR লিখে দাও।' },
+  en: { title: 'Already paid? Tell us the UTR (optional)', hint: 'Paid a round amount (like ₹1,500), a different amount, or by NEFT? Type the UTR / transaction no. from your payment app. You do NOT need to pay again or fill the form again.',
+    ph: 'UTR, e.g. 512345678901', send: 'Send', sending: 'Sending…', ok: 'Thank you. We added it to your registration. Please do not pay again. Your receipt and ID card come by e-mail after the bank check', bad: 'Please type the UTR (letters and numbers, 8 to 30 long).', fail: 'Could not send. Please try again, or reply to our e-mail with the UTR.' },
+  bn: { title: 'টাকা দিয়ে দিয়েছ? UTR জানাও (না দিলেও চলবে)', hint: 'গোটা অঙ্ক (যেমন ₹১,৫০০), অন্য অঙ্ক বা NEFT দিয়ে দিয়েছ? পেমেন্ট অ্যাপ থেকে UTR / ট্রানজাকশন নম্বর লেখো। আর টাকা দিতে বা ফর্ম আবার পূরণ করতে হবে না।',
+    ph: 'UTR, যেমন 512345678901', send: 'পাঠাও', sending: 'পাঠানো হচ্ছে…', ok: 'ধন্যবাদ। তোমার রেজিস্ট্রেশনে যোগ হয়েছে। আর টাকা দিও না। ব্যাংকে দেখার পরে রসিদ আর আইডি কার্ড ই-মেলে আসবে', bad: 'UTR লেখো (অক্ষর ও সংখ্যা, ৮ থেকে ৩০টি)।', fail: 'পাঠানো গেল না। আবার চেষ্টা করো, বা আমাদের ই-মেলের উত্তরে UTR লিখে দাও।' },
 };
 export function UtrBox({ refNo, email, lang = 'en', dark = false }: { refNo: string; email?: string; lang?: 'en' | 'bn'; dark?: boolean }) {
   const t = U[lang];
