@@ -289,7 +289,7 @@ function ClipCard({ checked, onChange, name, batch }: { checked: boolean; onChan
           <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition peer-focus-visible:ring-4 peer-focus-visible:ring-marigold-300/60 ${checked ? 'border-marigold-400 bg-marigold-400 text-kohl-900' : 'border-sand-200/40'}`}>
             {checked && <Check size={16} strokeWidth={3} />}
           </span>
-          <span className="text-[15px] text-sand-100">Yes, I will WhatsApp my short video to <b className="text-marigold-300">{CLIP_WA_SHOW}</b> <span className="text-sand-200/70">(Dr. Debi Das)</span>, or e-mail it to {CLIP_EMAIL}</span>
+          <span className="text-[15px] text-sand-100">Yes, I will WhatsApp my short video to <b className="text-marigold-300">{CLIP_WA_SHOW}</b> <span className="text-sand-200/70">(Dr. Debi Prasad Nandi)</span>, or e-mail it to {CLIP_EMAIL}</span>
         </label>
         <motion.a {...tap} href={clipWa(name, batch)} target="_blank" rel="noopener noreferrer" className="btn-marigold shrink-0 justify-center"><MessageCircle size={16} /> WhatsApp my video</motion.a>
       </div>
