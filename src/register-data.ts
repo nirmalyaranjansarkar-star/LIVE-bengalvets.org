@@ -2,7 +2,7 @@
 // Fees come from the final brochure (02.12.2026) and the OC decision of 01.12.2026.
 
 export const CATEGORIES = [
-  { id: 'inservice', label: 'In-service Veterinarian', short: 'In-service', fee: 1500, note: 'Any working vet: Govt, university, company, private practice or self-employed' },
+  { id: 'inservice', label: 'In-service Veterinarian', show: 'In-service / Working Veterinarian', short: 'Working vet', fee: 1500, note: 'Every working vet: Govt, teaching, research, IAS / IPS / WBCS / WBPS, banks, Amul & dairies, companies, private practice, any field' },
   { id: 'retired', label: 'Retired Veterinarian', short: 'Retired', fee: 1000, note: 'Retired from service' },
   { id: 'pg', label: 'Post Graduate Veterinary Student', short: 'PG student', fee: 500, note: 'M.V.Sc. / Ph.D. scholars' },
   { id: 'ug', label: 'Under Graduate Veterinary Student', short: 'UG student', fee: 200, note: 'B.V.Sc. & A.H. students and interns' },
@@ -35,17 +35,34 @@ export const PRIVATE_PRACTICE = 'Private practice / self-employed';
 
 export const SECTORS = [
   'Govt. of West Bengal – প্রাণী সম্পদ বিকাশ বিভাগ (ARD)',
+  'Teaching – veterinary university / college',
+  'Research – ICAR / research institute',
+  'Administrative / police service (IAS, IPS, WBCS, WBPS…)',
   'Govt. of West Bengal – other department',
-  'University / college (teaching)',
-  'ICAR / research institute',
   'Central Government / Defence (RVC)',
   'Other State Government',
   'Bank / insurance / NABARD',
+  'Dairy / milk federation / cooperative (Amul etc.)',
+  'Pharma / feed / animal-health company',
   'Private company / industry',
-  'Private practice / self-employed',
-  'NGO / cooperative / milk union',
-  'Other',
+  PRIVATE_PRACTICE,
+  'Zoo / wildlife / forest',
+  'NGO / international agency',
+  'Working abroad',
+  'Other field',
 ];
+
+// Labels and examples for the work boxes, so every field feels at home.
+export function sectorHints(sector: string) {
+  if (sector === PRIVATE_PRACTICE) return { desig: 'Your work', desigPh: 'e.g. Private practitioner', desigOpt: true, post: 'Clinic / place of practice', postPh: 'e.g. Pet clinic, Barasat', dist: 'District where you practise' };
+  if (sector.startsWith('Teaching')) return { desig: 'Designation', desigPh: 'e.g. Professor / Assistant Professor', post: 'Department and college', postPh: 'e.g. Dept. of Surgery, WBUAFS, Kolkata', dist: 'District' };
+  if (sector.startsWith('Research')) return { desig: 'Designation', desigPh: 'e.g. Senior Scientist', post: 'Institute', postPh: 'e.g. ICAR-NIVEDI', dist: 'District / city' };
+  if (sector.startsWith('Administrative')) return { desig: 'Service and post', desigPh: 'e.g. WBCS (Exe.), BDO / IPS, SP', post: 'Present office', postPh: 'e.g. Office of the BDO, Polba-Dadpur', dist: 'District of posting' };
+  if (sector.startsWith('Bank')) return { desig: 'Designation', desigPh: 'e.g. Manager (Agri)', post: 'Bank and branch', postPh: 'e.g. NABARD, Kolkata RO', dist: 'District' };
+  if (sector.startsWith('Dairy') || sector.startsWith('Pharma') || sector.startsWith('Private company')) return { desig: 'Designation', desigPh: 'e.g. Manager, Animal Health', post: 'Company and place', postPh: 'e.g. Amul, Anand', dist: 'District / city' };
+  if (sector === 'Working abroad') return { desig: 'Designation', desigPh: 'e.g. Veterinary Surgeon', post: 'Organisation and country', postPh: 'e.g. City Vet Clinic, Dubai', dist: 'City' };
+  return { desig: 'Designation', desigPh: 'e.g. Veterinary Officer', post: 'Present posting / office', postPh: 'e.g. BAHC, Chinsurah-Mogra', dist: 'District of posting' };
+}
 
 export const PG_DEGREES = ['M.V.Sc.', 'Ph.D.', 'Other'];
 export const UG_YEARS = ['1st year', '2nd year', '3rd year', '4th year', '5th year', 'Internship'];
