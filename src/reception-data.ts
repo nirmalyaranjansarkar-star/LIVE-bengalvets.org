@@ -35,6 +35,25 @@ export const STUDENTS: [string, string][] = [
   ['Arpan Chatterjee', 'অর্পণ চট্টোপাধ্যায়'],
   ['Devkumar Roy', 'দেবকুমার রায়'],
   ['Rahul Mondal', 'রাহুল মণ্ডল'],
+  /* 14.12.2026 3:22 PM: "New working members" list (via NRS). Repeats (Ankita, Koyel, Mou, Rupsa, Rupam, Rahul) not added again. */
+  ['Atmaja Sarkar', 'আত্মজা সরকার'],
+  ['Kushal Sarkar', 'কুশল সরকার'],
+  ['Ayush Gupta', 'আয়ুষ গুপ্ত'],
+  ['Joydeep Raha', 'জয়দীপ রাহা'],
+  ['Akash Ghorai', 'আকাশ ঘোড়ুই'],
+  ['Ayan Rana', 'অয়ন রাণা'],
+  ['Subha Biswas', 'শুভ বিশ্বাস'],
+  ['Akash Majumdar', 'আকাশ মজুমদার'],
+  ['Parthib Biswas', 'পার্থিব বিশ্বাস'],
+  ['Akash Sau', 'আকাশ সাউ'],
+  ['Puskar Mandal', 'পুষ্কর মণ্ডল'],
+  ['Arit Chowdhury', 'অরিত চৌধুরী'],
+  ['Sourav Barik', 'সৌরভ বারিক'],
+  ['Joy Biswas', 'জয় বিশ্বাস'],
+  ['Argha Roy', 'অর্ঘ্য রায়'],
+  ['Ujjal Goshal', 'উজ্জ্বল ঘোষাল'],
+  ['Sougata Patra', 'সৌগত পাত্র'],
+  ['Akash Dey', 'আকাশ দে'],
 ];
 /* Works hand in hand with the IT Sub-committee (online registration, ID cards, this website). */
 export const IT: Person[] = [
