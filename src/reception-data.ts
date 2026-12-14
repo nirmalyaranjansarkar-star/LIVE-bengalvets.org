@@ -28,6 +28,13 @@ export const STUDENTS: [string, string][] = [
   ['Pracheta Sarkar', 'প্রচেতা সরকার'],
   ['Koyel Paul', 'কোয়েল পাল'],
   ['Ankita Sarkar', 'অঙ্কিতা সরকার'],
+  /* 14.12.2026: 6 more from Dr. Sukanta Roy (via NRS). */
+  ['Animesh Mahata', 'অনিমেষ মাহাতো'],
+  ['Sourav Sarkar', 'সৌরভ সরকার'],
+  ['Basudev Debnath', 'বাসুদেব দেবনাথ'],
+  ['Arpan Chatterjee', 'অর্পণ চট্টোপাধ্যায়'],
+  ['Devkumar Roy', 'দেবকুমার রায়'],
+  ['Rahul Mondal', 'রাহুল মণ্ডল'],
 ];
 /* Works hand in hand with the IT Sub-committee (online registration, ID cards, this website). */
 export const IT: Person[] = [
