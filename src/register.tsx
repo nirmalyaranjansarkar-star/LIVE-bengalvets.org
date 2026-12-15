@@ -97,6 +97,7 @@ type Form = {
   food: string; stay: string; needs: string;
   guests: Guest[]; children: Child[]; drivers: Driver[]; vehicle: string;
   mode: string; paid: string; pdate: string; utr: string; paidAlready: boolean;
+  cash: boolean; cashName: string; cashMobile: string; cashEmail: string; cashDist: string;
   friends: string; message: string; ideas: string; memory: string; links: string[];
   perform: string[]; performNote: string; clip: boolean; volunteer: boolean; symposium: string; paper: boolean;
   agree: boolean; consent: boolean; refund: boolean;
@@ -110,6 +111,7 @@ const EMPTY: Form = {
   food: 'Non-veg', stay: STAY[0], needs: '',
   guests: [], children: [], drivers: [], vehicle: '',
   mode: '', paid: '', pdate: '', utr: '', paidAlready: false,
+  cash: false, cashName: '', cashMobile: '', cashEmail: '', cashDist: '',
   friends: '', message: '', ideas: '', memory: '', links: [''],
   perform: [], performNote: '', clip: false, volunteer: false, symposium: 'Yes', paper: false,
   agree: false, consent: false, refund: false,
@@ -168,6 +170,14 @@ function validate(f: Form, p: Photos) {
     need('pdate', 'Please choose the date.');
     if (!/^[A-Za-z0-9]{6,30}$/.test(f.utr.trim())) e.utr = 'Write the transaction ID / UTR (6–30 letters or numbers, no spaces).';
   }
+  /* 15.12.2026 NRS: cash given to a person (bank transfers failing). Name, mobile and e-mail of that person are needed. */
+  if (f.cash) {
+    if (!f.cashName.trim()) e.cashName = 'Write the name of the person you gave the cash to.';
+    else if (!NAME_RE.test(f.cashName.trim())) e.cashName = 'Use English letters only (A–Z, dot, space).';
+    if (!phoneOk('+91', f.cashMobile)) e.cashMobile = 'Write a 10-digit mobile number.';
+    if (!EMAIL_RE.test(f.cashEmail.trim())) e.cashEmail = 'Write a correct e-mail, like name@gmail.com';
+    else if (f.cashEmail.trim().toLowerCase() === f.email.trim().toLowerCase()) e.cashEmail = 'This must be the e-mail of the person who took the cash, not yours.';
+  }
   f.links.forEach((l, i) => { if (l.trim() && !urlOk(l)) e['l' + i] = 'This link should start with https://'; });
   if (!f.agree) e.agree = 'Please tick this.';
   if (!f.consent) e.consent = 'Please tick this.';
@@ -184,7 +194,7 @@ const STEP_KEYS: [string, RegExp][] = [
   ['s3', /^(area|town|state|district|districtOther|pin|country)$/],
   ['s4', /^(idPhoto|memento)$/],
   ['s5', /^(g|gp|gm|ge|c|ca|d|dp)\d+$/],
-  ['s6', /^(mode|paid|pdate|utr|shot)$/],
+  ['s6', /^(mode|paid|pdate|utr|shot|cashName|cashMobile|cashEmail)$/],
   ['s7', /^l\d+$/],
   ['s8', /^(agree|consent|refund)$/],
 ];
@@ -614,7 +624,7 @@ function Register() {
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendErr, setSendErr] = useState('');
-  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean }>(null);
+  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean; cashTo?: string }>(null);
   const paidTouched = useRef(false);
   const [bar, setBar] = useState(false);
   /* Links like /register#form open straight at the form. The page is drawn by script after the
@@ -764,7 +774,10 @@ function Register() {
       children: f.children.map((c, i) => ({ name: tidyName(c.name), age: c.age, food: c.food, photo: photos.children[i] ? { name: photos.children[i]!.name, type: photos.children[i]!.type, data: photos.children[i]!.data } : null })),
       drivers: f.drivers.map((d) => ({ name: d.unknown ? `Driver of ${fullName}` : tidyName(d.name), phone: d.phone.trim() ? phoneFull('+91', d.phone) : '' })),
       vehicle: f.vehicle.trim().toUpperCase(),
-      total, ...(f.paidAlready ? { mode: f.mode, paid: +f.paid, pdate: f.pdate, utr: f.utr.trim().toUpperCase() } : { payFlow: 'upi' }),
+      total, ...(f.cash ? { payFlow: 'cash', mode: 'Cash', paid: total, pdate: new Date().toISOString().slice(0, 10), utr: '',
+        cash: { name: [/^dr\.?\s/i.test(f.cashName.trim()) ? '' : 'Dr.', tidyName(f.cashName.replace(/^dr\.?\s*/i, ''))].filter(Boolean).join(' '),
+          mobile: phoneFull('+91', f.cashMobile), email: f.cashEmail.trim().toLowerCase(), district: f.category === 'inservice' ? f.cashDist : '' } }
+        : f.paidAlready ? { mode: f.mode, paid: +f.paid, pdate: f.pdate, utr: f.utr.trim().toUpperCase() } : { payFlow: 'upi' }),
       friends: f.friends.trim(), message: f.message.trim(), ideas: f.ideas.trim(), memory: f.memory.trim(), links: f.links.map((l) => l.trim()).filter(Boolean),
       perform: f.clip ? [...f.perform, 'Video invite clip (will send)'] : f.perform, performNote: f.performNote.trim(), volunteer: f.volunteer, symposium: f.symposium, paper: f.paper,
       consent: true,
@@ -787,10 +800,10 @@ function Register() {
         amount = Number(j.amount) || 0; gotRef = j.ref || ref; updated = !!j.updated;
       } else {
         await new Promise((ok) => setTimeout(ok, 900));
-        if (!f.paidAlready) amount = total + 0.37;
+        if (!f.paidAlready && !f.cash) amount = total + 0.37;
       }
       store.del(DRAFT);
-      setDone({ ref: gotRef, email: data.email, total, name: fullName, amount, updated });
+      setDone({ ref: gotRef, email: data.email, total, name: fullName, amount: f.cash ? 0 : amount, updated, cashTo: f.cash ? (data as any).cash.name : '' });
       smoothTo(document.getElementById('form')!, -120);
     } catch (x: any) {
       setSendErr(`Could not send. Please check your internet and try again. If it still fails, e-mail ${site.registrationEmail}. (${x?.message || 'error'})`);
@@ -1046,7 +1059,9 @@ function Register() {
             </Step>
 
             {/* 6. payment (10.12.2026: one-tap UPI after Submit; proof only for people who already paid) */}
-            <Step id="s6" n={6} title={bn ? 'পেমেন্ট' : 'Payment'} done={stepDone('s6')} lead={f.paidAlready
+            <Step id="s6" n={6} title={bn ? 'পেমেন্ট' : 'Payment'} done={stepDone('s6')} lead={f.cash
+              ? (bn ? <>যাঁর হাতে নগদ টাকা দিয়েছ, তাঁর নাম, মোবাইল আর ই-মেল লেখো।</> : <>Write the name, mobile and e-mail of the person you gave the cash to.</>)
+              : f.paidAlready
               ? <>Write the details of the money you already sent. A screenshot is optional.</>
               : bn ? <>টাকা দেবে একদম শেষে। <b className="text-ink">Submit</b> চাপার পরে তোমার নিজের অঙ্কের একটা <b className="text-ink">QR কোড</b> আসবে। যেকোনো UPI অ্যাপে (Google Pay, PhonePe, Paytm…) স্ক্যান করো, অঙ্ক নিজেই বসে যাবে। শুধু PIN দাও। ট্রানজ্যাকশন আইডি বা পেমেন্টের স্ক্রিনশট জমা দিতে হবে না।</>
               : <>You pay at the very end. After you press <b className="text-ink">Submit</b>, a <b className="text-ink">QR code</b> with your own amount appears. Scan it with any UPI app (Google Pay, PhonePe, Paytm…) and the amount is filled in. Just enter your PIN. No transaction ID or payment screenshot to send.</>}>
@@ -1063,7 +1078,26 @@ function Register() {
                   <p className="flex items-baseline justify-between"><span className="font-semibold">Total</span><motion.span key={total} initial={{ scale: 1.15, color: '#a8402e' }} animate={{ scale: 1, color: '#2b2019' }} transition={{ duration: 0.5, ease }} className="font-display text-4xl">{inr(total)}</motion.span></p>
                   {!f.category && <p className="mt-2 text-xs text-brick-600">Choose your category in step 2 to see the total.</p>}
                 </div>
-                {f.paidAlready ? (
+                {f.cash ? (
+                  <div className="rounded-[24px] bg-kohl-900 p-6 text-sand-50">
+                    <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">{bn ? 'নগদে দিলে' : 'If you paid in cash'}</p>
+                    <ol className="mt-3 space-y-3 text-sm leading-relaxed text-sand-200/90">
+                      {(bn ? [
+                        'মোট টাকা নগদে দাও কোনো ভেটেরিনারি ডাক্তার বা কমিটির সদস্যের হাতে।',
+                        'তাঁর নাম, মোবাইল আর ই-মেল নিচে লেখো। তিনিও একটা ই-মেল পাবেন।',
+                        'Submit চাপলে কিছুক্ষণের মধ্যে তোমার আইডি কার্ড ই-মেলে যাবে।',
+                        'তিনি টাকাটা ট্রেজারারের হাতে দিলে তোমার মানি রসিদ ই-মেলে যাবে।',
+                      ] : [
+                        'Give the total in cash to a veterinary doctor or a committee member.',
+                        'Write their name, mobile and e-mail below. They also get an e-mail.',
+                        'After Submit, your ID card comes by e-mail soon.',
+                        'Your money receipt comes by e-mail once they hand the cash to the Treasurer.',
+                      ]).map((t, i) => (
+                        <li key={i} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-marigold-400 text-xs font-bold text-kohl-900">{i + 1}</span><span className={bn ? 'font-bn' : ''}>{t}</span></li>
+                      ))}
+                    </ol>
+                  </div>
+                ) : f.paidAlready ? (
                 <div className="rounded-[24px] bg-kohl-900 p-6 text-sand-50">
                     <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300"><Landmark size={14} /> Reunion bank account</p>
                     <div className="mt-3">{BANK.map(([k, v]) => <CopyRow key={k} k={k} v={v} />)}</div>
@@ -1097,7 +1131,7 @@ function Register() {
                 )}
               </div>
               <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-ink/10 bg-white/50 p-4 text-sm text-ink-soft" data-field="paidAlready">
-                <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#a8402e]" checked={f.paidAlready} onChange={(e) => set('paidAlready', e.target.checked)} />
+                <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#a8402e]" checked={f.paidAlready} onChange={(e) => { set('paidAlready', e.target.checked); if (e.target.checked) set('cash', false); }} />
                 <span>{bn ? <>আমি <b className="text-ink">আগেই টাকা পাঠিয়ে দিয়েছি</b> (QR স্ক্যান করে বা NEFT দিয়ে)। তাহলে ট্রানজ্যাকশন আইডি (UTR) দাও। স্ক্রিনশট দিলে ভালো, না দিলেও চলবে।</> : <>I have <b className="text-ink">already paid</b> (by scanning the QR, or by NEFT). Then give the transaction ID (UTR). A screenshot helps but is not required.</>}</span>
               </label>
               <AnimatePresence initial={false}>
@@ -1116,6 +1150,26 @@ function Register() {
                   <ShotDrop pic={photos.shot} busy={busy.shot} onPick={addShot} onClear={() => setPhotos((s) => ({ ...s, shot: undefined }))} err={show('shot')} />
                 </div>
               </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <label className={`mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-sm text-ink-soft transition hover:border-ink/25 ${f.cash ? 'border-marigold-500 bg-marigold-200/30' : 'border-ink/10 bg-white/50'}`} data-field="cash">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#a8402e]" checked={f.cash} onChange={(e) => { set('cash', e.target.checked); if (e.target.checked) set('paidAlready', false); }} />
+                <span className={bn ? 'font-bn' : ''}>{bn ? <>আমি <b className="text-ink">নগদে টাকা দিয়েছি</b> (কোনো ভেটেরিনারি ডাক্তার বা কমিটির সদস্যের হাতে)। তাহলে তাঁর নাম, মোবাইল আর ই-মেল দাও।</> : <>I have <b className="text-ink">paid in cash</b> (to a veterinary doctor or a committee member). Then give their name, mobile and e-mail.</>}</span>
+              </label>
+              <AnimatePresence initial={false}>
+                {f.cash && (
+                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.5, ease }} className="overflow-hidden">
+                    <p className="mt-6 text-[11px] font-semibold uppercase tracking-kicker text-brick-500">{bn ? 'কার হাতে টাকা দিয়েছ' : 'Paid to whom'}</p>
+                    <div className="mt-3 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      {f.category === 'inservice' && (
+                        <Pick id="cashDist" label={bn ? 'তাঁর জেলা' : 'Their district'} value={f.cashDist} onChange={(v) => set('cashDist', v)} options={STATES['West Bengal']} placeholder={bn ? 'জেলা বাছো' : 'Choose a district'} />
+                      )}
+                      <Text id="cashName" label={bn ? 'নাম' : 'Name'} req value={f.cashName} onChange={(v) => set('cashName', v)} onBlur={() => { touch('cashName'); set('cashName', tidyName(f.cashName)); }} err={show('cashName')} placeholder="e.g. Dr. Sourav Chandra" />
+                      <Text id="cashMobile" label={bn ? 'মোবাইল নম্বর' : 'Mobile number'} req type="tel" inputMode="numeric" value={f.cashMobile} onChange={(v) => set('cashMobile', v.replace(/[^\d +-]/g, ''))} onBlur={() => touch('cashMobile')} err={show('cashMobile')} placeholder="98300 12345" max={16} />
+                      <Text id="cashEmail" label={bn ? 'ই-মেল' : 'E-mail'} req type="email" inputMode="email" value={f.cashEmail} onChange={(v) => set('cashEmail', v.trim())} onBlur={() => touch('cashEmail')} err={show('cashEmail')} placeholder="name@gmail.com" hint={bn ? 'যিনি টাকা নিয়েছেন তাঁর' : 'of the person who took the cash'} />
+                    </div>
+                    <p className={`mt-4 rounded-xl bg-marigold-200/40 p-3 text-xs leading-relaxed text-ink-soft ${bn ? 'font-bn' : ''}`}>{bn ? <>মোট <b className="text-ink">{inr(total)}</b> নগদে দিতে হবে। আইডি কার্ড শিগগিরই ই-মেলে যাবে। মানি রসিদ যাবে তিনি টাকাটা ট্রেজারারকে দেওয়ার পরে।</> : <>The total to give in cash is <b className="text-ink">{inr(total)}</b>. Your ID card comes by e-mail soon. The money receipt comes after they hand the cash to the Treasurer.</>}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -1326,7 +1380,7 @@ function Slip({ f, total, stepDone }: { f: Form; total: number; stepDone: (s: st
   );
 }
 
-function Done({ d, preview, bn }: { d: { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean }; preview: boolean; bn: boolean }) {
+function Done({ d, preview, bn }: { d: { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean; cashTo?: string }; preview: boolean; bn: boolean }) {
   const key = 'bvr54-paid-' + d.ref;
   const [paid, setPaid] = useState(() => store.get(key) === '1');
   const [opened, setOpened] = useState(false);
@@ -1355,7 +1409,7 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 18 }}
             className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-marigold-400 text-kohl-900"><BadgeCheck size={40} /></motion.span>
           <h2 className="mt-6 font-display text-4xl font-semibold tracking-tight md:text-5xl">Thank you, {d.name}.</h2>
-          <p className="mt-3 text-sand-200/80">{bn ? 'তোমার ফর্ম আমরা পেয়েছি। ব্যাংকে টাকা এসেছে দেখার পরেই রেজিস্ট্রেশন সম্পূর্ণ হবে।' : 'We have your form. Your registration is complete only after we see your payment in the bank.'}</p>
+          <p className="mt-3 text-sand-200/80">{d.cashTo ? (bn ? `তোমার ফর্ম আমরা পেয়েছি। তুমি নগদে টাকা দিয়েছ ${d.cashTo}-কে।` : `We have your form. You paid in cash to ${d.cashTo}.`) : bn ? 'তোমার ফর্ম আমরা পেয়েছি। ব্যাংকে টাকা এসেছে দেখার পরেই রেজিস্ট্রেশন সম্পূর্ণ হবে।' : 'We have your form. Your registration is complete only after we see your payment in the bank.'}</p>
         </div>
         <div className="p-8 md:p-10">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-ink-mute">{bn ? 'তোমার ফর্ম নম্বর' : 'Your form number'}</p>
@@ -1364,7 +1418,8 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
           {d.updated && <p className="mx-auto mt-4 max-w-lg rounded-xl bg-marigold-200/50 p-3 text-sm text-ink-soft">You had filled the form before. We updated that same form, so you have only one registration.</p>}
           <ul className="mx-auto mt-8 max-w-lg space-y-3 text-left text-[15px] text-ink-soft">
             <li className="flex gap-3"><Mail size={18} className="mt-0.5 shrink-0 text-brick-500" /> An e-mail is on its way to <b className="break-all text-ink">{d.email}</b>. Check the spam folder too.</li>
-            <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{d.amount ? rupees(d.amount) : inr(d.total)}</b> in the bank{d.amount ? ' the next day' : ''}. Then your receipt and ID card come by e-mail. <b className="text-ink">That e-mail confirms your registration.</b></li>
+            {d.cashTo ? <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> <span>Your ID card comes by e-mail soon. Your money receipt of <b className="text-ink">{inr(d.total)}</b> comes once {d.cashTo} hands the cash to the Treasurer.</span></li> :
+            <li className="flex gap-3"><Landmark size={18} className="mt-0.5 shrink-0 text-brick-500" /> We will check your payment of <b className="text-ink">{d.amount ? rupees(d.amount) : inr(d.total)}</b> in the bank{d.amount ? ' the next day' : ''}. Then your receipt and ID card come by e-mail. <b className="text-ink">That e-mail confirms your registration.</b></li>}
             <li className="flex gap-3"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brick-500" /> <span>Your ID card (and your guests’ cards) has a QR code. Show it on your phone at the gate, with the screen brightness up, or print it. <b className="text-ink">Both count as your real ID card.</b> A printed card may also be given at the registration desk.</span></li>
           </ul>
           {d.amount > 0 && <div className="mx-auto max-w-lg text-left"><UtrBox refNo={d.ref} email={d.email} lang={bn ? 'bn' : 'en'} /></div>}
