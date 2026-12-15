@@ -6,6 +6,7 @@ import { BadgeCheck, Loader2, ShieldX, Sun, WifiOff } from 'lucide-react';
 import { api, GATE_ENDPOINT } from './gate-api';
 import { IdCard, TYPE_LOOK, parseToken, prettyId, type Pass } from './idcard';
 import './index.css';
+import { logoRow } from './logo-files';
 
 const ease = [0.16, 1, 0.3, 1] as const;
 type Card = Pass & { token: string; status: string; photo?: string };
@@ -46,7 +47,7 @@ function App() {
       <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pb-10 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <header className="flex items-center gap-3">
           <div className="flex -space-x-2">
-            {['/logos/wbuafs-sm.webp', '/logos/bvc-sm.webp', '/logos/bckv-sm.webp'].map((l) => <img key={l} src={l} alt="" className="h-8 w-8 rounded-full bg-white object-contain p-[2px] ring-2 ring-[#f4efe6]" />)}
+            {logoRow.map((l) => <img key={l.sm} src={l.sm} srcSet={l.srcSet} sizes="32px" alt="" className="h-8 w-8 rounded-full bg-white object-contain p-[2px] ring-2 ring-[#f4efe6]" />)}
           </div>
           <div className="leading-tight">
             <div className="font-display text-[17px] font-semibold">54th Reunion · ID card</div>

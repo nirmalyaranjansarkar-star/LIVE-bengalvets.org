@@ -80,7 +80,7 @@ function Hero() {
         <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
           <motion.div className="lg:col-span-7" initial="hidden" animate="show" variants={container}>
             <motion.div variants={item} className="flex items-center gap-2">
-              {logos.map((l) => <Logo key={l.src} src={l.sm} alt={l.alt} size="h-12 w-12 md:h-14 md:w-14" />)}
+              {logos.map((l) => <Logo key={l.src} src={l.sm} srcSet={l.srcSet} sizes="(min-width: 768px) 56px, 48px" alt={l.alt} size="h-12 w-12 md:h-14 md:w-14" />)}
             </motion.div>
             <motion.p variants={item} className="mt-7 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300 md:text-xs">{s.heroKicker}</motion.p>
             <motion.h1 variants={item} className="mt-4 font-display font-medium leading-[0.98] tracking-tight">

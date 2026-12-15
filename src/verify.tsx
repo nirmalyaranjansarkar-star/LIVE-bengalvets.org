@@ -16,6 +16,7 @@ import { openCamera, closeCamera, watch, setTorch, hasTorch } from './qr-scan';
 import { CropModal, loadSource, type Src } from './photo-crop';
 import './index.css';
 import './verify.css';
+import { logoRow } from './logo-files';
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const tap = { whileHover: { scale: 1.02, y: -2 }, whileTap: { scale: 0.98 } };
@@ -196,8 +197,8 @@ function Brand({ sub }: { sub?: string }) {
   return (
     <div className="flex items-center gap-3">
       <div className="flex -space-x-2">
-        {['/logos/wbuafs-sm.webp', '/logos/bvc-sm.webp', '/logos/bckv-sm.webp'].map((l) => (
-          <img key={l} src={l} alt="" className="h-8 w-8 rounded-full bg-white object-contain p-[2px] ring-2 ring-[#0b0908]" />
+        {logoRow.map((l) => (
+          <img key={l.sm} src={l.sm} srcSet={l.srcSet} sizes="32px" alt="" className="h-8 w-8 rounded-full bg-white object-contain p-[2px] ring-2 ring-[#0b0908]" />
         ))}
       </div>
       <div className="leading-tight">

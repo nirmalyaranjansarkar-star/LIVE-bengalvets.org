@@ -1,4 +1,5 @@
 import { campusMore } from './campus-data';
+import { logoFiles } from './logo-files';
 // ─────────────────────────────────────────────────────────────
 // ALL website text lives here. Change a value, commit on GitHub,
 // Cloudflare re-publishes the site in about one minute.
@@ -46,9 +47,9 @@ export const site = {
 };
 
 export const logos = [
-  { src: '/logos/wbuafs.webp', sm: '/logos/wbuafs-sm.webp', alt: 'West Bengal University of Animal & Fishery Sciences logo', name: 'Faculty of Veterinary & Animal Sciences, W.B.U.A.F.S.', year: '1995' },
-  { src: '/logos/bvc.webp', sm: '/logos/bvc-sm.webp', alt: 'Bengal Veterinary College logo', name: 'Bengal Veterinary College, C.U.', year: '1893' },
-  { src: '/logos/bckv.webp', sm: '/logos/bckv-sm.webp', alt: 'Bidhan Chandra Krishi Viswavidyalaya logo', name: 'Faculty of Veterinary & Animal Sciences, B.C.K.V.', year: '1974' },
+  { src: logoFiles.wbuafs.lg, sm: logoFiles.wbuafs.sm, srcSet: logoFiles.wbuafs.srcSet, alt: 'West Bengal University of Animal & Fishery Sciences logo', name: 'Faculty of Veterinary & Animal Sciences, W.B.U.A.F.S.', year: '1995' },
+  { src: logoFiles.bvc.lg, sm: logoFiles.bvc.sm, srcSet: logoFiles.bvc.srcSet, alt: 'Bengal Veterinary College logo', name: 'Bengal Veterinary College, C.U.', year: '1893' },
+  { src: logoFiles.bckv.lg, sm: logoFiles.bckv.sm, srcSet: logoFiles.bckv.srcSet, alt: 'Bidhan Chandra Krishi Viswavidyalaya logo', name: 'Faculty of Veterinary & Animal Sciences, B.C.K.V.', year: '1974' },
 ];
 
 export const fees = [
