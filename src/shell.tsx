@@ -12,12 +12,12 @@ export const tap = { whileHover: { scale: 1.02, y: -2 }, whileTap: { scale: 0.98
 export const wa = `https://wa.me/91${site.contactPhone}`;
 export const REGISTER = '/register#form';
 
-export function Logo({ src, alt, size }: { src: string; alt: string; size: string }) {
+export function Logo({ src, srcSet, sizes = '56px', alt, size }: { src: string; srcSet?: string; sizes?: string; alt: string; size: string }) {
   const [bad, setBad] = useState(false);
   return (
     <span className={`relative inline-flex shrink-0 rounded-full bg-sand-50 p-[2px] ring-1 ring-marigold-400/70 ${size}`}>
       {bad ? <span className="h-full w-full rounded-full bg-sand-100" /> : (
-        <img src={src} alt={alt} onError={() => setBad(true)} width={320} height={320} decoding="async"
+        <img src={src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={alt} onError={() => setBad(true)} width={128} height={128} decoding="async"
           className="h-full w-full rounded-full bg-white object-contain" />
       )}
     </span>
@@ -123,7 +123,7 @@ function Header({ overHero }: { overHero: boolean }) {
       <div className={`transition-[background-color,box-shadow,border-color] duration-500 ${solid ? 'border-b border-ink/10 bg-sand-50/85 shadow-[0_20px_40px_-30px_rgba(43,32,25,.5)] backdrop-blur-md' : 'border-b border-transparent bg-gradient-to-b from-kohl-950/60 to-transparent'}`}>
         <div className="mx-auto flex h-[66px] max-w-7xl items-center justify-between gap-4 px-5">
           <a href="/" className="flex items-center gap-1.5" aria-label="54th Reunion — home">
-            {logos.map((l) => <Logo key={l.src} src={l.sm} alt="" size="h-9 w-9" />)}
+            {logos.map((l) => <Logo key={l.src} src={l.sm} srcSet={l.srcSet} sizes="36px" alt="" size="h-9 w-9" />)}
             <span className={`ml-2 hidden font-display text-lg font-semibold sm:block ${solid ? 'text-ink' : 'text-white'}`}>54<sup className="text-[10px]">th</sup> Reunion</span>
           </a>
           <nav className="hidden items-center gap-5 whitespace-nowrap xl:flex" aria-label="Main">
@@ -241,7 +241,7 @@ function Footer() {
       <div className="px-5 pb-28 pt-6 sm:pb-14">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 border-t border-white/10 pt-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <div className="flex gap-3">{logos.map((l) => <Logo key={l.src} src={l.sm} alt={l.alt} size="h-12 w-12" />)}</div>
+            <div className="flex gap-3">{logos.map((l) => <Logo key={l.src} src={l.sm} srcSet={l.srcSet} sizes="48px" alt={l.alt} size="h-12 w-12" />)}</div>
             <p className="mt-5 font-display text-2xl">{lang === 'bn' ? '৫৪তম পুনর্মিলন উৎসব' : '54th Reunion of Past & Present Students'}</p>
             <p className="mt-1 text-sm text-sand-200/70">{site.institutions}</p>
             <p className="mt-4 text-sm text-sand-200/70">{s.organisedBy} <span className="text-sand-50">{site.legalName}</span></p>

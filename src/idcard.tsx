@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { encode } from 'uqr';
 import './idcard.css';
+import { logoRow } from './logo-files';
 
 export type PassType = 'DELEGATE' | 'GUEST' | 'SPONSOR' | 'CREW' | 'OCGUEST';
 export type Food = 'Food court' | 'Packet' | 'Coupon' | 'All' | 'None';
@@ -53,7 +54,7 @@ export function QR({ text, className, label }: { text: string; className?: strin
   );
 }
 
-const LOGOS = ['/logos/wbuafs-sm.webp', '/logos/bvc-sm.webp', '/logos/bckv-sm.webp'];
+const LOGOS = logoRow.map((l) => l.md);
 
 function FoodSign({ p }: { p: Pass }) {
   if (p.food === 'Coupon' || p.food === 'All') {

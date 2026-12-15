@@ -8,6 +8,7 @@ import { BadgeCheck, Camera, Check, ChevronRight, IdCard, Languages, Loader2, Ph
 import { api } from './gate-api';
 import { CropModal, loadSource, type Pic, type Src } from './photo-crop';
 import './index.css';
+import { logoRow } from './logo-files';
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const tap = { whileHover: { scale: 1.02, y: -2 }, whileTap: { scale: 0.98 } };
@@ -134,7 +135,7 @@ function Frame({ kicker, title, lead, children, toggle }: { kicker: ReactNode; t
         <div className="flex items-center justify-between gap-3">
         <a href="/" className="inline-flex min-w-0 items-center gap-3">
           <span className="flex shrink-0 -space-x-2">
-            {['/logos/wbuafs-sm.webp', '/logos/bvc-sm.webp', '/logos/bckv-sm.webp'].map((l) => <img key={l} src={l} alt="" className="h-9 w-9 rounded-full bg-white object-contain p-[2px] ring-2 ring-sand-50" />)}
+            {logoRow.map((l) => <img key={l.sm} src={l.sm} srcSet={l.srcSet} sizes="36px" alt="" className="h-9 w-9 rounded-full bg-white object-contain p-[2px] ring-2 ring-sand-50" />)}
           </span>
           <span className={`min-w-0 text-[13px] font-semibold leading-tight text-ink-soft ${toggle ? 'hidden sm:inline' : ''}`}>{t('54th Reunion', '৫৪তম রিইউনিয়ন')}<br /><span className="font-normal text-ink-mute">{t('Sun 10 Jan 2027 · Belgachia', 'রবি, ১০ জানুয়ারি ২০২৭ · বেলগাছিয়া')}</span></span>
         </a>

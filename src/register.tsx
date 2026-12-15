@@ -397,7 +397,7 @@ function IdCard({ f, pic }: { f: Form; pic?: Pic }) {
   return (
     <div className="mx-auto w-full max-w-[260px] overflow-hidden rounded-[22px] bg-white shadow-[0_30px_60px_-25px_rgba(43,32,25,.55)] ring-1 ring-ink/10">
       <div className="flex items-center justify-center gap-1.5 bg-kohl-900 px-3 py-2.5">
-        {logos.map((l) => <Logo key={l.src} src={l.sm} alt="" size="h-6 w-6" />)}
+        {logos.map((l) => <Logo key={l.src} src={l.sm} srcSet={l.srcSet} sizes="24px" alt="" size="h-6 w-6" />)}
         <span className="ml-1 font-display text-[13px] font-semibold text-sand-50">54<sup className="text-[8px]">th</sup> Reunion</span>
       </div>
       <div className="px-5 pb-4 pt-4 text-center">
