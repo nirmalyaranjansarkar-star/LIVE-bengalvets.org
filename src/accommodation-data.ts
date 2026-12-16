@@ -13,7 +13,7 @@ export const COMMITTEE: Member[] = [
   { ren: 'Convener', rbn: 'আহ্বায়ক', nen: 'Dr. Pulak Banerjee', nbn: 'ডাঃ পুলক ব্যানার্জী', ph: '7797554561' },
 ];
 
-/* WBLDC "Subhokhon" guest house — official site booking.wbldc.in, read 05.12.2026 */
+/* WBLDC "Subhokhon" guest house: contacts from booking.wbldc.in (05.12.2026); rates from Organizing Secretary 16.12.2026 */
 export const WBLDC = {
   lat: 22.6091576, lng: 88.389325,
   map: 'https://www.google.com/maps/search/?api=1&query=22.6091576%2C88.389325',
