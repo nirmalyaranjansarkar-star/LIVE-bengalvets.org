@@ -45,6 +45,8 @@ export const BN: Record<string, string> = {
   'Medicine': 'ওষুধ',
   'Medicine / clinic': 'ওষুধ / ক্লিনিক',
   'Well-wisher': 'শুভানুধ্যায়ী',
+  'Pharma': 'ওষুধ সংস্থা',
+  'Self-help group': 'স্বনির্ভর গোষ্ঠী',
   'Pet food': 'পোষ্যের খাবার',
   'Poultry feed': 'পোলট্রি খাদ্য',
   // streams
