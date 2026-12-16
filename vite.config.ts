@@ -28,6 +28,7 @@ export default defineConfig({
         abstracts: resolve(__dirname, 'abstracts.html'),
         cultural: resolve(__dirname, 'cultural.html'),
         pay: resolve(__dirname, 'pay.html'),
+        clip: resolve(__dirname, 'clip.html'),
         ...Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])),
       },
     },
