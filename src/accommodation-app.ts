@@ -229,12 +229,12 @@ function render(root: HTMLElement, first: boolean) {
     <h2>${L('WBLDC Guest House “Subhokhon”, Belgachia', 'WBLDC গেস্ট হাউস “শুভক্ষণ”, বেলগাছিয়া')}</h2>
     <p class="sub">${L('West Bengal Livestock Development Corporation Ltd. A few minutes’ walk from the ground.', 'পশ্চিমবঙ্গ প্রাণী সম্পদ উন্নয়ন নিগম লিমিটেড। মাঠ থেকে হেঁটে কয়েক মিনিট।')}</p>
     <div class="ldc">
-      <div class="room rv"><p class="rk">${L('VIP suite (AC)', 'ভিআইপি স্যুট (এসি)')}</p><p class="rp">${inr(1500)} <i>+ GST = ${inr(1680)}</i></p>
+      <div class="room rv"><p class="rk">${L('VIP suite (AC)', 'ভিআইপি স্যুট (এসি)')}</p><p class="rp">${inr(1890)} <i>${L('incl. GST', 'GST সহ')}</i></p>
         <p class="rs">${L('per suite per day · 3 suites · TV, geyser, intercom, bed tea, sitting room', 'প্রতি স্যুট প্রতিদিন · ৩টি স্যুট · টিভি, গিজার, ইন্টারকম, বেড-টি, বসার ঘর')}</p></div>
-      <div class="room rv"><p class="rk">${L('Dormitory bed', 'ডরমিটরি বেড')}</p><p class="rp">${inr(250)}</p>
+      <div class="room rv"><p class="rk">${L('Dormitory bed', 'ডরমিটরি বেড')}</p><p class="rp">${inr(315)} <i>${L('incl. GST', 'GST সহ')}</i></p>
         <p class="rs">${L('per bed per day · 54 beds', 'প্রতি বেড প্রতিদিন · ৫৪টি বেড')}</p></div>
     </div>
-    <p class="small">${L('Rates as shown on the WBLDC booking website (read 05.12.2026). They may change.', 'দাম WBLDC বুকিং ওয়েবসাইট অনুযায়ী (০৫.১২.২০২৬ দেখা)। বদলাতে পারে।')}</p>
+    <p class="small">${L('Rates including GST, as given by the Organizing Secretary (16.12.2026).', 'GST সহ দাম, সাংগঠনিক সম্পাদকের দেওয়া তথ্য অনুযায়ী (১৬.১২.২০২৬)।')}</p>
     <p class="info">${L('The sub-committee is arranging rooms here for reunion guests and families. Booking news will be put on this page soon.',
       'উপ-সমিতি এখানে পুনর্মিলনের অতিথি ও পরিবারের জন্য ঘরের ব্যবস্থা করছে। বুকিং-এর খবর শীঘ্রই এই পাতায় দেওয়া হবে।')}</p>
     <dl class="kv">
