@@ -47,6 +47,7 @@ export const BN: Record<string, string> = {
   'Well-wisher': 'শুভানুধ্যায়ী',
   'Pharma': 'ওষুধ সংস্থা',
   'Self-help group': 'স্বনির্ভর গোষ্ঠী',
+  'Transport / contractor': 'পরিবহণ / ঠিকাদার',
   'Pet food': 'পোষ্যের খাবার',
   'Poultry feed': 'পোলট্রি খাদ্য',
   // streams
