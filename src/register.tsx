@@ -10,6 +10,7 @@ import { Shell, Logo, ease, tap, wa } from './shell';
 import { useLang } from './i18n';
 import { PayBox, UtrBox, rupees } from './upi-pay';
 import { site, logos } from './content';
+import { CLIP_WA_SHOW, clipWa, clipProblem, mb, sendClip, REG_ENDPOINT } from './clip-send';
 import {
   CATEGORIES, type CategoryId, GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, BANK, TITLES, COLLEGES,
   SECTORS, PRIVATE_PRACTICE, sectorHints, PG_DEGREES, UG_YEARS, RELATIONS, FOOD, STAY, PERFORM, PAY_MODES, COUNTRY_CODES, YEARS, OTHER, OUTSIDE_INDIA,
@@ -19,8 +20,7 @@ import './index.css';
 
 /* Google Apps Script web app (Sheet + Drive + Gmail). Empty = preview mode: the form works but nothing is sent. */
 /* Test copies (e.g. *.pages.dev branch previews) never send, unless opened with ?live=1. */
-const ENDPOINT = (location.hostname.endsWith('bengalvets.org') || new URLSearchParams(location.search).has('live'))
-  ? 'https://script.google.com/macros/s/AKfycbye9HE6xS2yv1r6W1syzQ-YrnPlb94Nux8hb9-W3s2zwf-U0xwm37whxUINH4AS077ang/exec' : '';
+const ENDPOINT = REG_ENDPOINT;
 
 /* ───────────── helpers ───────────── */
 const inr = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -273,15 +273,16 @@ function Toggle({ checked, onChange, children, err, id }: { checked: boolean; on
     </div>
   );
 }
-/* optional: a short phone video for the reunion song video, sent on WhatsApp (too big for this form) */
-const CLIP_WA = '919563221146';
-const CLIP_WA_SHOW = '+91 95632 21146';
-const CLIP_EMAIL = 'contact@bengalvets.org';
-function clipWa(name: string, batch: string) {
-  const t = `My video invite for the reunion song.\nName: ${name.trim() || ''}\nBatch: ${batch || ''}\n(The video is attached.)`;
-  return `https://wa.me/${CLIP_WA}?text=${encodeURIComponent(t)}`;
-}
-function ClipCard({ checked, onChange, name, batch }: { checked: boolean; onChange: (v: boolean) => void; name: string; batch: string }) {
+/* optional: a short phone video for the reunion song video: upload it here, or WhatsApp it (helpers in clip-send.ts) */
+function ClipCard({ checked, onChange, name, batch, file, onFile }: { checked: boolean; onChange: (v: boolean) => void; name: string; batch: string; file: File | null; onFile: (f: File | null) => void }) {
+  const pick = useRef<HTMLInputElement>(null);
+  const [err, setErr] = useState('');
+  const take = (fl?: File | null) => {
+    if (!fl) return;
+    const p = clipProblem(fl);
+    setErr(p);
+    if (!p) { onFile(fl); onChange(true); }
+  };
   return (
     <div data-field="clip" className="overflow-hidden rounded-3xl border border-ink/10 bg-kohl-950 text-sand-50 shadow-2xl shadow-black/20">
       <div className="p-5 md:p-6">
@@ -293,15 +294,34 @@ function ClipCard({ checked, onChange, name, batch }: { checked: boolean; onChan
           <p className="mt-2 text-sm text-sand-200/70">4 to 5 seconds · phone held sideways · face the light · any language</p>
         </div>
       </div>
-      <div className="flex flex-col gap-3 border-t border-white/10 bg-white/[0.03] p-5 md:flex-row md:items-center md:justify-between md:p-6">
-        <label className="flex cursor-pointer items-start gap-3">
-          <input id="clip" type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
-          <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition peer-focus-visible:ring-4 peer-focus-visible:ring-marigold-300/60 ${checked ? 'border-marigold-400 bg-marigold-400 text-kohl-900' : 'border-sand-200/40'}`}>
-            {checked && <Check size={16} strokeWidth={3} />}
+      <div className="grid gap-3 border-t border-white/10 bg-white/[0.03] p-5 md:grid-cols-2 md:p-6">
+        <div className="rounded-2xl bg-white/5 p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sand-200/60">Way 1 · upload here</p>
+          <input ref={pick} type="file" accept="video/*" className="sr-only" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} />
+          {file ? (
+            <div className="mt-3 flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-marigold-400 text-kohl-900"><Check size={18} strokeWidth={3} /></span>
+              <span className="min-w-0 flex-1 text-sm"><b className="block truncate text-sand-50">{file.name}</b><span className="text-sand-200/70">{mb(file.size)} · it goes with this form</span></span>
+              <button type="button" onClick={() => { onFile(null); setErr(''); }} aria-label="Remove the video" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-sand-100 transition hover:bg-white/20"><Trash2 size={14} /></button>
+            </div>
+          ) : (
+            <motion.button type="button" {...tap} onClick={() => pick.current?.click()} className="btn-marigold mt-3 w-full justify-center"><Video size={16} /> Choose my video</motion.button>
+          )}
+          <p className="mt-2 text-xs text-sand-200/60">Up to 30 MB. A 5-second phone video is much less.</p>
+          {err && <p role="alert" className="mt-2 text-sm text-marigold-200">{err}</p>}
+        </div>
+        <div className="rounded-2xl bg-white/5 p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sand-200/60">Way 2 · WhatsApp</p>
+          <p className="mt-3 text-[15px] text-sand-100">Send it to <b className="whitespace-nowrap text-marigold-300">{CLIP_WA_SHOW}</b> with your name and batch.</p>
+          <motion.a {...tap} href={clipWa(name, batch)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-sand-50 transition hover:border-marigold-300 hover:text-marigold-200"><MessageCircle size={16} /> WhatsApp my video</motion.a>
+        </div>
+        <label className="flex cursor-pointer items-start gap-3 md:col-span-2">
+          <input id="clip" type="checkbox" checked={checked || !!file} disabled={!!file} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+          <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition peer-focus-visible:ring-4 peer-focus-visible:ring-marigold-300/60 ${checked || file ? 'border-marigold-400 bg-marigold-400 text-kohl-900' : 'border-sand-200/40'}`}>
+            {(checked || file) && <Check size={16} strokeWidth={3} />}
           </span>
-          <span className="text-[15px] text-sand-100">Yes, I will WhatsApp my short video to <b className="text-marigold-300">{CLIP_WA_SHOW}</b> <span className="text-sand-200/70">(Dr. Debi Prasad Nandi)</span>, or e-mail it to {CLIP_EMAIL}</span>
+          <span className="text-[15px] text-sand-100">{file ? 'Your video will be sent with this form.' : 'Yes, I will send my short video.'}</span>
         </label>
-        <motion.a {...tap} href={clipWa(name, batch)} target="_blank" rel="noopener noreferrer" className="btn-marigold shrink-0 justify-center"><MessageCircle size={16} /> WhatsApp my video</motion.a>
       </div>
     </div>
   );
@@ -623,8 +643,10 @@ function Register() {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
+  const [clipFile, setClipFile] = useState<File | null>(null);
+  const [sendNote, setSendNote] = useState('');
   const [sendErr, setSendErr] = useState('');
-  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean; cashTo?: string }>(null);
+  const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean; cashTo?: string; clip?: 'ok' | 'fail' }>(null);
   const paidTouched = useRef(false);
   const [bar, setBar] = useState(false);
   /* Links like /register#form open straight at the form. The page is drawn by script after the
@@ -779,7 +801,7 @@ function Register() {
           mobile: phoneFull('+91', f.cashMobile), email: f.cashEmail.trim().toLowerCase(), district: f.category === 'inservice' ? f.cashDist : '' } }
         : f.paidAlready ? { mode: f.mode, paid: +f.paid, pdate: f.pdate, utr: f.utr.trim().toUpperCase() } : { payFlow: 'upi' }),
       friends: f.friends.trim(), message: f.message.trim(), ideas: f.ideas.trim(), memory: f.memory.trim(), links: f.links.map((l) => l.trim()).filter(Boolean),
-      perform: f.clip ? [...f.perform, 'Video invite clip (will send)'] : f.perform, performNote: f.performNote.trim(), volunteer: f.volunteer, symposium: f.symposium, paper: f.paper,
+      perform: clipFile ? [...f.perform, 'Video invite clip (uploaded in form)'] : f.clip ? [...f.perform, 'Video invite clip (will send on WhatsApp)'] : f.perform, performNote: f.performNote.trim(), volunteer: f.volunteer, symposium: f.symposium, paper: f.paper,
       consent: true,
       idPhoto: { name: photos.id!.name, type: photos.id!.type, data: photos.id!.data },
       memento: { name: photos.memento!.name, type: photos.memento!.type, data: photos.memento!.data },
@@ -802,12 +824,19 @@ function Register() {
         await new Promise((ok) => setTimeout(ok, 900));
         if (!f.paidAlready && !f.cash) amount = total + 0.37;
       }
+      /* The video goes in its own request after the form is saved, so a big or failed video never loses the registration. */
+      let clip: 'ok' | 'fail' | undefined;
+      if (clipFile) {
+        setSendNote('Form saved. Now sending your video…');
+        try { await sendClip(ENDPOINT, clipFile, { ref: gotRef, name: fullName, batch: data.passYear || data.admYear || '', mobile: data.mobile, email: data.email }); clip = 'ok'; }
+        catch { clip = 'fail'; }
+      }
       store.del(DRAFT);
-      setDone({ ref: gotRef, email: data.email, total, name: fullName, amount: f.cash ? 0 : amount, updated, cashTo: f.cash ? (data as any).cash.name : '' });
+      setDone({ ref: gotRef, email: data.email, total, name: fullName, amount: f.cash ? 0 : amount, updated, cashTo: f.cash ? (data as any).cash.name : '', clip });
       smoothTo(document.getElementById('form')!, -120);
     } catch (x: any) {
       setSendErr(`Could not send. Please check your internet and try again. If it still fails, e-mail ${site.registrationEmail}. (${x?.message || 'error'})`);
-    } finally { setSending(false); }
+    } finally { setSending(false); setSendNote(''); }
   };
 
   const today = new Date().toISOString().slice(0, 10);
@@ -1185,7 +1214,7 @@ function Register() {
                 <Text id="ideas" label="What would you love to have at the reunion?" area rows={3} max={1000} value={f.ideas} onChange={(v) => set('ideas', v)} placeholder="A batch photo corner, a hostel tour, a song from our time…" />
                 <Text id="memory" label="Share a memory of your college days" area rows={4} max={2000} value={f.memory} onChange={(v) => set('memory', v)} placeholder="A teacher, a friend, the hostel, a funny day…" />
 
-                <ClipCard checked={f.clip} onChange={(v) => set('clip', v)} name={f.first.trim() ? [f.title, tidyName(f.first), tidyName(f.last)].filter(Boolean).join(' ') : ''} batch={f.passYear || f.admYear} />
+                <ClipCard file={clipFile} onFile={setClipFile} checked={f.clip} onChange={(v) => set('clip', v)} name={f.first.trim() ? [f.title, tidyName(f.first), tidyName(f.last)].filter(Boolean).join(' ') : ''} batch={f.passYear || f.admYear} />
 
                 <div data-field="old">
                   <Label hint="up to 6 photos">Old photos from your college days</Label>
@@ -1249,7 +1278,7 @@ function Register() {
               {sendErr && <p className="mt-6 rounded-2xl bg-brick-500/10 p-4 text-sm font-medium text-brick-700" role="alert">{sendErr}</p>}
 
               <motion.button type="submit" disabled={sending} {...tap} className="btn-marigold mt-8 w-full !py-5 text-lg disabled:cursor-wait disabled:opacity-70">
-                {sending ? <><span className="h-5 w-5 animate-spin rounded-full border-2 border-kohl-900 border-t-transparent" /> Sending your photos… please wait</> : <><Send size={18} /> Submit registration · {inr(total)}</>}
+                {sending ? <><span className="h-5 w-5 animate-spin rounded-full border-2 border-kohl-900 border-t-transparent" /> {sendNote || 'Sending your photos… please wait'}</> : <><Send size={18} /> Submit registration · {inr(total)}</>}
               </motion.button>
               <p className="mt-3 text-center text-xs text-ink-mute">Your details go only to the Organizing Committee. Need help? {site.contactName}, +91 {site.contactPhone}</p>
             </Step>
@@ -1380,7 +1409,13 @@ function Slip({ f, total, stepDone }: { f: Form; total: number; stepDone: (s: st
   );
 }
 
-function Done({ d, preview, bn }: { d: { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean; cashTo?: string }; preview: boolean; bn: boolean }) {
+function ClipNote({ clip, bn }: { clip?: 'ok' | 'fail'; bn: boolean }) {
+  if (!clip) return null;
+  return clip === 'ok'
+    ? <p className="mt-3 flex items-start gap-2 rounded-xl bg-[#2f6b3a]/10 p-3 text-sm text-[#2f6b3a]"><Video size={16} className="mt-0.5 shrink-0" /> {bn ? 'গানের জন্য তোমার ভিডিও আমরা পেয়েছি। ধন্যবাদ!' : 'We got your video for the song. Thank you!'}</p>
+    : <p className="mt-3 flex items-start gap-2 rounded-xl bg-marigold-200/60 p-3 text-sm text-ink-soft"><AlertCircle size={16} className="mt-0.5 shrink-0" /> {bn ? <>তোমার ফর্ম জমা হয়েছে, কিন্তু ভিডিওটা যায়নি। ভিডিওটা WhatsApp করো <b className="whitespace-nowrap">{CLIP_WA_SHOW}</b> নম্বরে, সঙ্গে নাম আর ব্যাচ।</> : <>Your form is saved, but the video did not go through. Please WhatsApp it to <b className="whitespace-nowrap">{CLIP_WA_SHOW}</b> with your name and batch.</>}</p>;
+}
+function Done({ d, preview, bn }: { d: { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean; cashTo?: string; clip?: 'ok' | 'fail' }; preview: boolean; bn: boolean }) {
   const key = 'bvr54-paid-' + d.ref;
   const [paid, setPaid] = useState(() => store.get(key) === '1');
   const [opened, setOpened] = useState(false);
@@ -1388,6 +1423,7 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
     <section id="form" className="scroll-mt-28 px-5 pb-28 pt-4">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="mx-auto max-w-xl">
         <p className="flex items-center gap-2 text-sm font-semibold text-[#2f6b3a]"><CheckCircle2 size={18} /> {bn ? 'তোমার ফর্ম জমা হয়েছে' : 'Your form is saved'} · <span className="font-mono">{d.ref}</span></p>
+        <ClipNote clip={d.clip} bn={bn} />
         <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">{bn ? 'শেষ ধাপ: টাকা দাও' : 'Last step: pay now'}</h2>
         {d.updated && <p className="mt-3 rounded-xl bg-marigold-200/50 p-3 text-sm text-ink-soft">{bn ? <>তুমি আগেই ফর্ম পূরণ করেছিলে। আমরা সেই ফর্মটাই বদলে দিয়েছি, নম্বর একই আছে (<b className="font-mono">{d.ref}</b>)। নতুন অঙ্কটা নিচে।</> : <>You had filled the form before. We updated that same form, and your number stays the same (<b className="font-mono">{d.ref}</b>). Your amount is below.</>}</p>}
         <p className="mt-3 text-base leading-relaxed text-ink-soft">{bn ? 'নিচের QR কোডটা যেকোনো UPI অ্যাপে স্ক্যান করো। অঙ্ক নিজেই বসে যাবে। PIN দাও, তারপর এই পাতায় ফিরে এসো।' : 'Scan the QR code below with any UPI app. The amount is filled in. Enter your PIN, then come back to this page.'}</p>
@@ -1409,6 +1445,7 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
           <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 18 }}
             className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-marigold-400 text-kohl-900"><BadgeCheck size={40} /></motion.span>
           <h2 className="mt-6 font-display text-4xl font-semibold tracking-tight md:text-5xl">Thank you, {d.name}.</h2>
+          <div className="mx-auto max-w-lg text-left"><ClipNote clip={d.clip} bn={bn} /></div>
           <p className="mt-3 text-sand-200/80">{d.cashTo ? (bn ? `তোমার ফর্ম আমরা পেয়েছি। তুমি নগদে টাকা দিয়েছ ${d.cashTo}-কে।` : `We have your form. You paid in cash to ${d.cashTo}.`) : bn ? 'তোমার ফর্ম আমরা পেয়েছি। ব্যাংকে টাকা এসেছে দেখার পরেই রেজিস্ট্রেশন সম্পূর্ণ হবে।' : 'We have your form. Your registration is complete only after we see your payment in the bank.'}</p>
         </div>
         <div className="p-8 md:p-10">
