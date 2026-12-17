@@ -567,7 +567,7 @@ function About() {
             <li className="flex justify-between gap-4"><span className="text-sand-200/85">Children below 10 years</span><b className="text-marigold-300">Free</b></li>
             <li className="flex justify-between gap-4"><span className="text-sand-200/85">Driver</span><b>{inr(DRIVER_FEE)} each</b></li>
           </ul>
-          <p className="mt-6 text-xs leading-relaxed text-sand-200/60">The form adds it all up for you. Fill the form first, then pay by scanning a UPI QR code.</p>
+          <p className="mt-6 text-xs leading-relaxed text-sand-200/60">The form adds it all up for you. Fill the form first, then pay by IMPS, NEFT or net banking to the reunion bank account.</p>
         </motion.div>
 
         {strip.map((p, i) => (
@@ -583,7 +583,7 @@ function About() {
         <ol className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-4">
           {[
             ['Fill', 'Fill this form with your two photos.'],
-            ['Pay by QR', 'Press Submit. A QR code with your amount appears. Scan it in any UPI app and enter your PIN.'],
+            ['Pay by bank transfer', 'Press Submit. Your exact amount and our bank account appear. Send it by IMPS, NEFT or net banking.'],
             ['Get e-mail', 'You get an e-mail at once with your registration number.'],
             ['Receipt & ID card', 'After the money is checked in the bank, the receipt and your ID card (with QR code) come by e-mail. Show the card on your phone or print it.'],
           ].map(([t, d], i) => (
@@ -606,11 +606,11 @@ function KeepReady({ bn }: { bn: boolean }) {
   const items = bn ? [
     ['আইডি কার্ডের ছবি', 'পাসপোর্টের মতো সাধারণ ছবি, সামনে থেকে তোলা। তোমার নিজের, আর পরিবারের সদস্য বা অতিথি এলে তাঁদেরও।'],
     ['মেমেন্টোর ছবি', 'তোমার নিজের সবচেয়ে সুন্দর ছবি, হাসিমুখে হলে আরও ভালো। এই ছবি মেমেন্টোতে ছাপা হবে, সবাই দেখবে।'],
-    ['UPI অ্যাপ আছে এমন ফোন', 'টাকা দেবে একদম শেষে, QR কোড স্ক্যান করে (Google Pay, PhonePe, Paytm…)। ট্রানজ্যাকশন আইডি বা পেমেন্টের স্ক্রিনশট জমা দিতে হবে না।'],
+    ['নেট ব্যাংকিং বা ব্যাংকের অ্যাপ', 'টাকা দেবে একদম শেষে, IMPS, NEFT বা নেট ব্যাংকিং দিয়ে। ট্রানজ্যাকশন আইডি বা পেমেন্টের স্ক্রিনশট জমা দিতে হবে না।'],
   ] : [
     ['ID card photo', 'A plain, passport-type photo, front view. For you, and for your family members or guests if they are coming.'],
     ['Memento photo', 'Your own best photo, smiling if you can. It will be printed on your memento for everyone to see.'],
-    ['A phone with a UPI app', 'You pay at the very end by scanning a QR code (Google Pay, PhonePe, Paytm…). No transaction ID or payment screenshot to send.'],
+    ['Net banking or your bank app', 'You pay at the very end by IMPS, NEFT or net banking. No transaction ID or payment screenshot to send.'],
   ];
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease }}
@@ -1092,8 +1092,8 @@ function Register() {
               ? (bn ? <>যাঁর হাতে নগদ টাকা দিয়েছ, তাঁর নাম, মোবাইল আর ই-মেল লেখো।</> : <>Write the name, mobile and e-mail of the person you gave the cash to.</>)
               : f.paidAlready
               ? <>Write the details of the money you already sent. A screenshot is optional.</>
-              : bn ? <>টাকা দেবে একদম শেষে। <b className="text-ink">Submit</b> চাপার পরে তোমার নিজের অঙ্কের একটা <b className="text-ink">QR কোড</b> আসবে। যেকোনো UPI অ্যাপে (Google Pay, PhonePe, Paytm…) স্ক্যান করো, অঙ্ক নিজেই বসে যাবে। শুধু PIN দাও। ট্রানজ্যাকশন আইডি বা পেমেন্টের স্ক্রিনশট জমা দিতে হবে না।</>
-              : <>You pay at the very end. After you press <b className="text-ink">Submit</b>, a <b className="text-ink">QR code</b> with your own amount appears. Scan it with any UPI app (Google Pay, PhonePe, Paytm…) and the amount is filled in. Just enter your PIN. No transaction ID or payment screenshot to send.</>}>
+              : bn ? <>টাকা দেবে একদম শেষে। <b className="text-ink">Submit</b> চাপার পরে তোমার নিজের অঙ্ক আর আমাদের ব্যাংক অ্যাকাউন্ট দেখানো হবে। <b className="text-ink">IMPS, NEFT বা নেট ব্যাংকিং</b> দিয়ে পাঠাও। ট্রানজ্যাকশন আইডি বা স্ক্রিনশট জমা দিতে হবে না।</>
+              : <>You pay at the very end. After you press <b className="text-ink">Submit</b>, your own amount and our bank account are shown. Send it by <b className="text-ink">IMPS, NEFT or net banking</b>. No transaction ID or screenshot to send.</>}>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div className="rounded-[24px] border border-ink/10 bg-white/60 p-6">
                   <p className="text-[11px] font-semibold uppercase tracking-kicker text-brick-500">Amount to pay</p>
@@ -1130,7 +1130,7 @@ function Register() {
                 <div className="rounded-[24px] bg-kohl-900 p-6 text-sand-50">
                     <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300"><Landmark size={14} /> Reunion bank account</p>
                     <div className="mt-3">{BANK.map(([k, v]) => <CopyRow key={k} k={k} v={v} />)}</div>
-                    <p className="mt-3 text-xs text-sand-200/60">Tap a line to copy it. Pay by UPI, NEFT, IMPS or internet banking.</p>
+                    <p className="mt-3 text-xs text-sand-200/60">Tap a line to copy it. Pay by NEFT, IMPS or internet banking.</p>
                     <p className="mt-3 flex gap-2 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-marigold-300" /> This is the only reunion account. We will never ask for your OTP, PIN, password or card number.</p>
                   </div>
                 ) : (
@@ -1139,19 +1139,21 @@ function Register() {
                     <ol className="mt-3 space-y-3 text-sm leading-relaxed text-sand-200/90">
                       {(bn ? [
                         'নিচে Submit চাপো।',
-                        'তোমার অঙ্কের QR কোড আসবে। UPI অ্যাপে স্ক্যান করো (এই ফোনেই হলে স্ক্রিনশট নিয়ে গ্যালারি থেকে)।',
-                        'UPI PIN দাও। ব্যস! পরের দিন ব্যাংকে মিলিয়ে রসিদ আর আইডি কার্ড ই-মেলে যাবে।',
+                        'তোমার ঠিক অঙ্কটা (কয়েক পয়সা সমেত) আর আমাদের ব্যাংক অ্যাকাউন্ট দেখানো হবে।',
+                        'ব্যাংকের অ্যাপ বা নেট ব্যাংকিং থেকে IMPS বা NEFT দিয়ে ঠিক ওই অঙ্কটা পাঠাও।',
+                        'ব্যস! পরের দিন ব্যাংকে মিলিয়ে রসিদ আর আইডি কার্ড ই-মেলে যাবে।',
                       ] : [
                         'Press Submit at the bottom.',
-                        'A QR code with your amount appears. Scan it in your UPI app (on the same phone: screenshot it, then scan from gallery).',
-                        'Enter your UPI PIN. That’s all. We match it in the bank the next day and e-mail your receipt and ID card.',
+                        'Your exact amount (with a few paise) and our bank account are shown.',
+                        'From your bank app or net banking, send exactly that amount by IMPS or NEFT.',
+                        'That’s all. We match it in the bank the next day and e-mail your receipt and ID card.',
                       ]).map((t, i) => (
                         <li key={i} className="flex gap-3"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-marigold-400 text-xs font-bold text-kohl-900">{i + 1}</span><span className={bn ? 'font-bn' : ''}>{t}</span></li>
                       ))}
                     </ol>
-                    <p className={`mt-4 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-xs font-semibold leading-relaxed text-emerald-100 ${bn ? 'font-bn' : ''}`}>{bn ? 'সবচেয়ে নিশ্চিত উপায়: IMPS ব্যাংক ট্রান্সফার। এখনো পর্যন্ত এটা সবসময় কাজ করেছে। UPI-ও চলে, কিন্তু আমাদের ব্যাংক দিনে প্রায় ২৫টা UPI পেমেন্টের পরে UPI বন্ধ করে দেয়। Submit চাপার পরে দুটো উপায়ই দেখানো হবে।' : 'Surest way: IMPS bank transfer. So far it has always worked. UPI also works, but our bank stops UPI after about 25 payments a day. After Submit, both ways are shown.'}</p>
+                    <p className={`mt-4 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-xs font-semibold leading-relaxed text-emerald-100 ${bn ? 'font-bn' : ''}`}>{bn ? 'এখন UPI নেওয়া হচ্ছে না, কারণ আমাদের ব্যাংক দিনে কয়েকটার পরেই UPI পেমেন্ট আটকে দেয়। IMPS, NEFT আর নেট ব্যাংকিং সবসময় কাজ করে।' : 'UPI is not used now, because our bank stops UPI payments after a few a day. IMPS, NEFT and net banking always work.'}</p>
                     <div className="mt-5 border-t border-white/10 pt-4">
-                      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300"><Landmark size={14} /> {bn ? 'অথবা NEFT / RTGS / IMPS / নেট ব্যাংকিং' : 'Or pay by NEFT / RTGS / IMPS / net banking'}</p>
+                      <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-kicker text-marigold-300"><Landmark size={14} /> {bn ? 'রি-ইউনিয়নের ব্যাংক অ্যাকাউন্ট (NEFT / RTGS / IMPS / নেট ব্যাংকিং)' : 'Reunion bank account (NEFT / RTGS / IMPS / net banking)'}</p>
                       <div className="mt-2">{BANK.map(([k, v]) => <CopyRow key={k} k={k} v={v} />)}</div>
                       <p className={`mt-2 text-xs leading-relaxed text-sand-200/70 ${bn ? 'font-bn' : ''}`}>{bn ? 'এই অ্যাকাউন্টে মোট টাকা পাঠাও, তারপর নিচে “আগেই টাকা পাঠিয়ে দিয়েছি” টিক দিয়ে UTR লেখো। লাইনে চাপলে কপি হবে।' : 'Send the total to this account. Then tick “I have already paid” below and write the UTR. Tap a line to copy it.'}</p>
                     </div>
@@ -1161,7 +1163,7 @@ function Register() {
               </div>
               <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-ink/10 bg-white/50 p-4 text-sm text-ink-soft" data-field="paidAlready">
                 <input type="checkbox" className="mt-0.5 h-5 w-5 accent-[#a8402e]" checked={f.paidAlready} onChange={(e) => { set('paidAlready', e.target.checked); if (e.target.checked) set('cash', false); }} />
-                <span>{bn ? <>আমি <b className="text-ink">আগেই টাকা পাঠিয়ে দিয়েছি</b> (QR স্ক্যান করে বা NEFT দিয়ে)। তাহলে ট্রানজ্যাকশন আইডি (UTR) দাও। স্ক্রিনশট দিলে ভালো, না দিলেও চলবে।</> : <>I have <b className="text-ink">already paid</b> (by scanning the QR, or by NEFT). Then give the transaction ID (UTR). A screenshot helps but is not required.</>}</span>
+                <span>{bn ? <>আমি <b className="text-ink">আগেই টাকা পাঠিয়ে দিয়েছি</b> (NEFT, IMPS বা নেট ব্যাংকিং দিয়ে)। তাহলে ট্রানজ্যাকশন আইডি (UTR) দাও। স্ক্রিনশট দিলে ভালো, না দিলেও চলবে।</> : <>I have <b className="text-ink">already paid</b> (by NEFT, IMPS or net banking). Then give the transaction ID (UTR). A screenshot helps but is not required.</>}</span>
               </label>
               <AnimatePresence initial={false}>
                 {f.paidAlready && (
@@ -1173,7 +1175,7 @@ function Register() {
                   <input id="pdate" type="date" max={today} min="2026-11-01" value={f.pdate} onChange={(e) => set('pdate', e.target.value)} onBlur={() => touch('pdate')} className={inputCls(!!show('pdate'))} />
                   <Err msg={show('pdate')} />
                 </label>
-                <Text id="utr" label="Transaction ID / UTR" req value={f.utr} onChange={(v) => set('utr', v.replace(/\s/g, ''))} onBlur={() => touch('utr')} err={show('utr')} max={30} hint="from your bank SMS or UPI app" placeholder="e.g. 403512345678" />
+                <Text id="utr" label="Transaction ID / UTR" req value={f.utr} onChange={(v) => set('utr', v.replace(/\s/g, ''))} onBlur={() => touch('utr')} err={show('utr')} max={30} hint="from your bank SMS or bank app" placeholder="e.g. 403512345678" />
                 <div className="sm:col-span-2" data-field="shot">
                   <Label>Payment screenshot (optional)</Label>
                   <ShotDrop pic={photos.shot} busy={busy.shot} onPick={addShot} onClear={() => setPhotos((s) => ({ ...s, shot: undefined }))} err={show('shot')} />
@@ -1338,7 +1340,7 @@ function ShotDrop({ pic, busy, onPick, onClear, err }: { pic?: Pic; busy?: boole
         {pic?.preview ? <img src={pic.preview} alt="" className="h-16 w-16 rounded-xl object-cover" /> : <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-kohl-900 text-marigold-300">{busy ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-marigold-300 border-t-transparent" /> : <ImagePlus size={22} />}</span>}
         <span className="min-w-0">
           <span className="block font-semibold text-ink">{pic ? pic.name : 'Attach the screenshot'}</span>
-          <span className="block text-xs text-ink-mute">{pic ? 'Added. Tap to change.' : 'Photo or PDF of the payment success page (UPI app / bank)'}</span>
+          <span className="block text-xs text-ink-mute">{pic ? 'Added. Tap to change.' : 'Photo or PDF of the payment success page (bank app / net banking)'}</span>
         </span>
       </motion.button>
       {pic && <button type="button" onClick={onClear} className="mt-2 flex items-center gap-1 text-xs font-semibold text-brick-600"><Trash2 size={13} /> Remove</button>}
@@ -1426,8 +1428,8 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
         <ClipNote clip={d.clip} bn={bn} />
         <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">{bn ? 'শেষ ধাপ: টাকা দাও' : 'Last step: pay now'}</h2>
         {d.updated && <p className="mt-3 rounded-xl bg-marigold-200/50 p-3 text-sm text-ink-soft">{bn ? <>তুমি আগেই ফর্ম পূরণ করেছিলে। আমরা সেই ফর্মটাই বদলে দিয়েছি, নম্বর একই আছে (<b className="font-mono">{d.ref}</b>)। নতুন অঙ্কটা নিচে।</> : <>You had filled the form before. We updated that same form, and your number stays the same (<b className="font-mono">{d.ref}</b>). Your amount is below.</>}</p>}
-        <p className="mt-3 text-base leading-relaxed text-ink-soft">{bn ? 'নিচের QR কোডটা যেকোনো UPI অ্যাপে স্ক্যান করো। অঙ্ক নিজেই বসে যাবে। PIN দাও, তারপর এই পাতায় ফিরে এসো।' : 'Scan the QR code below with any UPI app. The amount is filled in. Enter your PIN, then come back to this page.'}</p>
-        <div className="mt-6"><PayBox amount={d.amount} note={`54th Reunion ${d.ref}`} lang={bn ? 'bn' : 'en'} onOpen={() => setOpened(true)} /></div>
+        <p className="mt-3 text-base leading-relaxed text-ink-soft">{bn ? 'নিচের ব্যাংক অ্যাকাউন্টে ঠিক এই অঙ্কটা IMPS, NEFT বা নেট ব্যাংকিং দিয়ে পাঠাও। তারপর এই পাতায় ফিরে এসো।' : 'Send exactly this amount to the bank account below by IMPS, NEFT or net banking. Then come back to this page.'}</p>
+        <div className="mt-6"><PayBox bankOnly amount={d.amount} note={`54th Reunion ${d.ref}`} lang={bn ? 'bn' : 'en'} onOpen={() => setOpened(true)} /></div>
         <motion.button type="button" {...tap} onClick={() => { store.set(key, '1'); setPaid(true); smoothTo(document.getElementById('form')!, -120); }}
           className={`mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border-2 px-6 py-4 text-base font-bold transition ${opened ? 'border-[#2f6b3a] bg-[#2f6b3a] text-white' : 'border-ink/15 bg-white text-ink'}`}>
           <Check size={18} /> {bn ? `আমি ${rupees(d.amount)} দিয়েছি` : `I have paid ${rupees(d.amount)}`}

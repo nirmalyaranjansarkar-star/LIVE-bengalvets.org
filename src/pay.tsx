@@ -75,6 +75,9 @@ function TestPage() {
 function PayPage() {
   const amount = Number(params.get('a') || 0);
   const ref = (params.get('r') || '').replace(/[^A-Za-z0-9/-]/g, '').slice(0, 30);
+  /* 17.12.2026 NRS: delegates (BVR54-RG-…, paise .01–.49) pay by bank transfer only; sponsors keep UPI. */
+  const paise = Math.round((amount % 1) * 100);
+  const delegate = /-RG-/i.test(ref) || (!/-SP|SP-/i.test(ref) && paise >= 1 && paise <= 49);
   const name = (params.get('n') || '').replace(/[^\p{L} .'-]/gu, '').slice(0, 60);
   const lang = params.get('l') === 'bn' ? 'bn' : 'en';
   const ok = amount >= 1 && amount <= 500000 && ref;
@@ -85,7 +88,7 @@ function PayPage() {
       {ok ? (
         <>
           <p className="mt-3 text-base text-ink-soft">{name && <>{name} · </>}<span className="font-mono text-sm">{ref}</span></p>
-          <div className="mt-6"><PayBox amount={amount} note={`54th Reunion ${ref}`} lang={lang} /></div>
+          <div className="mt-6"><PayBox bankOnly={delegate} amount={amount} note={`54th Reunion ${ref}`} lang={lang} /></div>
           <UtrBox refNo={ref} lang={lang} />
         </>
       ) : (
