@@ -48,6 +48,10 @@ export const BN: Record<string, string> = {
   'Pharma': 'ওষুধ সংস্থা',
   'Self-help group': 'স্বনির্ভর গোষ্ঠী',
   'Transport / contractor': 'পরিবহণ / ঠিকাদার',
+  'Shop / supplier': 'দোকান / সরবরাহকারী',
+  'Shop / small business': 'দোকান / ছোট ব্যবসা',
+  'Farmer group': 'কৃষক গোষ্ঠী',
+  'ARD supplier': 'প্রাণী সম্পদ সরবরাহকারী',
   'Pet food': 'পোষ্যের খাবার',
   'Poultry feed': 'পোলট্রি খাদ্য',
   // streams
