@@ -5,7 +5,7 @@ import { AlertCircle, ArrowLeft, Camera, Check, CheckCircle2, Heart, Minus, Plus
 import { CropModal, loadSource, type Pic, type Src } from './photo-crop';
 import { Shell, ease, tap, wa } from './shell';
 import { useLang } from './i18n';
-import { PayBox, UtrBox, REG_ENDPOINT } from './upi-pay';
+import { PayBox, UtrBox, REG_ENDPOINT, rupees } from './upi-pay';
 import { GUEST_FEE, MAX_GUESTS, MAX_CHILDREN, RELATIONS, FOOD } from './register-data';
 import { site } from './content';
 import './index.css';
@@ -357,7 +357,7 @@ function Modify() {
                   {done.ref !== done.mainRef && <p className="mt-3 text-sm text-ink-soft">{x.addNo}: <b className="font-mono text-ink">{done.ref}</b></p>}
                   {done.total > 0 && !done.cash && done.amount > 0 && (
                     <>
-                      <p className="mt-5 font-display text-2xl font-semibold">{x.payNow(inr(done.amount))}</p>
+                      <p className="mt-5 font-display text-2xl font-semibold">{x.payNow(rupees(done.amount))}</p>
                       <div className="mt-4"><PayBox bankOnly amount={done.amount} note={`54th Reunion ${done.ref}`} lang={bn ? 'bn' : 'en'} /></div>
                       <p className="mt-3 text-sm text-ink-soft">{x.payNote}</p>
                       <UtrBox refNo={done.ref} lang={bn ? 'bn' : 'en'} />
