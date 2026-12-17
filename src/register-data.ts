@@ -70,7 +70,8 @@ export const RELATIONS = ['Spouse', 'Son', 'Daughter', 'Father', 'Mother', 'Brot
 export const FOOD = ['Non-veg', 'Veg'] as const;
 export const STAY = ['No, I do not need a place to stay', 'Night of Saturday, 9 January', 'Night of Sunday, 10 January', 'Both nights'];
 export const PERFORM = ['Song', 'Recitation', 'Dance', 'Instrument', 'Drama / skit', 'Anchoring', 'Other'];
-export const PAY_MODES = ['UPI', 'NEFT / RTGS / IMPS', 'Internet banking', 'Cash deposit in the bank'];
+/* 17.12.2026 NRS: UPI removed (bank stops UPI after a few payments a day). */
+export const PAY_MODES = ['NEFT / RTGS / IMPS', 'Internet banking', 'Cash deposit in the bank'];
 
 export const COUNTRY_CODES = [
   { code: '+91', name: 'India' },

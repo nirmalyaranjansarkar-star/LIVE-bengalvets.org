@@ -39,6 +39,8 @@ const T = {
     failTitle: 'Surest way: IMPS bank transfer (also if UPI fails)',
     failSteps: ['Open your bank app (or net banking).', 'Tap “Send money” or “Fund transfer”. Pick IMPS (or NEFT). Add this account:', 'Send this exact amount:', 'Done! If you like, type the UTR (payment number) in the box below.', 'We check the bank. Then we e-mail your receipt and ID card. That means you are registered.'],
     copyAc: 'Copy A/c no.', copyIfsc: 'Copy IFSC',
+    bTitle: 'Pay by bank transfer: IMPS, NEFT or net banking', bNote: 'UPI is not used now, because our bank stops UPI payments after a few a day. IMPS, NEFT and net banking always work.',
+    bSafe: 'This is the only reunion account. We never ask for OTP, PIN, password or card number.',
     diff: 'Paid a round ₹1,500, or another amount? That is fine. Please do not pay again. Just type the UTR in the box below, or reply to our e-mail with it. We will find it.',
     bank: [['Account name', 'VETERINARY RE UNION'], ['Account no.', '774802010010527'], ['IFSC', 'UBIN0577481'], ['Bank', 'Union Bank of India, Belgachia']],
   },
@@ -55,6 +57,8 @@ const T = {
     failTitle: 'সবচেয়ে নিশ্চিত: IMPS ব্যাংক ট্রান্সফার (UPI না চললেও)',
     failSteps: ['ব্যাংকের অ্যাপ (বা নেট ব্যাংকিং) খোলো।', '“Send money” বা “Fund transfer” চাপো। IMPS (বা NEFT) বেছে নাও। এই অ্যাকাউন্টটা যোগ করো:', 'ঠিক এই অঙ্কটাই পাঠাও:', 'ব্যস! চাইলে নিচের বাক্সে UTR (পেমেন্ট নম্বর) লিখে দাও।', 'আমরা ব্যাংকে দেখে নিই। তারপর রসিদ আর আইডি কার্ড ই-মেলে পাঠাই। তখনই রেজিস্ট্রেশন সম্পূর্ণ।'],
     copyAc: 'অ্যাকাউন্ট নং কপি করো', copyIfsc: 'IFSC কপি করো',
+    bTitle: 'ব্যাংক ট্রান্সফারে টাকা দাও: IMPS, NEFT বা নেট ব্যাংকিং', bNote: 'এখন UPI নেওয়া হচ্ছে না, কারণ আমাদের ব্যাংক দিনে কয়েকটার পরেই UPI পেমেন্ট আটকে দেয়। IMPS, NEFT আর নেট ব্যাংকিং সবসময় কাজ করে।',
+    bSafe: 'এটাই রি-ইউনিয়নের একমাত্র অ্যাকাউন্ট। আমরা কখনো OTP, PIN, পাসওয়ার্ড বা কার্ড নম্বর চাই না।',
     diff: 'গোটা ₹১,৫০০ বা অন্য অঙ্ক পাঠিয়েছ? তাতেই চলবে। আর টাকা দিও না। নিচের বাক্সে UTR লেখো, বা আমাদের ই-মেলের উত্তরে লিখে দাও। আমরা খুঁজে নেব।',
     bank: [['অ্যাকাউন্টের নাম', 'VETERINARY RE UNION'], ['অ্যাকাউন্ট নং', '774802010010527'], ['IFSC', 'UBIN0577481'], ['ব্যাংক', 'Union Bank of India, Belgachia']],
   },
@@ -72,7 +76,7 @@ function CopyChip({ label, value, done }: { label: string; value: string; done: 
 
 /** The pay card. Test of 10.12.2026: UPI apps block "tap to pay" links for this (non-merchant) account,
     but scanning a QR works. So: a QR with the exact amount; on a phone, screenshot it and "scan from gallery". */
-export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; note: string; lang?: 'en' | 'bn'; onOpen?: (app: UpiApp) => void }) {
+export function PayBox({ amount, note, lang = 'en', onOpen, bankOnly = false }: { amount: number; note: string; lang?: 'en' | 'bn'; onOpen?: (app: UpiApp) => void; bankOnly?: boolean }) {
   const t = T[lang];
   const os = useMemo(platform, []);
   const phone = os !== 'desktop';
@@ -92,8 +96,11 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
       <p className="mt-1 text-sm text-sand-200/80">{UPI_NAME} · Union Bank of India</p>
       <p className="mt-4 font-display text-5xl tracking-tight sm:text-6xl">{rupees(amount)}</p>
       <p className="mt-2 text-xs leading-relaxed text-sand-200/70">{t.exact}</p>
-      <p className={`mt-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-sm font-semibold leading-relaxed text-emerald-100 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.limit} <a href="#upi-fails" className="underline underline-offset-2">↓</a></p>
+      {bankOnly
+        ? <p className={`mt-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-sm font-semibold leading-relaxed text-emerald-100 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.bNote}</p>
+        : <p className={`mt-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-3 text-sm font-semibold leading-relaxed text-emerald-100 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.limit} <a href="#upi-fails" className="underline underline-offset-2">↓</a></p>}
 
+      {!bankOnly && <>
       <div className="mt-6 flex flex-col items-center">
         <div className="rounded-2xl bg-white p-3 shadow-xl shadow-black/30"><UpiQR text={link} className="h-60 w-60 sm:h-64 sm:w-64" /></div>
         <p className="mt-2 text-xs text-sand-200/60">{UPI_NAME} · {rupees(amount)}</p>
@@ -120,8 +127,9 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
         </div>
         <p className={`mt-2 text-xs leading-relaxed text-sand-200/70 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.idHow}</p>
       </div>
+      </>}
       <div id="upi-fails" className="mt-6 scroll-mt-24 rounded-2xl border border-marigold-400/40 bg-marigold-400/[0.07] p-4 sm:p-5">
-        <p className={`text-sm font-bold text-marigold-200 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.failTitle}</p>
+        <p className={`text-sm font-bold text-marigold-200 ${lang === 'bn' ? 'font-bn' : ''}`}>{bankOnly ? t.bTitle : t.failTitle}</p>
         <ol className="mt-3 space-y-3 text-sm leading-relaxed text-sand-100/90">
           {t.failSteps.map((x, i) => (
             <li key={i} className="flex gap-3">
@@ -151,7 +159,7 @@ export function PayBox({ amount, note, lang = 'en', onOpen }: { amount: number; 
         </ol>
       </div>
       <p className={`mt-4 text-xs leading-relaxed text-sand-200/70 ${lang === 'bn' ? 'font-bn' : ''}`}>{t.diff}</p>
-      <p className="mt-5 flex gap-2 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-marigold-300" /> {t.safe}</p>
+      <p className="mt-5 flex gap-2 rounded-xl bg-white/5 p-3 text-xs leading-relaxed text-sand-200/80"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-marigold-300" /> {bankOnly ? t.bSafe : t.safe}</p>
     </div>
   );
 }
