@@ -646,6 +646,7 @@ function Register() {
   const [clipFile, setClipFile] = useState<File | null>(null);
   const [sendNote, setSendNote] = useState('');
   const [sendErr, setSendErr] = useState('');
+  const [sendDup, setSendDup] = useState(false);  /* 17.12.2026: already registered -> point to /modify for family */
   const [done, setDone] = useState<null | { ref: string; email: string; total: number; name: string; amount: number; updated?: boolean; cashTo?: string; clip?: 'ok' | 'fail' }>(null);
   const paidTouched = useRef(false);
   const [bar, setBar] = useState(false);
@@ -775,7 +776,7 @@ function Register() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setTried(true); setSendErr('');
+    setTried(true); setSendErr(''); setSendDup(false);
     if (Object.keys(errors).length) { scrollToFirstError(); return; }
     const ref = 'BVR54-RG-' + Date.now().toString(36).toUpperCase().slice(-6);
     const fullName = [f.title, tidyName(f.first), tidyName(f.middle), tidyName(f.last)].filter(Boolean).join(' ');
@@ -817,7 +818,7 @@ function Register() {
         const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
         const j = await r.json();
         /* 12.12.2026: same person already registered and payment confirmed: show the plain message, not "check your internet". */
-        if (!j.ok && j.code === 'registered') { setSendErr(j.error); return; }
+        if (!j.ok && j.code === 'registered') { setSendErr(j.error); setSendDup(true); return; }
         if (!j.ok) throw new Error(j.error || 'Server error');
         amount = Number(j.amount) || 0; gotRef = j.ref || ref; updated = !!j.updated;
       } else {
@@ -1277,7 +1278,7 @@ function Register() {
                   </motion.div>
                 )}
               </AnimatePresence>
-              {sendErr && <p className="mt-6 rounded-2xl bg-brick-500/10 p-4 text-sm font-medium text-brick-700" role="alert">{sendErr}</p>}
+              {sendErr && <p className="mt-6 rounded-2xl bg-brick-500/10 p-4 text-sm font-medium text-brick-700" role="alert">{sendErr}{sendDup && <> <a href="/modify" className="font-semibold underline">{bn ? 'পরিবারের লোক বা অতিথি যোগ করতে এখানে যাও।' : 'To add family or guests, open this page.'}</a></>}</p>}
 
               <motion.button type="submit" disabled={sending} {...tap} className="btn-marigold mt-8 w-full !py-5 text-lg disabled:cursor-wait disabled:opacity-70">
                 {sending ? <><span className="h-5 w-5 animate-spin rounded-full border-2 border-kohl-900 border-t-transparent" /> {sendNote || 'Sending your photos… please wait'}</> : <><Send size={18} /> Submit registration · {inr(total)}</>}
@@ -1480,6 +1481,7 @@ function Help() {
         <div>
           <p className="kicker">Need help?</p>
           <p className="mt-2 font-display text-2xl">We are happy to help you fill the form.</p>
+          <p className="mt-2 text-sm text-ink-soft">Already registered? <a href="/modify" className="font-semibold text-brick-600 hover:underline">Add family or change a guest here</a>. No need to fill the form again.</p>
         </div>
         <ul className="flex flex-col gap-2 text-sm md:items-end">
           <li><a href={`mailto:${site.registrationEmail}`} className="flex items-center gap-2 hover:text-brick-500"><Mail size={15} className="text-brick-500" /> {site.registrationEmail}</a></li>
