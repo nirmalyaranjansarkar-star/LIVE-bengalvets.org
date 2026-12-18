@@ -29,6 +29,8 @@ export const BN: Record<string, string> = {
   'Sponsorship + banner': 'স্পনসরশিপ + ব্যানার',
   'Souvenir': 'স্মরণিকা',
   'Farm': 'খামার',
+  'Medicine shop': 'ওষুধের দোকান',
+  'Contractor': 'ঠিকাদার',
   'Vet lab': 'পশু চিকিৎসার ল্যাব',
   'Farmer producer co.': 'কৃষক উৎপাদক কোম্পানি',
   'Banner': 'ব্যানার',
