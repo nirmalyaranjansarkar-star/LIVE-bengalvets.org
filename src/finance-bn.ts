@@ -36,6 +36,7 @@ export const BN: Record<string, string> = {
   'Banner': 'ব্যানার',
   'Souvenir advert': 'স্মরণিকায় বিজ্ঞাপন',
   'Pages booked so far': 'এখনও পর্যন্ত বুক হওয়া পাতা',
+  'Banners booked so far': 'এখনও পর্যন্ত বুক হওয়া ব্যানার',
   'Bank / finance': 'ব্যাঙ্ক / অর্থ',
   'Dairy': 'দুগ্ধ',
   'Diagnostics': 'রোগ নির্ণয়',
