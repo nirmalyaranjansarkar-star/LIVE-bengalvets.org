@@ -30,6 +30,8 @@ export const BN: Record<string, string> = {
   'Souvenir': 'স্মরণিকা',
   'Farm': 'খামার',
   'Medicine shop': 'ওষুধের দোকান',
+  'Hatchery': 'হ্যাচারি',
+  'Pet products': 'পোষ্য সামগ্রী',
   'Contractor': 'ঠিকাদার',
   'Vet lab': 'পশু চিকিৎসার ল্যাব',
   'Farmer producer co.': 'কৃষক উৎপাদক কোম্পানি',
