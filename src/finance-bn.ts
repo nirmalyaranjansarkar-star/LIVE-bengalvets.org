@@ -50,6 +50,7 @@ export const BN: Record<string, string> = {
   'Medicine': 'ওষুধ',
   'Medicine / clinic': 'ওষুধ / ক্লিনিক',
   'Well-wisher': 'শুভানুধ্যায়ী',
+  'Good wishes (individual)': 'শুভেচ্ছা (ব্যক্তিগত)',
   'Pharma': 'ওষুধ সংস্থা',
   'Self-help group': 'স্বনির্ভর গোষ্ঠী',
   'Transport / contractor': 'পরিবহণ / ঠিকাদার',
