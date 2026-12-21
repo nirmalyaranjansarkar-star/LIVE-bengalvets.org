@@ -1,5 +1,5 @@
 import { HOTELS } from './accommodation-hotels';
-import { CHECKED, COMMITTEE, FARMERS, VENUE, WBLDC } from './accommodation-data';
+import { CHECKED, COMMITTEE, FARMERS, IVRI, VENUE, WBLDC } from './accommodation-data';
 import type { Band, Hotel, Rating } from './accommodation-types';
 
 /* bengalvets.org/accommodation — Accommodation & Transportation Sub-committee.
@@ -206,14 +206,14 @@ function render(root: HTMLElement, first: boolean) {
     </div>
     <p class="kick">${L('54th Veterinary Reunion · Sub-committee', '৫৪তম ভেটেরিনারি পুনর্মিলন · উপ-সমিতি')}</p>
     <h1>${L('Accommodation', 'থাকার ব্যবস্থা')}</h1>
-    <p class="lede">${L('Where to stay for the reunion at the BVC Ground, Belgachia: two places near the ground, and 23 hotels within 6 km with rates, ratings, phone numbers and a map.',
-      'বেলগাছিয়া BVC মাঠে পুনর্মিলনে এসে কোথায় থাকবেন: মাঠের কাছে দুটি জায়গা, আর ৬ কিমির মধ্যে ২৩টি হোটেল — দাম, রেটিং, ফোন নম্বর ও ম্যাপ সহ।')}</p>
+    <p class="lede">${L('Where to stay for the reunion at the BVC Ground, Belgachia: three places near the ground, and 23 hotels within 6 km with rates, ratings, phone numbers and a map.',
+      'বেলগাছিয়া BVC মাঠে পুনর্মিলনে এসে কোথায় থাকবেন: মাঠের কাছে তিনটি জায়গা, আর ৬ কিমির মধ্যে ২৩টি হোটেল — দাম, রেটিং, ফোন নম্বর ও ম্যাপ সহ।')}</p>
     <div class="facts"><span>${nights}</span><span>${L('Reunion day: Sunday 10 Jan 2027', 'পুনর্মিলন: রবিবার, ১০ জানুয়ারি ২০২৭')}</span></div>
   </header>
 
   <nav class="jump" aria-label="${L('Sections', 'অংশ')}">
     <a class="tab" href="#committee">${L('Sub-committee', 'উপ-সমিতি')}</a><a class="tab" href="#ldc">${L('WBLDC guest house', 'WBLDC গেস্ট হাউস')}</a>
-    <a class="tab" href="#farmers">${L("Farmers' Hostel", 'ফার্মার্স হস্টেল')}</a><a class="tab" href="#map">${L('Map', 'ম্যাপ')}</a><a class="tab" href="#hotels">${L('Hotels', 'হোটেল')}</a>
+    <a class="tab" href="#farmers">${L("Farmers' Hostel", 'ফার্মার্স হস্টেল')}</a><a class="tab" href="#ivri">${L('IVRI guest house', 'IVRI গেস্ট হাউস')}</a><a class="tab" href="#map">${L('Map', 'ম্যাপ')}</a><a class="tab" href="#hotels">${L('Hotels', 'হোটেল')}</a>
   </nav>
 
   <section id="committee" class="sec c-1">
@@ -267,8 +267,21 @@ function render(root: HTMLElement, first: boolean) {
     <div class="acts">${btn('tel:+91' + COMMITTEE[3].ph, I.phone, L('Call Convener', 'আহ্বায়ককে ফোন'), 'pri')}${btn(FARMERS.map, I.pin, L('Google Map', 'গুগল ম্যাপ'))}</div>
   </section>
 
-  <section id="map" class="sec c-4">
+  <section id="ivri" class="sec c-1">
     <p class="num">০৪</p>
+    <span class="tag">${L('Belgachia · book by e-mail', 'বেলগাছিয়া · ই-মেলে বুকিং')}</span>
+    <h2>${L('ICAR-IVRI Eastern Regional Station Guest House, Belgachia', 'ICAR-IVRI পূর্বাঞ্চলীয় কেন্দ্রের গেস্ট হাউস, বেলগাছিয়া')}</h2>
+    <p class="sub">${L('Guest house of the ICAR-Indian Veterinary Research Institute, Eastern Regional Station.', 'ICAR-ভারতীয় পশুচিকিৎসা গবেষণা প্রতিষ্ঠানের পূর্বাঞ্চলীয় কেন্দ্রের গেস্ট হাউস।')}</p>
+    <dl class="kv">
+      <dt>${L('Address', 'ঠিকানা')}</dt><dd>ICAR-IVRI Eastern Regional Station, Belgachia Road, Tala, MIG Housing, Kolkata 700037</dd>
+      <dt>${L('Booking', 'বুকিং')}</dt><dd>${L('Send your booking request by e-mail to', 'বুকিং-এর অনুরোধ ই-মেলে পাঠান:')} <a href="mailto:${IVRI.mail}">${IVRI.mail}</a>. ${L('Write your name, phone, number of people and nights (9 or 10 Jan 2027).', 'আপনার নাম, ফোন, কতজন ও কোন রাত (৯ বা ১০ জানুয়ারি ২০২৭) লিখবেন।')}</dd>
+      <dt>${L('Beds & rate', 'বেড ও দাম')}</dt><dd>${L('Ask in your e-mail, or call the sub-committee.', 'ই-মেলে জেনে নিন, অথবা উপ-সমিতিকে ফোন করুন।')}</dd>
+    </dl>
+    <div class="acts">${btn('mailto:' + IVRI.mail + '?subject=' + encodeURIComponent('Guest house booking request: 54th Veterinary Reunion, Belgachia'), I.mail, L('E-mail booking request', 'ই-মেলে বুকিং অনুরোধ'), 'pri')}${btn('tel:+91' + COMMITTEE[3].ph, I.phone, L('Call Convener', 'আহ্বায়ককে ফোন'))}${btn(IVRI.map, I.pin, L('Google Map', 'গুগল ম্যাপ'))}</div>
+  </section>
+
+  <section id="map" class="sec c-4">
+    <p class="num">০৫</p>
     <h2>${L('Map: what is where', 'ম্যাপ: কোথায় কী')}</h2>
     <p class="sub">${L('Tap a number to see that hotel. Rings show straight-line distance from the ground.', 'নম্বরে চাপ দিলে সেই হোটেল দেখাবে। গোল দাগগুলো মাঠ থেকে সোজাসুজি দূরত্ব।')}</p>
     <div class="mtabs" role="tablist">
@@ -287,7 +300,7 @@ function render(root: HTMLElement, first: boolean) {
   </section>
 
   <section id="hotels" class="sec c-5">
-    <p class="num">০৫</p>
+    <p class="num">০৬</p>
     <h2>${L('Hotels near the venue', 'মাঠের কাছের হোটেল')}</h2>
     <p class="sub">${L('Rates are only a guide. Please call the hotel and confirm before you book.', 'দাম শুধু আন্দাজের জন্য। বুক করার আগে হোটেলে ফোন করে নিশ্চিত হয়ে নিন।')}</p>
     ${filtersHtml()}

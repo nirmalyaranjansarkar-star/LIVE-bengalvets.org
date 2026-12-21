@@ -35,3 +35,9 @@ export const FARMERS = {
   map: 'https://www.google.com/maps/search/?api=1&query=22.6074345%2C88.388165',
   google: [4.2, 45] as [number, number],
 };
+
+/* ICAR-IVRI Eastern Regional Station guest house, Belgachia: booking e-mail from the Accommodation SC (Dr. Anirban Dutta, 19.12.2026) */
+export const IVRI = {
+  mail: 'bag658@gmail.com',
+  map: 'https://www.google.com/maps/search/?api=1&query=ICAR-IVRI+Eastern+Regional+Station+Belgachia+Kolkata',
+};
