@@ -50,16 +50,16 @@ let query = '';
 let open = new Set<string>();
 
 type Row = { n: string; c: string; b: string; p: number; ok: boolean; reg: boolean; g: number; k: number; v: number; pr: number; rc: number; co: number };
-type Dist = { d: string; rows: Row[]; members: number; ok: number; people: number; fam: number; drv: number; notReg: number; pr: number; rc: number };
+type Dist = { d: string; rows: Row[]; members: number; ok: number; people: number; gst: number; kid: number; drv: number; notReg: number; pr: number; rc: number };
 
 function group(f: Feed): Dist[] {
   const map = new Map<string, Dist>();
-  const get = (d: string) => { let x = map.get(d); if (!x) { x = { d, rows: [], members: 0, ok: 0, people: 0, fam: 0, drv: 0, notReg: 0, pr: 0, rc: 0 }; map.set(d, x); } return x; };
+  const get = (d: string) => { let x = map.get(d); if (!x) { x = { d, rows: [], members: 0, ok: 0, people: 0, gst: 0, kid: 0, drv: 0, notReg: 0, pr: 0, rc: 0 }; map.set(d, x); } return x; };
   const rows: Row[] = f.members.map((m) => ({ n: m.n, c: m.c, b: m.b, p: m.p, ok: m.ok, reg: true, g: m.g || 0, k: m.k || 0, v: m.v || 0, pr: 0, rc: 0, co: 0 }));
-  f.members.forEach((m, i) => { const x = get(m.d); const r = rows[i]; x.rows.push(r); x.members++; if (m.ok) x.ok++; x.people += m.p; x.fam += r.g + r.k; x.drv += r.v; });
+  f.members.forEach((m, i) => { const x = get(m.d); const r = rows[i]; x.rows.push(r); x.members++; if (m.ok) x.ok++; x.people += m.p; x.gst += r.g; x.kid += r.k; x.drv += r.v; });
   for (const l of f.liaisons) {
     if (l.m >= 0 && rows[l.m]) { const r = rows[l.m]; r.pr += l.pr; r.rc += l.rc; r.co += l.co; const x = get(f.members[l.m].d); x.pr += l.pr; x.rc += l.rc; }
-    else { const x = get(UNKNOWN); x.rows.push({ n: l.n, c: '', b: '', p: 0, ok: false, reg: false, g: 0, k: 0, v: 0, pr: l.pr, rc: l.rc, co: l.co }); x.notReg++; x.pr += l.pr; x.rc += l.rc; }
+    else { const x = get(l.d || UNKNOWN); x.rows.push({ n: l.n, c: '', b: '', p: 0, ok: false, reg: false, g: 0, k: 0, v: 0, pr: l.pr, rc: l.rc, co: l.co }); x.notReg++; x.pr += l.pr; x.rc += l.rc; }
   }
   const list = [...map.values()];
   list.forEach((x) => x.rows.sort((a, b) => a.n.replace(/^(dr|prof)\.?\s+/i, '').localeCompare(b.n.replace(/^(dr|prof)\.?\s+/i, ''))));
@@ -83,12 +83,12 @@ function hero(at?: string) {
 function kpis(list: Dist[], f: Feed) {
   const m = f.members.length, ok = f.members.filter((x) => x.ok).length, ppl = f.members.reduce((s, x) => s + x.p, 0);
   const pr = list.reduce((s, x) => s + x.pr, 0), rc = list.reduce((s, x) => s + x.rc, 0);
-  const fam = list.reduce((s, x) => s + x.fam, 0), drv = list.reduce((s, x) => s + x.drv, 0);
+  const gst = list.reduce((s, x) => s + x.gst, 0), kid = list.reduce((s, x) => s + x.kid, 0), drv = list.reduce((s, x) => s + x.drv, 0);
   return `<section class="kpis" aria-label="${L('Totals', 'মোট')}">
     <div class="k"><b>${num(m)}</b><span>${L('members registered', 'জন সদস্য রেজিস্ট্রেশন করেছেন')}</span></div>
     <div class="k"><b>${num(ok)}</b><span>${L('payment seen in bank', 'জনের টাকা ব্যাংকে দেখা গেছে')}</span></div>
-    <div class="k"><b>${num(ppl)}</b><span>${L(`people in all · family ${num(fam)} · drivers ${num(drv)}`, `জন মোট · পরিবারের ${num(fam)} জন · ড্রাইভার ${num(drv)} জন`)}</span></div>
-    <div class="k money"><b>${inr(pr)}</b><span>${L(`sponsorship promised through our vets · ${inr(rc)} in the bank`, `ভেটেরিনারিয়ানদের মাধ্যমে স্পনসরশিপের প্রতিশ্রুতি · ব্যাংকে এসেছে ${inr(rc)}`)}</span></div>
+    <div class="k"><b>${num(ppl)}</b><span>${L(`people in all · family/guests ${num(gst)} · children ${num(kid)} · drivers ${num(drv)}`, `জন মোট · পরিবার/অতিথি ${num(gst)} · শিশু ${num(kid)} · ড্রাইভার ${num(drv)}`)}</span></div>
+    <div class="k money"><b>${inr(pr)}</b><span>${L(`small sponsorship our vets raised in the districts · ${inr(rc)} in the bank`, `জেলায় ভেটেরিনারিয়ানদের তোলা ছোট স্পনসরশিপ · ব্যাংকে এসেছে ${inr(rc)}`)}</span></div>
   </section>`;
 }
 
@@ -113,30 +113,25 @@ function chartMembers(list: Dist[]) {
 function chartMoney(list: Dist[], f: Feed) {
   const rows = list.filter((x) => x.pr > 0 || x.rc > 0).sort((a, b) => (Number(a.d === UNKNOWN) - Number(b.d === UNKNOWN)) || (b.pr - a.pr));
   const max = Math.max(1, ...rows.map((x) => Math.max(x.pr, x.rc)));
-  const nl = f.noLiaison;
   return `<section class="sec c-2" id="money">
     <h2>${L('Sponsorship raised, district by district', 'জেলা অনুযায়ী স্পনসরশিপ')}</h2>
-    <p class="sub">${L('Money companies have promised through vets of each district. The figure on the right is what has already reached the bank.',
-      'প্রতিটি জেলার ভেটেরিনারিয়ানদের মাধ্যমে কোম্পানিগুলো যত টাকা দেবে বলেছে। ডান দিকের অঙ্কটি ব্যাংকে ইতিমধ্যে এসেছে।')}</p>
+    <p class="sub">${L('Small sponsorship (up to ₹10,000 each: adverts, banners, donations) that vets of each district raised, in cash or online in their name. Big company sponsorship is not counted here. The figure on the right has already reached the bank.',
+      'প্রতিটি জেলার ভেটেরিনারিয়ানরা নিজেদের নামে, নগদে বা অনলাইনে, যে ছোট স্পনসরশিপ (প্রতিটি ₹১০,০০০ পর্যন্ত: বিজ্ঞাপন, ব্যানার, অনুদান) তুলেছেন। কোম্পানির বড় স্পনসরশিপ এখানে ধরা হয়নি। ডান দিকের অঙ্কটি ব্যাংকে ইতিমধ্যে এসেছে।')}</p>
     <div class="bars">${rows.map((x) => {
-      const tip = `${dName(x.d)}: ${L('promised', 'প্রতিশ্রুতি')} ${inr(x.pr)} · ${L('in bank', 'ব্যাংকে')} ${inr(x.rc)}`;
+      const tip = `${dName(x.d)}: ${L('raised', 'তোলা')} ${inr(x.pr)} · ${L('in bank', 'ব্যাংকে')} ${inr(x.rc)}`;
       return `<button type="button" class="bar m" data-go="${esc(x.d)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
         <span class="bl">${esc(dName(x.d))}</span>
         <span class="bt"><span class="seg s-pr" data-w="${((x.pr / max) * 100).toFixed(2)}"></span><span class="bv">${inr(x.pr)}</span></span>
         <span class="rc">${x.rc ? `${L('in bank', 'ব্যাংকে')} ${inr(x.rc)}` : ''}</span>
       </button>`;
     }).join('')}</div>
-    ${nl.co ? `<p class="small">${L(`Not counted above: ${num(nl.co)} companies that no vet is following up yet (${inr(nl.pr)} promised).`, `উপরে ধরা হয়নি: ${num(nl.co)}টি কোম্পানি, যাদের সঙ্গে এখনও কোনো ভেটেরিনারিয়ান যোগাযোগ করছেন না (প্রতিশ্রুতি ${inr(nl.pr)})।`)}</p>` : ''}
   </section>`;
 }
 
-const famTxt = (r: Row) => {
-  if (!r.reg) return '';
-  const t = r.g + r.k;
-  if (!t) return L('No', 'না');
-  return r.k ? `${bd(t)} <small>(${L(`${bd(r.k)} child${r.k > 1 ? 'ren' : ''}`, `${bd(r.k)} শিশু`)})</small>` : bd(t);
-};
-const drvTxt = (r: Row) => (!r.reg ? '' : r.v ? (r.v > 1 ? `${L('Yes', 'হ্যাঁ')} (${bd(r.v)})` : L('Yes', 'হ্যাঁ')) : L('No', 'না'));
+const cnt = (n: number) => (n ? bd(n) : L('No', 'না'));
+const gTxt = (r: Row) => (r.reg ? cnt(r.g) : '—');
+const kTxt = (r: Row) => (r.reg ? cnt(r.k) : '—');
+const drvTxt = (r: Row) => (!r.reg ? '—' : r.v ? (r.v > 1 ? `${L('Yes', 'হ্যাঁ')} (${bd(r.v)})` : L('Yes', 'হ্যাঁ')) : L('No', 'না'));
 const pill = (cls: string, long: string, short: string) => `<span class="st ${cls}"><span class="lg">${long}</span><span class="sh">${short}</span></span>`;
 const status = (r: Row) => (r.reg
   ? (r.ok ? pill('ok', L('Registered, paid', 'রেজিস্ট্রেশন হয়েছে, টাকা জমা'), L('Paid', 'টাকা জমা'))
@@ -149,12 +144,13 @@ function sumChips(x: Dist) {
     c.push(`<span class="ch"><b>${num(x.members)}</b> ${L('registered', 'রেজিস্ট্রেশন')}</span>`);
     c.push(`<span class="ch ok"><b>${num(x.ok)}</b> ${L('paid', 'টাকা জমা')}</span>`);
     if (x.members - x.ok) c.push(`<span class="ch wait"><b>${num(x.members - x.ok)}</b> ${L('being checked', 'দেখা হচ্ছে')}</span>`);
-    c.push(`<span class="ch"><b>${num(x.fam)}</b> ${L('family', 'পরিবার')}</span>`);
+    c.push(`<span class="ch"><b>${num(x.gst)}</b> ${L('family/guests', 'পরিবার/অতিথি')}</span>`);
+    c.push(`<span class="ch"><b>${num(x.kid)}</b> ${L('children', 'শিশু')}</span>`);
     c.push(`<span class="ch"><b>${num(x.drv)}</b> ${L('drivers', 'ড্রাইভার')}</span>`);
     c.push(`<span class="ch"><b>${num(x.people)}</b> ${L('people in all', 'জন মোট')}</span>`);
   }
   if (x.notReg) c.push(`<span class="ch no"><b>${num(x.notReg)}</b> ${L('not registered', 'রেজিস্ট্রেশন করেননি')}</span>`);
-  if (x.pr || x.rc) c.push(`<span class="ch pr">${L('Sponsorship', 'স্পনসরশিপ')} <b>${inr(x.pr)}</b>${x.rc ? ` · ${L('in bank', 'ব্যাংকে')} ${inr(x.rc)}` : ''}</span>`);
+  c.push(`<span class="ch pr">${L('Sponsorship', 'স্পনসরশিপ')} <b>${inr(x.pr)}</b>${x.rc ? ` · ${L('in bank', 'ব্যাংকে')} ${inr(x.rc)}` : ''}</span>`);
   return c.join('');
 }
 
@@ -163,21 +159,22 @@ function table(x: Dist) {
   const rows = q ? x.rows.filter((r) => r.n.toLowerCase().includes(q)) : x.rows;
   if (q && !rows.length) return '';
   const isOpen = open.has(x.d) || !!q;
-  const money = x.rows.some((r) => r.pr || r.rc);
   return `<details class="dbox" data-d="${esc(x.d)}" id="d-${esc(x.d.replace(/\W+/g, '-'))}"${isOpen ? ' open' : ''}>
     <summary>
       <span class="dn">${esc(dName(x.d))}</span>
       <span class="chips">${sumChips(x)}</span>
     </summary>
+    <p class="swipe">${L('Swipe the table sideways to see all columns →', 'সব কলম দেখতে টেবিলটি পাশে সরান →')}</p>
     <div class="tw"><table>
-      <thead><tr><th class="nr">#</th><th>${L('Name', 'নাম')}</th><th>${L('Registration', 'রেজিস্ট্রেশন')}</th><th class="r hide-s">${L('Family coming', 'পরিবারের কতজন')}</th><th class="hide-s">${L('Driver', 'ড্রাইভার')}</th>${money ? `<th class="r"><span class="lg">${L('Sponsorship raised', 'স্পনসরশিপ তুলেছেন')}</span><span class="sh">${L('Sponsorship', 'স্পনসরশিপ')}</span></th>` : ''}</tr></thead>
+      <thead><tr><th class="nr">#</th><th>${L('Name', 'নাম')}</th><th>${L('Registration', 'রেজিস্ট্রেশন')}</th><th class="r">${L('Family / guests', 'পরিবার / অতিথি')}</th><th class="r">${L('Children', 'শিশু')}</th><th>${L('Driver', 'ড্রাইভার')}</th><th class="r"><span class="lg">${L('Sponsorship raised', 'স্পনসরশিপ তুলেছেন')}</span><span class="sh">${L('Sponsorship', 'স্পনসরশিপ')}</span></th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
         <td class="nr">${bd(i + 1)}</td>
-        <td class="nm">${esc(r.n)}${r.reg ? `<span class="sub2">${cat(r.c)}${r.b ? ' · ' + batch(r.b) : ''}</span><span class="show-s">${L('Family', 'পরিবার')}: ${famTxt(r)} · ${L('Driver', 'ড্রাইভার')}: ${drvTxt(r)}</span>` : ''}</td>
+        <td class="nm">${esc(r.n)}${r.reg ? `<span class="sub2">${cat(r.c)}${r.b ? ' · ' + batch(r.b) : ''}</span>` : ''}</td>
         <td>${status(r)}</td>
-        <td class="r hide-s">${famTxt(r)}</td>
-        <td class="hide-s">${drvTxt(r)}</td>
-        ${money ? `<td class="r mo">${r.pr || r.rc ? `${inr(r.pr)}${r.rc ? `<small>${L('in bank', 'ব্যাংকে')} ${inr(r.rc)}</small>` : ''}` : ''}</td>` : ''}
+        <td class="r">${gTxt(r)}</td>
+        <td class="r">${kTxt(r)}</td>
+        <td>${drvTxt(r)}</td>
+        <td class="r mo">${r.pr ? `${inr(r.pr)}${r.rc ? `<small>${L('in bank', 'ব্যাংকে')} ${inr(r.rc)}</small>` : ''}` : '<span class="nil">—</span>'}</td>
       </tr>`).join('')}</tbody>
     </table></div>
   </details>`;
@@ -186,8 +183,8 @@ function table(x: Dist) {
 function lists(list: Dist[]) {
   return `<section class="sec c-3" id="names">
     <h2>${L('Each district: names and summary', 'জেলা অনুযায়ী নাম ও হিসাব')}</h2>
-    <p class="sub">${L('Tap a district to see every name: registered or not, how many family members are coming, driver, and sponsorship raised.',
-      'জেলার নামে চাপ দিলে সবার নাম আসবে: রেজিস্ট্রেশন করেছেন কি না, পরিবারের কতজন আসছেন, ড্রাইভার আসছে কি না, আর স্পনসরশিপে কত টাকা তুলেছেন।')}</p>
+    <p class="sub">${L('Tap a district to see every name: registered or not, family or guests coming, children, driver, and the small sponsorship each vet raised.',
+      'জেলার নামে চাপ দিলে সবার নাম আসবে: রেজিস্ট্রেশন করেছেন কি না, পরিবার/অতিথি কজন, শিশু কজন, ড্রাইভার আসছে কি না, আর নিজের নামে কত টাকার ছোট স্পনসরশিপ তুলেছেন।')}</p>
     <label class="search"><span class="sr">${L('Search by name', 'নাম দিয়ে খুঁজুন')}</span>
       <input type="search" id="q" value="${esc(query)}" placeholder="${L('Search by name', 'নাম দিয়ে খুঁজুন')}" autocomplete="off" /></label>
     <div id="dl">${list.map(table).join('') || `<p class="empty">${L('No name matches.', 'এই নামে কাউকে পাওয়া গেল না।')}</p>`}</div>
@@ -195,8 +192,8 @@ function lists(list: Dist[]) {
 }
 
 function foot() {
-  return `<p class="note">${L('Names, category, batch, family and driver come from the registration form. "Paid" means the payment has been seen in the bank statement. Sponsorship figures come from the sponsor tracker and change once a day. Phone numbers, e-mails and payment details are never shown here. This page will be taken down after the reunion.',
-    'নাম, বিভাগ, ব্যাচ, পরিবার আর ড্রাইভারের তথ্য রেজিস্ট্রেশন ফর্ম থেকে নেওয়া। "টাকা জমা" মানে টাকা ব্যাংক স্টেটমেন্টে দেখা গেছে। স্পনসরশিপের অঙ্ক স্পনসর তালিকা থেকে আসে, দিনে একবার বদলায়। ফোন নম্বর, ই-মেল বা টাকার খুঁটিনাটি এখানে কখনও দেখানো হয় না। পুনর্মিলনের পরে পাতাটি সরিয়ে নেওয়া হবে।')}</p>`;
+  return `<p class="note">${L('Names, category, batch, family and driver come from the registration form. "Paid" means the payment has been seen in the bank statement. Sponsorship here means only the small sponsorship (up to ₹10,000 each) a vet raised through the sponsor form, as the vet who contacted the sponsor, the cash collector, or as the donor; big company sponsorship is not counted. Phone numbers, e-mails and payment details are never shown here. This page will be taken down after the reunion.',
+    'নাম, বিভাগ, ব্যাচ, পরিবার আর ড্রাইভারের তথ্য রেজিস্ট্রেশন ফর্ম থেকে নেওয়া। "টাকা জমা" মানে টাকা ব্যাংক স্টেটমেন্টে দেখা গেছে। এখানে স্পনসরশিপ মানে শুধু স্পনসর ফর্মে ভেটেরিনারিয়ানের নামে তোলা ছোট স্পনসরশিপ (প্রতিটি ₹১০,০০০ পর্যন্ত): যিনি যোগাযোগ করেছেন, যিনি নগদ নিয়েছেন, বা যিনি নিজে দিয়েছেন। কোম্পানির বড় স্পনসরশিপ ধরা হয়নি। ফোন নম্বর, ই-মেল বা টাকার খুঁটিনাটি এখানে কখনও দেখানো হয় না। পুনর্মিলনের পরে পাতাটি সরিয়ে নেওয়া হবে।')}</p>`;
 }
 
 function render() {
