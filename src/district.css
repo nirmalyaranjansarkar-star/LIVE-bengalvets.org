@@ -105,7 +105,8 @@ html[lang="bn"] .dist h2{line-height:1.35}
 .dist .bar:hover{background:rgba(42,29,23,.05)}
 .dist .bar:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .dist .bl{font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dist .bt{display:flex;align-items:center;gap:2px;min-width:0;height:18px}
+.dist .bt{display:flex;align-items:center;gap:2px;min-width:0;height:18px;padding-right:44px}
+.dist #money .bt{padding-right:92px}
 .dist .seg{height:100%;min-width:3px;flex:none}
 .dist .seg:first-child{border-radius:2px 0 0 2px}
 .dist .bt .seg:last-of-type{border-radius:0 4px 4px 0}
