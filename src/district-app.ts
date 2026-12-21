@@ -103,7 +103,7 @@ function chartMembers(list: Dist[]) {
       const tip = `${dName(x.d)}: ${num(x.members)} ${L('members', 'সদস্য')} · ${num(x.ok)} ${L('confirmed', 'নিশ্চিত')} · ${num(x.members - x.ok)} ${L('being checked', 'দেখা হচ্ছে')} · ${num(x.people)} ${L('people', 'জন')}`;
       return `<button type="button" class="bar" data-go="${esc(x.d)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
         <span class="bl">${esc(dName(x.d))}</span>
-        <span class="bt"><span class="seg s-ok" style="width:${w1.toFixed(2)}%"></span>${x.members - x.ok > 0 ? `<span class="seg s-wait" style="width:${w2.toFixed(2)}%"></span>` : ''}<span class="bv">${num(x.members)}</span></span>
+        <span class="bt"><span class="seg s-ok" data-w="${w1.toFixed(2)}"></span>${x.members - x.ok > 0 ? `<span class="seg s-wait" data-w="${w2.toFixed(2)}"></span>` : ''}<span class="bv">${num(x.members)}</span></span>
       </button>`;
     }).join('')}</div>
   </section>`;
@@ -121,7 +121,7 @@ function chartMoney(list: Dist[], f: Feed) {
       const tip = `${dName(x.d)}: ${L('promised', 'প্রতিশ্রুতি')} ${inr(x.pr)} · ${L('in bank', 'ব্যাংকে')} ${inr(x.rc)}`;
       return `<button type="button" class="bar m" data-go="${esc(x.d)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
         <span class="bl">${esc(dName(x.d))}</span>
-        <span class="bt"><span class="seg s-pr" style="width:${((x.pr / max) * 100).toFixed(2)}%"></span><span class="bv">${inr(x.pr)}</span></span>
+        <span class="bt"><span class="seg s-pr" data-w="${((x.pr / max) * 100).toFixed(2)}"></span><span class="bv">${inr(x.pr)}</span></span>
         <span class="rc">${x.rc ? `${L('in bank', 'ব্যাংকে')} ${inr(x.rc)}` : ''}</span>
       </button>`;
     }).join('')}</div>
@@ -185,6 +185,8 @@ function render() {
   root.innerHTML = `${hero(feed.at)}${kpis(list, feed)}
     <nav class="jump" aria-label="${L('Sections', 'অংশ')}"><a class="tab" href="#chart">${L('Members', 'সদস্য')}</a><a class="tab" href="#money">${L('Sponsorship', 'স্পনসরশিপ')}</a><a class="tab" href="#names">${L('Names', 'নাম')}</a></nav>
     ${chartMembers(list)}${chartMoney(list, feed)}${lists(list)}${foot()}<div class="tip" id="tip" role="status" hidden></div>`;
+  // The site CSP blocks style="" attributes, so bar widths are set through the CSSOM.
+  root.querySelectorAll<HTMLElement>('.seg[data-w]').forEach((el) => { el.style.width = `${el.dataset.w}%`; });
 }
 
 function redrawList() {
