@@ -79,6 +79,7 @@ const clip = (rows: string[], n: number) => rows.length <= n
 type Sec = { id: string; icon: string; en: string; bn: string };
 const SECS: Sec[] = [
   { id: 'streams', icon: '🪙', en: 'Streams', bn: 'আয়ের পথ' },
+  { id: 'fund', icon: '📞', en: 'Fund Raiser', bn: 'ফান্ড রেইজার' },
   { id: 'team', icon: '🤝', en: 'Team', bn: 'আমাদের দল' },
   { id: 'promises', icon: '📜', en: 'Promises', bn: 'প্রতিশ্রুতি' },
   { id: 'paid', icon: '🙏', en: 'Received', bn: 'টাকা এসেছে' },
@@ -209,6 +210,33 @@ function render(root: HTMLElement, first: boolean) {
       <div class="s">${s.promised ? `${giver(s)} · ${lakh(s.received)} ${L('in bank', 'ব্যাঙ্কে')}` : ''}${s.note ? `${s.promised ? ' · ' : ''}${esc(tr(s.note))}` : ''}${s.key === 'registration' ? ` · <a class="lnk" href="/register#form">${L('Register', 'নাম লেখান')}</a>` : ''}${['souvenir', 'banner'].includes(s.key) ? ` · <a class="lnk" href="/sponsor#tariffs">${L('Book one', 'বুক করুন')}</a>` : ''}</div>
     </div>`).join('')}</div>`);
 
+  /* --- Fund Raiser: companies we approached centrally (our letter / mail). Blank = not confirmed yet, to phone again --- */
+  const FR = C.filter((c) => c.cl).sort((a, b) => a.n.localeCompare(b.n));
+  const yes = (c: Company) => c.st === 'Paid' || c.st === 'Promised';
+  const frYes = FR.filter(yes);
+  const frRow = (c: Company, i: number) => {
+    const y = yes(c);
+    return `<tr data-y="${y ? 1 : 0}"><td class="n">${bd(String(i + 1))}</td><td class="co">${coLink(c)}</td><td>${c.l ? esc(c.l) : ''}</td>` +
+      `<td class="ok">${y ? `<span class="yes">✓ ${L('Yes', 'হ্যাঁ')}</span>` : ''}</td><td class="num">${y && c.p ? inr(c.p) : ''}</td>` +
+      `<td>${y ? esc(tr(c.g)) : ''}</td><td class="num">${c.r ? inr(c.r) : ''}</td></tr>`;
+  };
+  const fund = sec('fund', L('Fund Raiser', 'ফান্ড রেইজার'),
+    L('Companies we approached centrally by letter and e-mail (not the district collection). A blank cell means no confirmation yet: these are the ones to phone again.',
+      'যে কোম্পানিগুলোকে কেন্দ্রীয়ভাবে চিঠি ও ই-মেল পাঠানো হয়েছে (জেলার সংগ্রহ নয়)। ফাঁকা ঘর মানে এখনও কনফার্ম হয়নি: এদের আবার ফোন করা হবে।'),
+    `<div class="frk"><div><b class="num">${bd(String(FR.length))}</b><span>${L('approached', 'কোম্পানি')}</span></div>
+      <div><b class="num">${bd(String(frYes.length))}</b><span>${L('confirmed', 'কনফার্ম')}</span></div>
+      <div><b class="num">${bd(String(FR.length - frYes.length))}</b><span>${L('to phone', 'ফোন বাকি')}</span></div>
+      <div><b class="num">${lakh(frYes.reduce((a, c) => a + c.p, 0))}</b><span>${L('confirmed ₹', 'কনফার্ম টাকা')}</span></div>
+      <div><b class="num">${lakh(FR.reduce((a, c) => a + c.r, 0))}</b><span>${L('paid ₹', 'জমা টাকা')}</span></div></div>
+    <div class="tabs fr-tabs" role="group" aria-label="${L('Show', 'দেখান')}">
+      <button type="button" class="tab" data-fr="all" aria-pressed="true">${L('All', 'সব')} (${bd(String(FR.length))})</button>
+      <button type="button" class="tab" data-fr="1" aria-pressed="false">${L('Confirmed', 'কনফার্ম')} (${bd(String(frYes.length))})</button>
+      <button type="button" class="tab" data-fr="0" aria-pressed="false">${L('Not confirmed', 'কনফার্ম হয়নি')} (${bd(String(FR.length - frYes.length))})</button></div>
+    <div class="frw" tabindex="0" role="region" aria-label="${L('Fund Raiser list', 'ফান্ড রেইজার তালিকা')}"><table class="fr">
+      <thead><tr><th>${L('No.', 'ক্রম')}</th><th>${L('Company', 'কোম্পানি')}</th><th>${L('Approached by', 'কে যোগাযোগ করেছেন')}</th><th>${L('Confirmed', 'কনফার্ম')}</th>
+      <th class="num">${L('Amount confirmed', 'কত টাকা কনফার্ম')}</th><th>${L('For', 'কীসের জন্য')}</th><th class="num">${L('Paid', 'জমা পড়েছে')}</th></tr></thead>
+      <tbody>${FR.map(frRow).join('')}</tbody></table></div>`);
+
   /* --- 3. team ranking --- */
   const ranked = [...DATA.liaisons].sort((a, b) => b.r - a.r || b.p - a.p);
   const medal = (i: number) => (i < 3 ? `<div class="medal m${i + 1}">${['🥇', '🥈', '🥉'][i]}</div>` : `<div class="medal">${ordinal(i + 1)}</div>`);
@@ -311,7 +339,7 @@ function render(root: HTMLElement, first: boolean) {
       'কিছু ভুল আছে, বা নতুন খবর? হোয়াটসঅ্যাপ গ্রুপ <b>“Sponsors &amp; Advertisement”</b>-এ লিখুন। পরের আপডেটে (সকাল ৯টা বা বিকেল ৪টে নাগাদ) যোগ হবে।')}
       ${L('Want to give?', 'দিতে চান?')} <a class="lnk" href="/sponsor">${L('Fill the sponsorship form', 'স্পনসরশিপ ফর্ম পূরণ করুন')}</a>.</aside>`;
 
-  root.innerHTML = `${mast}<div class="app">${short1 + hero + streams + team + promises + thanks + sectorHtml + wait + find + accounts + budget}</div>${note}
+  root.innerHTML = `${mast}<div class="app">${short1 + hero + streams + fund + team + promises + thanks + sectorHtml + wait + find + accounts + budget}</div>${note}
     <dialog class="modal" id="coModal" aria-labelledby="coTitle"><div class="mbox" id="coBox"></div></dialog>`;
   const inner = root;
 
@@ -365,6 +393,17 @@ function render(root: HTMLElement, first: boolean) {
     drawWait();
   }));
   drawWait();
+
+  inner.querySelectorAll<HTMLButtonElement>('#fund .tab').forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.fr || 'all';
+    inner.querySelectorAll('#fund .tab').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    let n = 0;
+    inner.querySelectorAll<HTMLTableRowElement>('#fund tbody tr').forEach((tr) => {
+      const show = f === 'all' || tr.dataset.y === f;
+      tr.hidden = !show;
+      if (show) (tr.firstElementChild as HTMLElement).textContent = bd(String(++n));
+    });
+  }));
 
   /* --- company pop-up --- */
   const modal = $<HTMLDialogElement>('#coModal');
@@ -448,4 +487,10 @@ function render(root: HTMLElement, first: boolean) {
   }), { rootMargin: '-35% 0px -60% 0px' }) : undefined;
   root.querySelectorAll('.sec').forEach((el) => spy?.observe(el));
   (root as any).__fin = { onClick, onKey, io, spy };
+
+  /* a shared link like /finance#fund opens at that section (the page is drawn by script, so the browser cannot jump by itself) */
+  if (first && /^#[a-z]+$/.test(location.hash)) {
+    const target = inner.querySelector(location.hash);
+    if (target) setTimeout(() => scrollToEl(target), 120);
+  }
 }

@@ -17,6 +17,7 @@ export interface Company {
   /** payment ref, numbers cut */ pr: string;
   /** cleared in bank? */ pc: string;
   /** receipt no. */ rc: string;
+  /** 1 = approached centrally by our letter / mail (Fund Raiser list) */ cl?: number;
 }
 
 export interface Liaison { n: string; sh: string; role: string; t: number; p: number; r: number; c: number }
