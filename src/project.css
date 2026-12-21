@@ -107,7 +107,7 @@ html[lang="bn"] .proj .tick{font-family:"Noto Sans Bengali",sans-serif;font-size
 .proj .bar em{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);font:700 11.5px/1 Manrope,"Noto Sans Bengali",sans-serif;font-style:normal;color:var(--c);white-space:nowrap}
 .proj .bar u{position:absolute;right:-2px;top:50%;transform:translate(100%,-50%);text-decoration:none;color:var(--c);font-weight:700}
 .proj .bar em{z-index:3;padding:0 3px;border-radius:4px;background:var(--card)}
-.proj .bar em.in{left:auto;right:6px;background:transparent;color:#fff}
+.proj .bar em.in{left:auto;right:6px;background:transparent;color:var(--c)}
 .proj .g-line{position:absolute;top:-48px;bottom:0;width:0;border-left:2px solid var(--la);pointer-events:none;z-index:1}
 .proj .g-line b{position:absolute;top:0;left:4px;font-size:11px;font-weight:700;color:var(--la);white-space:nowrap;background:var(--card);padding:0 3px;border-radius:4px}
 .proj .g-line.event{border-left:2px dashed #2a1d17}
