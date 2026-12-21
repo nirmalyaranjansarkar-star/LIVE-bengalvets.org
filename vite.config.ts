@@ -29,6 +29,7 @@ export default defineConfig({
         cultural: resolve(__dirname, 'cultural.html'),
         pay: resolve(__dirname, 'pay.html'),
         clip: resolve(__dirname, 'clip.html'),
+        modify: resolve(__dirname, 'modify.html'),
         ...Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])),
       },
     },
