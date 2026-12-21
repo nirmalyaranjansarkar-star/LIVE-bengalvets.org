@@ -1,21 +1,23 @@
 import React, { useRef, useState, type ReactNode } from 'react';
 import ReactDOM from 'react-dom/client';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { AlertCircle, ArrowLeft, Camera, Check, CheckCircle2, Heart, Minus, Plus, Repeat2, Search, Send, Users } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Camera, Car, Check, CheckCircle2, Download, Heart, IdCard, Mail, Minus, Plus, Receipt, Repeat2, Search, Send, Users } from 'lucide-react';
 import { CropModal, loadSource, type Pic, type Src } from './photo-crop';
 import { Shell, ease, tap, wa } from './shell';
 import { useLang } from './i18n';
 import { PayBox, UtrBox, REG_ENDPOINT, rupees } from './upi-pay';
-import { GUEST_FEE, MAX_GUESTS, MAX_CHILDREN, RELATIONS, FOOD } from './register-data';
+import { GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, RELATIONS, FOOD } from './register-data';
 import { site } from './content';
 import './index.css';
 
 /* 17.12.2026 NRS (16.12 meeting): after registering, a delegate can add family / guests here,
    and until 25 Dec put a friend in place of a guest. Backend: same registration Apps Script,
-   actions "find", "addon", "swap" (Modify.gs). Empty endpoint = preview copy, nothing is sent. */
+   actions "find", "addon", "swap" (Modify.gs). Empty endpoint = preview copy, nothing is sent.
+   21.12.2026 NRS: drivers can be added too (Rs 300, meal coupon, no card), and the ID cards and
+   receipts can be downloaded here (actions "docs", "doc"). Nobody can be removed on this page. */
 const ENDPOINT = REG_ENDPOINT;
 
-type Person = { row: number; ref: string; type: 'Guest' | 'Child'; name: string; rel: string; food: string; paid: boolean };
+type Person = { row: number; ref: string; type: 'Guest' | 'Child' | 'Driver'; name: string; rel: string; food: string; paid: boolean };
 type Found = {
   ref: string; name: string; category: string; email: string; status: string; paid: boolean; people: Person[];
   addons: { ref: string; status: string; total: number; amount: number; paid: boolean }[];
@@ -23,6 +25,8 @@ type Found = {
 };
 type G = { name: string; relation: string; food: string; phone: string; email: string; photo?: Pic };
 type C = { name: string; age: string; food: string };
+type D = { name: string; phone: string };
+type DocRow = { ref: string; main: boolean; status: string; paid: boolean; receiptNo: string; receipt: boolean; cards: { name: string; type: string; url: string }[]; cardPdf: boolean; guests: number; children: number; drivers: number; amount: number };
 type Done = { kind: 'addon'; ref: string; mainRef: string; total: number; amount: number; cash: boolean; already?: boolean } | { kind: 'swap'; name: string; card: boolean };
 
 const inr = (n: number) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -38,6 +42,14 @@ const AGES = ['Below 1', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const GUEST_OPTS = { max: 1000, q: 0.88 };
 const newG = (): G => ({ name: '', relation: '', food: FOOD[0], phone: '', email: '' });
 const newC = (): C => ({ name: '', age: '', food: FOOD[0] });
+const newD = (): D => ({ name: '', phone: '' });
+const saveB64 = (b64: string, name: string, type: string) => {
+  const bin = atob(b64); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([u], { type: type || 'application/pdf' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+};
 const picOut = (p?: Pic) => (p ? { name: p.name, type: p.type, data: p.data } : null);
 
 async function call(body: Record<string, unknown>) {
@@ -48,8 +60,8 @@ async function call(body: Record<string, unknown>) {
 
 const T = {
   en: {
-    kicker: '54th Reunion · 10 January 2027', h1: 'Add family or change a guest',
-    lead: 'Already registered? Add family members or guests to your registration here. You do not need to fill the whole form again. Until 25 December you can also put a friend or another person in place of a guest.',
+    kicker: '54th Reunion · 10 January 2027', h1: 'Your registration: add people, get your ID card',
+    lead: 'Already registered? Find your registration with your e-mail and mobile number. Then you can add family, guests or your driver, and download your ID card and money receipt. No password needed. Until 25 December you can also put another person in place of a guest.',
     findH: 'Find your registration', key: 'Registration no. or e-mail', keyPh: 'BVR54-RG-XXXXXX or your e-mail', mob: 'Mobile number you gave in the form', find: 'Find my registration', finding: 'Looking…',
     keyErr: 'Write your registration number (from the e-mail) or the e-mail you registered with.', mobErr: 'Write your 10-digit mobile number.',
     yours: 'Your registration', paid: 'Payment confirmed', pending: 'Payment not seen yet', with: 'People with you now', none: 'No guests or children yet.',
@@ -69,10 +81,17 @@ const T = {
     already: 'We had already got this addition a few minutes ago, so nothing new was added.', addNo: 'Number for this addition', doneSwap: 'Guest changed',
     swapCard: 'The ID card keeps the same QR code and now shows the new name and photo.', swapNoCard: 'The ID card will show the new name and photo when it is made.',
     again: 'Back to my registration', help: 'Need help?',
+    drivers: 'Driver', driversSub: 'meal coupon, no ID card', driver: 'Driver', dName: "Driver's name", dNameHint: 'leave empty if you do not know yet',
+    dPhone: "Driver's mobile", vehicle: 'Car number', addLeadD: 'A driver costs ₹300 and gets a meal coupon in your kit. Drivers do not get an ID card.',
+    noDelete: 'Nobody can be removed on this page. To remove a person, write to contact@bengalvets.org with your registration number.',
+    docsH: 'Your ID cards and receipts', docsLead: 'Tap a button to save the file on your phone or computer.', docsLoading: 'Looking for your files…',
+    mainReg: 'Main registration', addReg: 'Addition', openCard: 'Open ID card', cardPdf: 'Download ID card (PDF)', receipt: 'Download receipt (PDF)',
+    notYet: 'The ID card and receipt come after we see your payment in the bank.', cardWait: 'ID card is being made. Look again after some time.',
+    noCardNeeded: 'Children and drivers do not need an ID card.', saving: 'Saving…', docsFail: 'Could not get your files now. Try again in a little while.',
   },
   bn: {
-    kicker: '৫৪তম রিইউনিয়ন · ১০ জানুয়ারি ২০২৭', h1: 'পরিবারের লোক যোগ করো বা অতিথি বদলাও',
-    lead: 'রেজিস্ট্রেশন হয়ে গেছে? এখানে তোমার রেজিস্ট্রেশনে পরিবারের লোক বা অতিথি যোগ করো। পুরো ফর্ম আবার পূরণ করতে হবে না। ২৫ ডিসেম্বর পর্যন্ত কোনো অতিথির জায়গায় বন্ধু বা অন্য কাউকেও আনতে পারো।',
+    kicker: '৫৪তম রিইউনিয়ন · ১০ জানুয়ারি ২০২৭', h1: 'তোমার রেজিস্ট্রেশন: লোক যোগ করো, আইডি কার্ড নাও',
+    lead: 'রেজিস্ট্রেশন হয়ে গেছে? ই-মেল আর মোবাইল নম্বর দিয়ে তোমার রেজিস্ট্রেশন খুঁজে নাও। তারপর পরিবারের লোক, অতিথি বা ড্রাইভার যোগ করতে পারবে, আর আইডি কার্ড ও টাকার রসিদ ডাউনলোড করতে পারবে। কোনো পাসওয়ার্ড লাগবে না। ২৫ ডিসেম্বর পর্যন্ত কোনো অতিথির জায়গায় অন্য কাউকেও আনতে পারো।',
     findH: 'তোমার রেজিস্ট্রেশন খোঁজো', key: 'রেজিস্ট্রেশন নম্বর বা ই-মেল', keyPh: 'BVR54-RG-XXXXXX বা তোমার ই-মেল', mob: 'ফর্মে যে মোবাইল নম্বর দিয়েছিলে', find: 'আমার রেজিস্ট্রেশন খোঁজো', finding: 'খোঁজা হচ্ছে…',
     keyErr: 'রেজিস্ট্রেশন নম্বর (ই-মেলে আছে) বা যে ই-মেল দিয়ে রেজিস্ট্রেশন করেছিলে, সেটা লেখো।', mobErr: '১০ সংখ্যার মোবাইল নম্বর লেখো।',
     yours: 'তোমার রেজিস্ট্রেশন', paid: 'টাকা পাওয়া গেছে', pending: 'টাকা এখনও দেখা যায়নি', with: 'এখন তোমার সঙ্গে যাঁরা আসছেন', none: 'এখনও কোনো অতিথি বা শিশু নেই।',
@@ -92,6 +111,13 @@ const T = {
     already: 'কয়েক মিনিট আগেই এটা পেয়েছি, তাই নতুন করে কিছু যোগ হয়নি।', addNo: 'এই যোগের নম্বর', doneSwap: 'অতিথি বদলানো হয়েছে',
     swapCard: 'আইডি কার্ডের QR কোড একই থাকবে, তাতে এখন নতুন নাম আর ছবি।', swapNoCard: 'আইডি কার্ড তৈরি হলে তাতে নতুন নাম আর ছবি থাকবে।',
     again: 'আমার রেজিস্ট্রেশনে ফিরে যাও', help: 'সাহায্য লাগবে?',
+    drivers: 'ড্রাইভার', driversSub: 'খাবারের কুপন, আইডি কার্ড নেই', driver: 'ড্রাইভার', dName: 'ড্রাইভারের নাম', dNameHint: 'এখনও না জানলে ফাঁকা রাখো',
+    dPhone: 'ড্রাইভারের মোবাইল', vehicle: 'গাড়ির নম্বর', addLeadD: 'ড্রাইভারের জন্য ৩০০ টাকা, তোমার কিটে তাঁর খাবারের কুপন থাকবে। ড্রাইভারের আইডি কার্ড হয় না।',
+    noDelete: 'এই পাতা থেকে কাউকে বাদ দেওয়া যায় না। কাউকে বাদ দিতে চাইলে রেজিস্ট্রেশন নম্বর লিখে contact@bengalvets.org-এ মেল করো।',
+    docsH: 'তোমার আইডি কার্ড আর রসিদ', docsLead: 'বোতামে চাপ দিলে ফাইলটা তোমার ফোনে বা কম্পিউটারে সেভ হবে।', docsLoading: 'তোমার ফাইল খোঁজা হচ্ছে…',
+    mainReg: 'মূল রেজিস্ট্রেশন', addReg: 'পরে যোগ', openCard: 'আইডি কার্ড খোলো', cardPdf: 'আইডি কার্ড ডাউনলোড (PDF)', receipt: 'রসিদ ডাউনলোড (PDF)',
+    notYet: 'ব্যাংকে টাকা দেখার পরে আইডি কার্ড আর রসিদ পাওয়া যাবে।', cardWait: 'আইডি কার্ড তৈরি হচ্ছে। কিছুক্ষণ পরে আবার দেখো।',
+    noCardNeeded: 'শিশু আর ড্রাইভারের আইডি কার্ড লাগে না।', saving: 'সেভ হচ্ছে…', docsFail: 'এখন ফাইল আনা গেল না। একটু পরে আবার চেষ্টা করো।',
   },
 };
 type Tx = (typeof T)['en'];
@@ -235,6 +261,11 @@ function Modify() {
   const [sendErr, setSendErr] = useState('');
   const [guests, setGuests] = useState<G[]>([]);
   const [kids, setKids] = useState<C[]>([]);
+  const [drivers, setDrivers] = useState<D[]>([]);
+  const [vehicle, setVehicle] = useState('');
+  const [docs, setDocs] = useState<DocRow[] | null>(null);
+  const [docsErr, setDocsErr] = useState('');
+  const [dl, setDl] = useState('');
   const [cash, setCash] = useState(false);
   const [cashF, setCashF] = useState({ name: '', mobile: '', email: '' });
   const [swap, setSwap] = useState<{ p: Person; g: G } | null>(null);
@@ -250,6 +281,25 @@ function Modify() {
     finally { setBusy((b) => ({ ...b, [slot]: false })); }
   };
 
+  const loadDocs = async (ref: string) => {
+    setDocs(null); setDocsErr('');
+    try {
+      const j = await call({ action: 'docs', key: ref, mobile: mob10(mob) });
+      if (!j.ok) { setDocsErr(j.error || x.docsFail); return; }
+      setDocs(j.docs || []);
+    } catch { setDocsErr(x.docsFail); }
+  };
+  const getDoc = async (ref: string, kind: 'receipt' | 'card') => {
+    if (!found || dl) return;
+    setDl(ref + kind); setDocsErr('');
+    try {
+      const j = await call({ action: 'doc', key: found.ref, mobile: mob10(mob), ref, kind });
+      if (!j.ok) { setDocsErr(j.error || x.docsFail); return; }
+      saveB64(j.data, j.name || `${ref}-${kind}.pdf`, j.type);
+    } catch { setDocsErr(x.docsFail); }
+    finally { setDl(''); }
+  };
+
   const doFind = async (silent = false) => {
     const e: Record<string, string> = {};
     const k = key.trim();
@@ -261,22 +311,26 @@ function Modify() {
     try {
       const j = await call({ action: 'find', key: k, mobile: mob10(mob) });
       if (!j.ok) { setSendErr(j.error || x.fail); return; }
-      setFound(j as Found); if (!silent) { setGuests([]); setKids([]); setCash(false); }
+      setFound(j as Found); if (!silent) { setGuests([]); setKids([]); setDrivers([]); setVehicle(''); setCash(false); }
       setSwap(null); setDone(null); scrollTop();
+      loadDocs(String(j.ref || k));
     } catch { setSendErr(x.fail); }
     finally { setSending(false); }
   };
 
   const haveG = found ? found.people.filter((p) => p.type === 'Guest').length : 0;
   const haveK = found ? found.people.filter((p) => p.type === 'Child').length : 0;
-  const total = guests.length * GUEST_FEE;
+  const haveD = found ? found.people.filter((p) => p.type === 'Driver').length : 0;
+  const total = guests.length * GUEST_FEE + drivers.length * DRIVER_FEE;
+  const setDrvCount = (n: number) => setDrivers((s) => (n > s.length ? [...s, ...Array.from({ length: n - s.length }, newD)] : s.slice(0, n)));
   const setCount = (n: number) => setGuests((s) => (n > s.length ? [...s, ...Array.from({ length: n - s.length }, newG)] : s.slice(0, n)));
   const setKidCount = (n: number) => setKids((s) => (n > s.length ? [...s, ...Array.from({ length: n - s.length }, newC)] : s.slice(0, n)));
 
   const sendAddon = async () => {
     if (!found) return;
     const e: Record<string, string> = {};
-    if (!guests.length && !kids.length) e.none = x.errNone;
+    if (!guests.length && !kids.length && !drivers.length) e.none = x.errNone;
+    drivers.forEach((d, i) => { if (d.name.trim() && !NAME_RE.test(d.name.trim())) e[`dn${i}`] = x.errName; if (d.phone && mob10(d.phone).length !== 10) e[`dm${i}`] = x.errMob; });
     guests.forEach((g, i) => guestErrs(g, `g${i}`, x, e));
     kids.forEach((c, i) => { if (!c.name.trim() || !NAME_RE.test(c.name.trim())) e[`ck${i}`] = x.errName; if (!c.age) e[`ca${i}`] = x.errAge; });
     if (cash && total > 0 && (!cashF.name.trim() || mob10(cashF.mobile).length !== 10 || !EMAIL_RE.test(cashF.email.trim()))) e.cash = x.errCash;
@@ -291,6 +345,8 @@ function Modify() {
       const j = await call({
         action: 'addon', key: found.ref, mobile: mob10(mob), guests: guests.map(guestOut),
         children: kids.map((c) => ({ name: tidy(c.name), age: c.age, food: c.food })),
+        drivers: drivers.map((d) => ({ name: d.name.trim() ? tidy(d.name) : `Driver of ${found.name}`, phone: d.phone ? mob10(d.phone) : '' })),
+        vehicle: vehicle.trim().toUpperCase(),
         payFlow: cash && total > 0 ? 'cash' : 'upi',
         cash: cash && total > 0 ? { name: 'Dr. ' + tidy(cn), mobile: '+91 ' + mob10(cashF.mobile), email: cashF.email.trim().toLowerCase(), district: '' } : null,
       });
@@ -316,7 +372,7 @@ function Modify() {
     finally { setSending(false); }
   };
 
-  const reset = () => { setFound(null); setDone(null); setSwap(null); setGuests([]); setKids([]); setErrs({}); setSendErr(''); scrollTop(); };
+  const reset = () => { setFound(null); setDone(null); setSwap(null); setGuests([]); setKids([]); setDrivers([]); setVehicle(''); setDocs(null); setDocsErr(''); setErrs({}); setSendErr(''); scrollTop(); };
   const back = () => { setDone(null); doFind(true); };
   const btn = 'inline-flex items-center justify-center gap-2 rounded-full bg-brick-500 px-6 py-3.5 font-semibold text-white shadow-lg shadow-brick-500/25 transition hover:bg-brick-600 disabled:opacity-60';
   const fnt = bn ? 'font-bn' : '';
@@ -389,7 +445,7 @@ function Modify() {
                   <ul className="mt-2 divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-white/60">
                     {found.people.map((p) => (
                       <li key={p.row} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${p.type === 'Guest' ? 'bg-marigold-200/60 text-kohl-900' : 'bg-sand-100 text-ink-soft'}`}>{p.type === 'Guest' ? x.guest : x.child}</span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${p.type === 'Guest' ? 'bg-marigold-200/60 text-kohl-900' : p.type === 'Driver' ? 'bg-kohl-900 text-sand-50' : 'bg-sand-100 text-ink-soft'}`}>{p.type === 'Guest' ? x.guest : p.type === 'Driver' ? x.driver : x.child}</span>
                         <span className="min-w-0 flex-1"><b className="text-ink">{p.name}</b> <span className="text-sm text-ink-mute">{p.rel}</span></span>
                         {p.type === 'Guest' && found.swapOpen && (
                           <button type="button" onClick={() => { setSwap({ p, g: newG() }); setErrs({}); setSendErr(''); setTimeout(() => document.getElementById('swap')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }}
@@ -402,6 +458,53 @@ function Modify() {
                   </ul>
                 ) : <p className="mt-2 text-sm text-ink-mute">{x.none}</p>}
                 {!found.swapOpen && haveG > 0 && <p className="mt-3 text-xs text-ink-mute">{x.swapClosed(found.swapLast)}</p>}
+                <p className="mt-4 flex items-start gap-2 rounded-xl bg-sand-100/70 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink-soft"><Mail size={15} className="mt-0.5 shrink-0 text-ink-mute" />{x.noDelete}</p>
+              </Card>
+
+              <Card>
+                <h2 className="flex items-center gap-2 font-display text-2xl font-semibold"><IdCard size={21} className="text-brick-500" /> {x.docsH}</h2>
+                <p className="mt-2 text-[15px] text-ink-soft">{x.docsLead}</p>
+                {!docs && !docsErr && <p className="mt-4 animate-pulse text-sm text-ink-mute">{x.docsLoading}</p>}
+                {docs && (
+                  <ul className="mt-5 space-y-3">
+                    {docs.map((d) => {
+                      const anyPeople = d.cards.length > 0 || d.cardPdf;
+                      return (
+                        <li key={d.ref} className="rounded-2xl border border-ink/10 bg-white/60 p-4">
+                          <p className="flex flex-wrap items-baseline gap-x-2 text-sm"><b className="text-ink">{d.main ? x.mainReg : x.addReg}</b> <span className="font-mono text-ink-mute">{d.ref}</span>{d.receiptNo && <span className="text-ink-mute">· {d.receiptNo}</span>}</p>
+                          {d.paid ? (
+                            <>
+                              {d.cards.length > 0 && (
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  {d.cards.map((c) => (
+                                    <a key={c.url} href={c.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-brick-500 hover:text-brick-600">
+                                      <IdCard size={13} /> {c.name} <span className="font-normal text-ink-mute">({c.type})</span>
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {d.cardPdf && (
+                                  <motion.button {...tap} type="button" disabled={!!dl} onClick={() => getDoc(d.ref, 'card')} className="inline-flex items-center gap-2 rounded-full bg-kohl-900 px-4 py-2.5 text-sm font-semibold text-sand-50 transition hover:bg-kohl-950 disabled:opacity-60">
+                                    <Download size={15} /> {dl === d.ref + 'card' ? x.saving : x.cardPdf}
+                                  </motion.button>
+                                )}
+                                {d.receipt && (
+                                  <motion.button {...tap} type="button" disabled={!!dl} onClick={() => getDoc(d.ref, 'receipt')} className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-ink/50 disabled:opacity-60">
+                                    <Receipt size={15} /> {dl === d.ref + 'receipt' ? x.saving : x.receipt}
+                                  </motion.button>
+                                )}
+                              </div>
+                              {!anyPeople && (d.guests > 0 || (d.main && !d.cards.length)) && <p className="mt-2 text-xs text-ink-mute">{x.cardWait}</p>}
+                              {!anyPeople && !d.main && d.guests === 0 && <p className="mt-2 text-xs text-ink-mute">{x.noCardNeeded}</p>}
+                            </>
+                          ) : <p className="mt-2 text-sm text-brick-600">{x.notYet}</p>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {docsErr && <p className="mt-4 rounded-xl bg-brick-500/10 p-3 text-sm font-medium text-brick-700" role="alert">{docsErr}</p>}
               </Card>
 
               <AnimatePresence>
@@ -429,7 +532,9 @@ function Modify() {
                   <div className="mt-6 grid grid-cols-1 gap-3">
                     <Counter label={x.guests} sub={x.guestsSub} price={`${inr(GUEST_FEE)} ${x.each}`} value={guests.length} max={Math.max(0, MAX_GUESTS - haveG)} onChange={setCount} icon={<Users size={18} />} />
                     <Counter label={x.kids} sub={x.kidsSub} price={x.free} value={kids.length} max={Math.max(0, MAX_CHILDREN - haveK)} onChange={setKidCount} icon={<Heart size={18} />} />
+                    <Counter label={x.drivers} sub={x.driversSub} price={`${inr(DRIVER_FEE)} ${x.each}`} value={drivers.length} max={Math.max(0, MAX_DRIVERS - haveD)} onChange={setDrvCount} icon={<Car size={18} />} />
                   </div>
+                  <p className="mt-3 text-[13px] text-ink-mute">{x.addLeadD}</p>
                   <Err msg={errs.none} />
                   <AnimatePresence initial={false}>
                     {guests.map((g, i) => (
@@ -454,6 +559,25 @@ function Modify() {
                             <Select id={`ca${i}`} value={c.age} options={AGES} ph={x.relPick} err={errs[`ca${i}`]} onChange={(v) => setKids((s) => s.map((r, j) => (j === i ? { ...r, age: v } : r)))} />
                           </Field>
                           <div className="sm:col-span-2"><span className="text-sm font-semibold">{x.food}</span><Chips label={x.food} options={FOOD} value={c.food} onChange={(v) => setKids((s) => s.map((r, j) => (j === i ? { ...r, food: v } : r)))} /></div>
+                        </div>
+                      </motion.div>
+                    ))}
+                    {drivers.map((d, i) => (
+                      <motion.div key={'d' + i} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease }} className="overflow-hidden">
+                        <div className="mt-4 grid grid-cols-1 gap-3 rounded-2xl border border-ink/10 bg-white/50 p-4 sm:grid-cols-2">
+                          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brick-500 sm:col-span-2">{x.driver} {haveD + i + 1} · {inr(DRIVER_FEE)}</p>
+                          <Field id={`dn${i}`} label={x.dName} hint={x.dNameHint} err={errs[`dn${i}`]}>
+                            <Input id={`dn${i}`} value={d.name} maxLength={60} autoComplete="off" err={errs[`dn${i}`]}
+                              onChange={(v) => setDrivers((s) => s.map((r, j) => (j === i ? { ...r, name: v } : r)))} onBlur={() => setDrivers((s) => s.map((r, j) => (j === i ? { ...r, name: tidy(r.name) } : r)))} />
+                          </Field>
+                          <Field id={`dm${i}`} label={x.dPhone} hint={x.opt} err={errs[`dm${i}`]}>
+                            <Input id={`dm${i}`} type="tel" inputMode="numeric" maxLength={14} value={d.phone} err={errs[`dm${i}`]} onChange={(v) => setDrivers((s) => s.map((r, j) => (j === i ? { ...r, phone: v.replace(/[^\d +]/g, '') } : r)))} />
+                          </Field>
+                          {i === 0 && (
+                            <Field id="veh" label={x.vehicle} hint={x.opt}>
+                              <Input id="veh" value={vehicle} maxLength={20} autoComplete="off" placeholder="WB 00 X 0000" onChange={setVehicle} />
+                            </Field>
+                          )}
                         </div>
                       </motion.div>
                     ))}
@@ -482,7 +606,7 @@ function Modify() {
                     </div>
                   )}
 
-                  <motion.button {...tap} type="button" onClick={sendAddon} disabled={sending || (!guests.length && !kids.length)} className={btn + ' mt-6'}>
+                  <motion.button {...tap} type="button" onClick={sendAddon} disabled={sending || (!guests.length && !kids.length && !drivers.length)} className={btn + ' mt-6'}>
                     <Send size={16} /> {sending ? x.sending : x.send}
                   </motion.button>
                 </Card>
