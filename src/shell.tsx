@@ -55,6 +55,7 @@ export function LangToggle({ dark }: { dark?: boolean }) {
 
 /* ───── sub-committees (menu) ───── */
 export const SUBCOMMITTEES: { en: string; bn: string; href: string }[] = [
+  { en: 'Reunion Project Management', bn: 'পুনর্মিলন প্রকল্প পরিচালনা', href: '/project' },
   { en: 'Finance, Accounts & Audit', bn: 'অর্থ, হিসাব ও অডিট', href: '/finance' },
   { en: 'Accommodation', bn: 'থাকার ব্যবস্থা', href: '/accommodation' },
   { en: 'Reception & Registration', bn: 'অভ্যর্থনা ও রেজিস্ট্রেশন', href: '/reception' },
