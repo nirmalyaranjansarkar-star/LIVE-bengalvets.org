@@ -22,6 +22,12 @@ function Tile({ t, dark }: { t: SponsorTile; dark?: boolean }) {
   );
 }
 
+/* Seconds each name takes to cross. Set per name, not per band, so the speed
+   stays the same as more sponsors are added (NRS 23.12.2026: half the old speed). */
+const SECS_54 = 1.22; /* top band and 54th carousel: 74 names took 45 s, now 90 s */
+const SECS_53 = 5.2; /* 53rd carousel: 27 names took 70 s, now 140 s */
+const dur = (n: number, secs: number) => ({ animationDuration: `${Math.round(n * secs)}s` });
+
 /* Repeat the list so the moving band is always full, however few names there are. */
 function fill(list: SponsorTile[], min = 8) {
   const out: SponsorTile[] = [];
@@ -40,7 +46,7 @@ export function ThanksTicker() {
     <a href="/finance#paid" className="group flex items-center overflow-hidden border-b border-white/10 bg-kohl-900 text-xs text-sand-100" aria-label={`${label}: ${THANKS.map((t) => t.n).join(', ')}`}>
       <span className="relative z-10 shrink-0 bg-kohl-900 py-1.5 pl-4 pr-3 font-semibold uppercase tracking-[0.14em] text-marigold-300 shadow-[12px_0_14px_-6px_#1c1511]">🙏 <span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></span>
       <span className="min-w-0 flex-1 overflow-hidden py-1" aria-hidden="true">
-        <span className="marquee-r flex w-max gap-4 group-hover:[animation-play-state:paused]">
+        <span className="marquee-r flex w-max gap-4 group-hover:[animation-play-state:paused]" style={dur(row.length, SECS_54)}>
           {[...row, ...row].map((t, i) => <Tile key={i} t={t} dark />)}
         </span>
       </span>
@@ -55,7 +61,7 @@ function Strip({ title, list, reverse }: { title: string; list: SponsorTile[]; r
     <div className="mt-10">
       <p className="text-[11px] font-semibold uppercase tracking-kicker text-ink-soft">{title}</p>
       <div className="group mt-4 overflow-hidden rounded-2xl border border-ink/10 bg-sand-50/60 py-4 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
-        <ul className={`${reverse ? 'marquee-r' : 'marquee-slow'} flex w-max gap-4 text-sm group-hover:[animation-play-state:paused]`}>
+        <ul className={`${reverse ? 'marquee-r' : 'marquee-slow'} flex w-max gap-4 text-sm group-hover:[animation-play-state:paused]`} style={dur(row.length, reverse ? SECS_54 : SECS_53)}>
           {[...row, ...row].map((t, i) => <li key={i} aria-hidden={i >= list.length ? 'true' : undefined}><Tile t={t} /></li>)}
         </ul>
       </div>
