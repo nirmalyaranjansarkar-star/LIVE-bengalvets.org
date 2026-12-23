@@ -1,8 +1,8 @@
 /* AUTO-MADE by build_data.py from the master project tracker sheet. Do not edit by hand. */
 import type { ProjectData } from './project-types';
 export const PROJECT: ProjectData = {
-"at": "2026-12-22T10:10",
-"today": "2026-12-22",
+"at": "2026-12-23T10:05",
+"today": "2026-12-23",
 "event": "2027-01-10",
 "from": "2026-11-24",
 "to": "2027-01-14",
@@ -42,7 +42,7 @@ export const PROJECT: ProjectData = {
 "B05"
 ],
 "p": 50,
-"st": "track",
+"st": "soon",
 "n": 4
 },
 {
@@ -68,7 +68,7 @@ export const PROJECT: ProjectData = {
 "B04"
 ],
 "p": 28,
-"st": "track",
+"st": "soon",
 "n": 4
 },
 {
@@ -516,7 +516,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-17",
 "d": "2026-12-26",
 "p": 0,
-"st": "track",
+"st": "soon",
 "n": "needs PWD load figure"
 },
 {
@@ -540,7 +540,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-22",
 "p": 10,
-"st": "soon",
+"st": "late",
 "n": "stage south of pitch; waiting for sketches"
 },
 {
@@ -564,7 +564,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-22",
 "d": "2026-12-22",
 "p": 0,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -588,7 +588,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-22",
 "p": 30,
-"st": "soon",
+"st": "late",
 "n": "sketch made, load not given"
 },
 {
@@ -600,7 +600,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-22",
 "p": 0,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -636,7 +636,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-22",
 "p": 80,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -648,7 +648,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-26",
 "p": 0,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
