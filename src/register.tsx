@@ -12,7 +12,7 @@ import { PayBox, UtrBox, rupees } from './upi-pay';
 import { site, logos } from './content';
 import { CLIP_WA_SHOW, clipWa, clipProblem, mb, sendClip, REG_ENDPOINT } from './clip-send';
 import {
-  CATEGORIES, type CategoryId, GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, BANK, TITLES, COLLEGES,
+  CATEGORIES, type CategoryId, GUEST_FEE, DRIVER_FEE, MAX_GUESTS, MAX_CHILDREN, MAX_DRIVERS, BANK, TITLES, STUDENT_TITLES, COLLEGES,
   SECTORS, PRIVATE_PRACTICE, sectorHints, PG_DEGREES, UG_YEARS, RELATIONS, FOOD, STAY, PERFORM, PAY_MODES, COUNTRY_CODES, YEARS, OTHER, OUTSIDE_INDIA,
   STATES, STATE_NAMES, PIN_PREFIX, HIGHLIGHTS, SYMPOSIUM,
 } from './register-data';
@@ -134,6 +134,7 @@ function validate(f: Form, p: Photos) {
   if (!phoneOk(f.code, f.mobile)) e.mobile = f.code === '+91' ? 'Write a 10-digit Indian mobile number (starts with 6, 7, 8 or 9).' : 'Write the number without the country code (6–14 digits).';
   if (!f.waSame && !phoneOk(f.wacode, f.whatsapp)) e.whatsapp = f.wacode === '+91' ? 'Write a 10-digit WhatsApp number.' : 'Write the WhatsApp number (6–14 digits).';
   if (!f.category) e.category = 'Please choose your category.';
+  if (f.category === 'ug' && !STUDENT_TITLES.includes(f.title)) e.title = 'Students: please choose Mr., Ms. or Miss.';
   need('college', 'Please choose your college.');
   if (f.college === 'Other college') need('collegeOther', 'Please write the college name.');
   if (f.category === 'ug') need('admYear', 'Please choose the year.');
@@ -189,7 +190,7 @@ const totalOf = (f: Form) => feeOf(f) + f.guests.length * GUEST_FEE + f.drivers.
 
 /* which step each error belongs to (for the checklist and "jump to first error") */
 const STEP_KEYS: [string, RegExp][] = [
-  ['s1', /^(first|middle|last|email|email2|mobile|whatsapp)$/],
+  ['s1', /^(title|first|middle|last|email|email2|mobile|whatsapp)$/],
   ['s2', /^(category|college|collegeOther|admYear|passYear|regNo|regBody|regOther|sector|desig|posting|retYear|pgDegree|pgDept|ugYear)$/],
   ['s3', /^(area|town|state|district|districtOther|pin|country)$/],
   ['s4', /^(idPhoto|memento)$/],
@@ -876,7 +877,11 @@ function Register() {
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div className="grid grid-cols-[110px_1fr] gap-3 sm:col-span-2">
                   <label htmlFor="title" className="block"><Label req>Title</Label>
-                    <select id="title" value={f.title} onChange={(e) => set('title', e.target.value)} className={inputCls()}>{TITLES.map((t) => <option key={t}>{t}</option>)}</select>
+                    <select id="title" data-field="title" value={f.title} onChange={(e) => { set('title', e.target.value); touch('title'); }} className={inputCls(!!show('title'))}>
+                      {!f.title && <option value="" disabled>Choose</option>}
+                      {(f.category === 'ug' ? STUDENT_TITLES : TITLES).map((t) => <option key={t}>{t}</option>)}
+                    </select>
+                    <Err msg={show('title')} />
                   </label>
                   <Text id="first" label="First name" req value={f.first} onChange={(v) => set('first', v)} onBlur={() => { touch('first'); set('first', tidyName(f.first)); }} err={show('first')} autoComplete="given-name" placeholder="e.g. Sourav" />
                 </div>
@@ -924,7 +929,7 @@ function Register() {
                 {CATEGORIES.map((c) => {
                   const on = f.category === c.id;
                   return (
-                    <motion.button key={c.id} type="button" role="radio" aria-checked={on} {...tap} onClick={() => { set('category', c.id); touch('category'); }}
+                    <motion.button key={c.id} type="button" role="radio" aria-checked={on} {...tap} onClick={() => { set('category', c.id); touch('category'); if (c.id === 'ug' && !STUDENT_TITLES.includes(f.title)) { set('title', ''); touch('title'); } else if (c.id !== 'ug' && !TITLES.includes(f.title)) set('title', 'Dr.'); }}
                       className={`relative overflow-hidden rounded-2xl border-2 p-5 text-left transition-colors ${on ? 'border-kohl-900 bg-kohl-900 text-sand-50' : show('category') ? 'border-brick-500 bg-white/60' : 'border-ink/10 bg-white/60 hover:border-ink/30'}`}>
                       {on && <motion.span layoutId="cat-glow" className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-marigold-400/30 blur-2xl" transition={{ duration: 0.5, ease }} />}
                       <span className="relative flex items-start justify-between gap-3">
