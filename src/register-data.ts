@@ -23,6 +23,8 @@ export const BANK: [string, string][] = [
 ];
 
 export const TITLES = ['Dr.', 'Prof. Dr.', 'Prof.', 'Mr.', 'Ms.', 'Mrs.'];
+// UG students are not yet vets, so they cannot pick Dr. or Prof. (Dr. Srinibas Das flagged this, 23.12.2026).
+export const STUDENT_TITLES = ['Mr.', 'Ms.', 'Miss'];
 
 export const COLLEGES = [
   'Bengal Veterinary College (C.U.)',
