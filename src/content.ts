@@ -147,6 +147,9 @@ export const heroSlides = [
   { src: '/img/hero-4.webp', sm: '/img/hero-4-sm.webp', pos: 'object-center' },
 ];
 
+// Video right below the hero. id = the part after watch?v= on YouTube. Poster: public/img/theme-video-*.
+export const themeVideo = { id: 'DzjMjgzAJZI', title: 'ফিরে আয় বেলগাছিয়া · 54th Reunion theme song video', length: '6:37' };
+
 // YouTube videos. Add more: { id: 'VIDEO_ID', title: '...', thumb: '' }  (id = the part after /live/ or watch?v=)
 // If thumb is empty, a plain play card is shown (thumbnail images must be saved in public/img for privacy).
 export const videos: { id: string; title: string; thumb: string; embed: boolean; href?: string }[] = [

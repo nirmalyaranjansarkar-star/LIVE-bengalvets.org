@@ -9,6 +9,7 @@ import {
 import { Shell, Logo, ease, tap, REGISTER } from './shell';
 import { SponsorStrips } from './sponsor-strips';
 import { CampusBand } from './campus';
+import { ThemeVideo } from './theme-video';
 import { SPEAKERS, THEME } from './abstracts-data';
 import { useLang, bnDigits, type Lang } from './i18n';
 
@@ -539,6 +540,7 @@ export default function App() {
   return (
     <Shell overHero>
       <Hero />
+      <ThemeVideo />
       <Marquee />
       <About />
       <CampusBand />
