@@ -1,8 +1,8 @@
 /* AUTO-MADE by build_data.py from the master project tracker sheet. Do not edit by hand. */
 import type { ProjectData } from './project-types';
 export const PROJECT: ProjectData = {
-"at": "2026-12-23T10:05",
-"today": "2026-12-23",
+"at": "2026-12-24T10:05",
+"today": "2026-12-24",
 "event": "2027-01-10",
 "from": "2026-11-24",
 "to": "2027-01-14",
@@ -54,7 +54,7 @@ export const PROJECT: ProjectData = {
 "d": "2026-12-27",
 "dep": [],
 "p": 28,
-"st": "track",
+"st": "soon",
 "n": 5
 },
 {
@@ -552,7 +552,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-23",
 "p": 30,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -576,7 +576,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-27",
 "d": "2026-12-27",
 "p": 0,
-"st": "wait",
+"st": "soon",
 "n": ""
 },
 {
@@ -756,7 +756,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-24",
 "d": "2027-01-03",
 "p": 0,
-"st": "wait",
+"st": "track",
 "n": ""
 },
 {
@@ -768,7 +768,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-19",
 "d": "2026-12-27",
 "p": 50,
-"st": "track",
+"st": "soon",
 "n": "fitted 19.12"
 },
 {
@@ -804,7 +804,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-27",
 "p": 20,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -864,7 +864,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-15",
 "d": "2026-12-27",
 "p": 30,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
