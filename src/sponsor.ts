@@ -83,15 +83,18 @@ const route=()=>(document.querySelector("input[name=route]:checked")||{}).value|
 const cashHow=()=>(document.querySelector("input[name=cashHow]:checked")||{}).value||"";
 const AGREE_ON="We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.";
 const AGREE_CASH="I confirm these details are true. I am a veterinary doctor and I collected this money for the 54th Reunion Organizing Committee.";
+/* 24.12.2026 NRS: a named contacting veterinarian makes the sponsor e-mail optional (the vet gets the mails). */
+const hasVet=()=>!!($("refName").value.trim()||$("refPhone").value.trim()||$("refEmail").value.trim());
 const setRoute=()=>{const cash=route()==="cash",how=cashHow(),upi=route()==="upi";
  $("cashBox").hidden=!cash;$("holdBox").hidden=!(cash&&how==="held");$("upiBox").hidden=!upi;$("amtGrid").hidden=upi;
  $("bankFields").hidden=upi||(cash&&how!=="deposited");$("paid").required=!upi;$("pdate").required=!upi;
  $("paidT").textContent=cash?"Cash amount received (₹)":"Amount paid (₹)";
  $("pdateT").textContent=cash?"Date the cash was received":"Payment date";
  $("bankLead").textContent=cash?"Give the deposit details and attach the bank slip or screenshot.":"Pay online to the bank account below first. Then give the transaction ID (UTR). A screenshot helps but is not required.";
- $("emailReq").hidden=cash;$("emailHint").hidden=!cash;$("email").required=!cash;
+ const noMail=cash||hasVet();$("emailReq").hidden=noMail;$("emailHint").hidden=!noMail;$("email").required=!noMail;
  $("aboutReq").hidden=cash;$("agreeT").textContent=cash?AGREE_CASH:AGREE_ON;};
 document.querySelectorAll("input[name=route],input[name=cashHow]").forEach(r=>r.addEventListener("change",setRoute));
+["refName","refPhone","refEmail"].forEach(id=>$(id).addEventListener("input",setRoute));
 setRoute();
 const toB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:String(r.result).split(",")[1]});r.onerror=no;r.readAsDataURL(f);});
 const MB=1024*1024;
@@ -134,14 +137,15 @@ $("shot").addEventListener("change",()=>{const f=$("shot").files[0];const d=$("d
 $("f").addEventListener("submit",async e=>{
  e.preventDefault();$("err").textContent="";
  const cash=route()==="cash",how=cashHow(),held=cash&&how==="held",upi=route()==="upi",needBank=!upi&&(!cash||how==="deposited");
- const need=upi?["org","person","phone","wa","addr"]:["org","person","phone","wa","addr","paid","pdate"];if(!cash)need.push("email");if(needBank)need.push("mode","utr");
+ const need=upi?["org","person","phone","wa","addr"]:["org","person","phone","wa","addr","paid","pdate"];if(!cash&&!hasVet())need.push("email");if(needBank)need.push("mode","utr");
  if(cash)need.push("cFirst","cLast","cPhone","cWa","cEmail");let bad=[];
  const lbl=el=>(el.previousElementSibling?.textContent||el.id).replace("*","").trim();
- ["phone","wa","cPhone","cWa","email","cEmail","mode","utr","cFirst","cLast","refPhone"].forEach(id=>$(id).classList.remove("bad"));
+ ["phone","wa","cPhone","cWa","email","cEmail","mode","utr","cFirst","cLast","refPhone","refEmail"].forEach(id=>$(id).classList.remove("bad"));
  need.forEach(id=>{const el=$(id);const ok=el.checkValidity()&&String(el.value).trim();el.classList.toggle("bad",!ok);if(!ok)bad.push((/^c[A-Z]/.test(id)?"collector ":"")+lbl(el).toLowerCase());});
  ["phone","wa"].concat(cash?["cPhone","cWa"]:[]).forEach(id=>{const el=$(id);if(String(el.value).trim()&&!mob10(el.value)){el.classList.add("bad");bad.push("10-digit "+(/^c[A-Z]/.test(id)?"collector ":"")+lbl(el).toLowerCase());}});
  if($("refPhone").value.trim()&&!mob10($("refPhone").value)){$("refPhone").classList.add("bad");bad.push("10-digit mobile of the veterinarian who contacted you (or leave it blank)");}
- if(cash&&$("email").value.trim()&&!$("email").checkValidity()){$("email").classList.add("bad");bad.push("sponsor e-mail (or leave it blank)");}
+ if($("refEmail").value.trim()&&!$("refEmail").checkValidity()){$("refEmail").classList.add("bad");bad.push("veterinarian's e-mail (or leave it blank)");}
+ if(!need.includes("email")&&$("email").value.trim()&&!$("email").checkValidity()){$("email").classList.add("bad");bad.push("sponsor e-mail (or leave it blank)");}
  const ab=$("about");const abOk=cash||ab.value.trim().length>=20;ab.classList.toggle("bad",!abOk);if(!abOk)bad.push("about your company (a few lines)");
  if(cash&&!how)bad.push("where the cash is now");
  if(held&&!$("holdOk").checked)bad.push("the box: I will keep the cash safely");
@@ -155,7 +159,7 @@ $("f").addEventListener("submit",async e=>{
  const ref="BVR54-SP-"+Date.now().toString(36).toUpperCase().slice(-6);
  const data={ref,submitted:new Date().toISOString(),route:upi?"upi":cash?"cash":"online",cashHow:cash?how:""};["org","person","phone","wa","email","addr","paid","pdate","mode","utr","kind","desig","gst","pan","matter","about"].forEach(id=>data[id]=$(id).value.trim());
  data.phone=mob10(data.phone)||data.phone;data.wa=mob10(data.wa)||data.wa;
- data.contactedBy={name:$("refName").value.trim(),phone:mob10($("refPhone").value)};
+ data.contactedBy={name:$("refName").value.trim(),phone:mob10($("refPhone").value),email:$("refEmail").value.trim()};
  if(held){data.mode="Cash";data.utr="";}
  if(cash)data.collector={hon:$("cHon").value,first:$("cFirst").value.trim(),mid:$("cMid").value.trim(),last:$("cLast").value.trim(),phone:mob10($("cPhone").value),wa:mob10($("cWa").value),email:$("cEmail").value.trim(),reg:$("cReg").value.trim(),district:$("cDist").value};
  data.reps=ra==="yes"?reps.map(r=>r.name+" ("+r.mobile+")").join(", "):"No";
@@ -182,9 +186,9 @@ $("f").addEventListener("submit",async e=>{
    <div class="acts"><a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener">Send slip to the sponsor on WhatsApp</a><a class="btn soft" href="${esc(slip)}" target="_blank" rel="noopener">Open the slip</a></div>
    <p class="warn">${held?"Please hand the cash to the Treasurer, Dr. Tapas Gupta (94748 69425). After the Treasurer confirms, the final receipt goes by e-mail by itself.":"We will check the deposit in the bank account. Then the final receipt goes by e-mail."}</p>`;}
   else if(upi){const amt=Number(res.amount)||(ENDPOINT?0:data.total+0.63);
-   body=amt?`<h2>Form saved. Last step: pay now.</h2><p>Your reference number</p><div class="ref">${esc(res.ref||ref)}</div>${payBox(amt,res.ref||ref)}<p>Scan the QR, enter your UPI PIN, and you are done. We find the payment in the bank the next day and send the receipt to <b>${esc(data.email)}</b>. A link to this QR is in that e-mail too.</p>${res.mailed===false?'<p class="warn">Your form is saved. The e-mail could not go out today; it will come later.</p>':""}`
+   body=amt?`<h2>Form saved. Last step: pay now.</h2><p>Your reference number</p><div class="ref">${esc(res.ref||ref)}</div>${payBox(amt,res.ref||ref)}<p>Scan the QR, enter your UPI PIN, and you are done. We find the payment in the bank the next day and send the receipt to <b>${esc(data.email||"the veterinarian who contacted you")}</b>. A link to this QR is in that e-mail too.</p>${res.mailed===false?'<p class="warn">Your form is saved. The e-mail could not go out today; it will come later.</p>':""}`
    :`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>Please pay ${inr(data.total)} to the bank account shown above, and e-mail the Transaction ID to sponsorship@bengalvets.org.</p>`;}
-  else body=`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email)}</b>.</p>${res.mailed===false?'<p class="warn">Your form is saved. The confirmation e-mail could not go out today; it will come later.</p>':""}`;
+  else body=`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email||"the veterinarian who contacted you")}</b>.</p>${res.mailed===false?'<p class="warn">Your form is saved. The confirmation e-mail could not go out today; it will come later.</p>':""}`;
   $("f").innerHTML=`<section class="card done">${body}${repMsg}${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
   window.scrollTo({top:0,behavior:"smooth"});
  }catch(x){btn.disabled=false;btn.textContent="Submit sponsorship form";$("err").textContent="Could not send. Please try again, or e-mail sponsorship@bengalvets.org. ("+x.message+")";}
