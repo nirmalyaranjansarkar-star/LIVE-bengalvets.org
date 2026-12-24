@@ -191,17 +191,18 @@
    <div><label for="desig">Designation</label><input id="desig" name="desig"></div>
    <div><label for="phone">Mobile <span class="req">*</span></label><input id="phone" name="phone" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,15}" placeholder="10 digits"></div>
    <div><label for="wa">WhatsApp <span class="req">*</span></label><input id="wa" name="wa" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,15}" placeholder="10 digits"><label class="check sm"><input type="checkbox" id="waSame" checked>Same as mobile</label></div>
-   <div><label for="email">E-mail <span class="req" id="emailReq">*</span></label><input id="email" name="email" type="email" required><p class="hint" id="emailHint" hidden>Optional for cash sponsors. Leave it blank if the sponsor has no e-mail.</p></div>
+   <div><label for="email">E-mail <span class="req" id="emailReq">*</span></label><input id="email" name="email" type="email" required><p class="hint" id="emailHint" hidden>Optional. Leave it blank if the sponsor has no e-mail. Then the receipt goes to the veterinarian (see "Contacting veterinarian" below).</p></div>
    <div class="wide"><label for="addr">Address <span class="req">*</span></label><textarea id="addr" name="addr" required></textarea></div>
    <div><label for="gst">GSTIN (if any)</label><input id="gst" name="gst" maxlength="15" class="upper"></div>
    <div><label for="pan">PAN (if any)</label><input id="pan" name="pan" maxlength="10" class="upper"></div>
   </div>
   <div class="refbox">
-   <h3 class="sub3">Contacted by <small>(optional)</small></h3>
-   <p class="hint">Which veterinary doctor asked you to sponsor? Write the doctor's name and mobile. It helps us thank the right person.</p>
+   <h3 class="sub3">Contacting veterinarian <small>(optional)</small></h3>
+   <p class="hint">Which veterinary doctor contacted you about this sponsorship? The doctor can fill this in, or you can write the doctor's name. The doctor gets a copy of every e-mail and the receipt. If you have no e-mail, we send them to the doctor.</p>
    <div class="grid">
     <div><label for="refName">Veterinarian's name</label><input id="refName" name="refName" maxlength="60" autocomplete="off" placeholder="e.g. Dr. A. K. Das"></div>
     <div><label for="refPhone">Veterinarian's mobile</label><input id="refPhone" name="refPhone" type="tel" inputmode="tel" maxlength="15" autocomplete="off" placeholder="10 digits"></div>
+    <div><label for="refEmail">Veterinarian's e-mail <small>(optional)</small></label><input id="refEmail" name="refEmail" type="email" maxlength="80" autocomplete="off" placeholder="If you leave it blank, we find it from our list"></div>
    </div>
   </div>
  </section>
