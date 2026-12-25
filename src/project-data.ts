@@ -1,8 +1,8 @@
 /* AUTO-MADE by build_data.py from the master project tracker sheet. Do not edit by hand. */
 import type { ProjectData } from './project-types';
 export const PROJECT: ProjectData = {
-"at": "2026-12-24T10:05",
-"today": "2026-12-24",
+"at": "2026-12-25T10:17",
+"today": "2026-12-25",
 "event": "2027-01-10",
 "from": "2026-11-24",
 "to": "2027-01-14",
@@ -204,7 +204,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2027-01-05",
 "dep": [],
-"p": 13,
+"p": 20,
 "st": "track",
 "n": 3
 },
@@ -297,7 +297,7 @@ export const PROJECT: ProjectData = {
 "B14",
 "B17"
 ],
-"p": 2,
+"p": 6,
 "st": "track",
 "n": 5
 },
@@ -612,7 +612,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-24",
 "p": 30,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -708,7 +708,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-15",
 "d": "2026-12-28",
 "p": 30,
-"st": "track",
+"st": "soon",
 "n": "Basu or Rajib (check)"
 },
 {
@@ -744,7 +744,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-24",
 "p": 30,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -852,7 +852,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-24",
 "p": 80,
-"st": "soon",
+"st": "late",
 "n": "more or less fixed 17.12"
 },
 {
@@ -1044,7 +1044,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-28",
 "p": 40,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -1055,9 +1055,9 @@ export const PROJECT: ProjectData = {
 "o": "Souvenir",
 "s": "2026-12-25",
 "d": "2027-01-05",
-"p": 0,
-"st": "wait",
-"n": ""
+"p": 20,
+"st": "track",
+"n": "met printer 24.12; files due 05.01 2 PM, delivery 09.01; copies not fixed"
 },
 {
 "id": "T063",
@@ -1068,7 +1068,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-28",
 "p": 60,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -1080,7 +1080,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-05",
 "d": "2026-12-28",
 "p": 40,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -1152,7 +1152,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-11-30",
 "d": "2026-12-24",
 "p": 60,
-"st": "soon",
+"st": "late",
 "n": "advance paid 17.12"
 },
 {
@@ -1343,9 +1343,9 @@ export const PROJECT: ProjectData = {
 "o": "Present & Past Meet + Reception",
 "s": "2026-12-20",
 "d": "2027-01-05",
-"p": null,
-"st": "unknown",
-"n": ""
+"p": 20,
+"st": "track",
+"n": "student member list per committee shared 24.12"
 },
 {
 "id": "T087",
