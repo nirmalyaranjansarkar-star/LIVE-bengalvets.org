@@ -1,8 +1,8 @@
 /* AUTO-MADE by build_data.py from the master project tracker sheet. Do not edit by hand. */
 import type { ProjectData } from './project-types';
 export const PROJECT: ProjectData = {
-"at": "2026-12-25T10:17",
-"today": "2026-12-25",
+"at": "2026-12-26T10:09",
+"today": "2026-12-26",
 "event": "2027-01-10",
 "from": "2026-11-24",
 "to": "2027-01-14",
@@ -660,7 +660,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-26",
 "d": "2026-12-30",
 "p": 0,
-"st": "wait",
+"st": "track",
 "n": ""
 },
 {
@@ -1032,7 +1032,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-25",
 "p": null,
-"st": "unknown",
+"st": "late",
 "n": ""
 },
 {
