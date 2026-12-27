@@ -1,8 +1,8 @@
 /* AUTO-MADE by build_data.py from the master project tracker sheet. Do not edit by hand. */
 import type { ProjectData } from './project-types';
 export const PROJECT: ProjectData = {
-"at": "2026-12-26T10:09",
-"today": "2026-12-26",
+"at": "2026-12-27T10:13",
+"today": "2026-12-27",
 "event": "2027-01-10",
 "from": "2026-11-24",
 "to": "2027-01-14",
@@ -42,7 +42,7 @@ export const PROJECT: ProjectData = {
 "B05"
 ],
 "p": 50,
-"st": "soon",
+"st": "late",
 "n": 4
 },
 {
@@ -68,7 +68,7 @@ export const PROJECT: ProjectData = {
 "B04"
 ],
 "p": 28,
-"st": "soon",
+"st": "late",
 "n": 4
 },
 {
@@ -82,7 +82,7 @@ export const PROJECT: ProjectData = {
 "B04"
 ],
 "p": 13,
-"st": "track",
+"st": "soon",
 "n": 6
 },
 {
@@ -96,7 +96,7 @@ export const PROJECT: ProjectData = {
 "B05"
 ],
 "p": 10,
-"st": "track",
+"st": "soon",
 "n": 3
 },
 {
@@ -372,7 +372,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-30",
 "p": 0,
-"st": "track",
+"st": "soon",
 "n": "picture clearer after 25-26.12"
 },
 {
@@ -516,7 +516,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-17",
 "d": "2026-12-26",
 "p": 0,
-"st": "soon",
+"st": "late",
 "n": "needs PWD load figure"
 },
 {
@@ -648,7 +648,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-26",
 "p": 0,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -660,7 +660,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-26",
 "d": "2026-12-30",
 "p": 0,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
