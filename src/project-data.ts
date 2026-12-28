@@ -1,8 +1,8 @@
 /* AUTO-MADE by build_data.py from the master project tracker sheet. Do not edit by hand. */
 import type { ProjectData } from './project-types';
 export const PROJECT: ProjectData = {
-"at": "2026-12-27T10:13",
-"today": "2026-12-27",
+"at": "2026-12-28T10:09",
+"today": "2026-12-28",
 "event": "2027-01-10",
 "from": "2026-11-24",
 "to": "2027-01-14",
@@ -54,7 +54,7 @@ export const PROJECT: ProjectData = {
 "d": "2026-12-27",
 "dep": [],
 "p": 28,
-"st": "soon",
+"st": "late",
 "n": 5
 },
 {
@@ -217,7 +217,7 @@ export const PROJECT: ProjectData = {
 "d": "2026-12-31",
 "dep": [],
 "p": 33,
-"st": "track",
+"st": "soon",
 "n": 3
 },
 {
@@ -348,7 +348,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-31",
 "p": 70,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -420,7 +420,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-02",
 "d": "2026-12-31",
 "p": 80,
-"st": "track",
+"st": "soon",
 "n": "new WA group made 21.12, link shared"
 },
 {
@@ -444,7 +444,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-31",
 "p": 0,
-"st": "track",
+"st": "soon",
 "n": "asked bank 03-04.12, not received"
 },
 {
@@ -456,7 +456,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-15",
 "d": "2026-12-31",
 "p": 40,
-"st": "track",
+"st": "soon",
 "n": "bank papers needed"
 },
 {
@@ -505,7 +505,7 @@ export const PROJECT: ProjectData = {
 "d": "2026-12-17",
 "p": 100,
 "st": "done",
-"n": "sent 17.12"
+"n": "sent 17.12; Fire OC visits venue 06.01, ground plan sent 27.12"
 },
 {
 "id": "T017",
@@ -576,7 +576,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-27",
 "d": "2026-12-27",
 "p": 0,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -745,7 +745,7 @@ export const PROJECT: ProjectData = {
 "d": "2026-12-24",
 "p": 30,
 "st": "late",
-"n": ""
+"n": "quote in; vehicle sizes asked 27.12, university person meets supplier 28.12"
 },
 {
 "id": "T037",
@@ -768,7 +768,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-19",
 "d": "2026-12-27",
 "p": 50,
-"st": "soon",
+"st": "late",
 "n": "fitted 19.12"
 },
 {
@@ -792,7 +792,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-28",
 "d": "2027-01-09",
 "p": 0,
-"st": "wait",
+"st": "track",
 "n": "15 KMC tankers asked"
 },
 {
@@ -804,7 +804,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-27",
 "p": 20,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -864,7 +864,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-15",
 "d": "2026-12-27",
 "p": 30,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -996,7 +996,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-05",
 "d": "2026-12-31",
 "p": 70,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -1008,7 +1008,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-10",
 "d": "2026-12-31",
 "p": 60,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -1128,7 +1128,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-28",
 "d": "2027-01-08",
 "p": 0,
-"st": "wait",
+"st": "track",
 "n": ""
 },
 {
@@ -1140,7 +1140,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-28",
 "d": "2027-01-09",
 "p": 0,
-"st": "wait",
+"st": "track",
 "n": ""
 },
 {
@@ -1164,7 +1164,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-28",
 "d": "2027-01-08",
 "p": 0,
-"st": "wait",
+"st": "track",
 "n": ""
 },
 {
@@ -1188,7 +1188,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-22",
 "d": "2026-12-31",
 "p": 0,
-"st": "track",
+"st": "soon",
 "n": "no supplier yet"
 },
 {
@@ -1225,7 +1225,7 @@ export const PROJECT: ProjectData = {
 "d": "2027-01-05",
 "p": null,
 "st": "unknown",
-"n": ""
+"n": "two bus quotes in; 22 buses suggested (Accommodation group 28.12)"
 },
 {
 "id": "T077",
@@ -1248,7 +1248,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-31",
 "p": 70,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -1260,7 +1260,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-20",
 "d": "2026-12-31",
 "p": 0,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -1272,7 +1272,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-28",
 "d": "2027-01-09",
 "p": 0,
-"st": "wait",
+"st": "track",
 "n": ""
 },
 {
@@ -1368,7 +1368,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-15",
 "d": "2026-12-31",
 "p": 0,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
@@ -1404,7 +1404,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-10",
 "d": "2026-12-31",
 "p": 20,
-"st": "track",
+"st": "soon",
 "n": ""
 },
 {
