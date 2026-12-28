@@ -1,0 +1,266 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import ReactDOM from 'react-dom/client';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, MotionConfig, motion, type Variants } from 'framer-motion';
+import { ChevronLeft, ChevronRight, X, Play, ArrowRight, Camera, Images, Film } from 'lucide-react';
+import { Shell, ease, tap, wa, REGISTER } from './shell';
+import { useLang, bnDigits } from './i18n';
+import { batchPhotos, batchSrc, teasers, type Teaser } from './memories-data';
+import './index.css';
+
+/* /memories: batch photos people send, and every invite teaser made so far.
+   Light by design: posters are ~20 KB and load lazily; a teaser (under 1 MB) loads only when tapped. */
+
+const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } } };
+const item: Variants = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } } };
+const inView = { initial: 'hidden', whileInView: 'show', viewport: { once: true, margin: '-60px' }, variants: container } as const;
+
+const T = {
+  en: {
+    kicker: '54th Reunion · Memories',
+    title: 'Old photos, new invites',
+    intro: 'Batch photos sent in by our alumni, and every invite teaser made for the 54th Reunion. More are added as they come in.',
+    jumpPhotos: 'Batch photos', jumpTeasers: 'Invite teasers',
+    photosKicker: 'From the batches', photosTitle: 'Batch photos',
+    photosNote: 'Tap a photo to see it large.',
+    send: 'Send your batch photo on WhatsApp',
+    sendText: 'Batch photo for the 54th Reunion website. Batch year: ',
+    teasersKicker: 'Watch and share', teasersTitle: 'Invite teasers',
+    teasersNote: (n: number) => `${n} short videos. Each is under 1 MB and loads only when you tap it.`,
+    batch: (y: string) => `${y} batch`,
+    play: 'Play', close: 'Close', prev: 'Previous', next: 'Next',
+    sec: 's',
+    ctaTitle: 'See you at Belgachia on 10 January.',
+    register: 'Register now',
+  },
+  bn: {
+    kicker: '৫৪তম পুনর্মিলন · স্মৃতি',
+    title: 'পুরনো ছবি, নতুন ডাক',
+    intro: 'প্রাক্তনীদের পাঠানো ব্যাচের ছবি, আর ৫৪তম পুনর্মিলনের জন্য তৈরি সব আমন্ত্রণ টিজার। নতুন যা আসবে, এখানে যোগ হতে থাকবে।',
+    jumpPhotos: 'ব্যাচের ছবি', jumpTeasers: 'আমন্ত্রণ টিজার',
+    photosKicker: 'ব্যাচ থেকে', photosTitle: 'ব্যাচের ছবি',
+    photosNote: 'বড় করে দেখতে ছবিতে টিপুন।',
+    send: 'আপনার ব্যাচের ছবি হোয়াটসঅ্যাপে পাঠান',
+    sendText: '৫৪তম পুনর্মিলনের ওয়েবসাইটের জন্য ব্যাচের ছবি। ব্যাচ: ',
+    teasersKicker: 'দেখুন, শেয়ার করুন', teasersTitle: 'আমন্ত্রণ টিজার',
+    teasersNote: (n: number) => `${bnDigits(n, 'bn')}টি ছোট ভিডিও। প্রতিটি ১ MB-র কম, টিপলে তবেই চলে।`,
+    batch: (y: string) => `${bnDigits(y, 'bn')} ব্যাচ`,
+    play: 'চালান', close: 'বন্ধ', prev: 'আগের', next: 'পরের',
+    sec: ' সে.',
+    ctaTitle: '১০ জানুয়ারি বেলগাছিয়ায় দেখা হচ্ছে।',
+    register: 'এখনই রেজিস্টার করুন',
+  },
+};
+
+/* swipe + arrow keys + Esc for both viewers */
+function useViewer(count: number) {
+  const [open, setOpen] = useState<number | null>(null);
+  const go = useCallback((d: number) => setOpen((o) => (o === null ? o : (o + d + count) % count)), [count]);
+  useEffect(() => {
+    if (open === null) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(null);
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    };
+    const lenis = (window as { __lenis?: { stop: () => void; start: () => void } }).__lenis;
+    lenis?.stop(); document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', k);
+    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ''; lenis?.start(); };
+  }, [open, go]);
+  const touch = useRef(0);
+  const swipe = {
+    onTouchStart: (e: React.TouchEvent) => { touch.current = e.touches[0].clientX; },
+    onTouchEnd: (e: React.TouchEvent) => { const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); },
+  };
+  return { open, setOpen, go, swipe };
+}
+
+function ViewerFrame({ label, onClose, onPrev, onNext, swipe, children }: {
+  label: string; onClose: () => void; onPrev: () => void; onNext: () => void;
+  swipe: ReturnType<typeof useViewer>['swipe']; children: React.ReactNode;
+}) {
+  const { lang } = useLang(); const s = T[lang];
+  const btn = 'absolute rounded-full bg-white/10 p-2.5 text-white transition-colors hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-marigold-300';
+  return createPortal(
+    <motion.div className="fixed inset-0 z-[100] flex items-center justify-center bg-kohl-950/95 p-3 sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }} onClick={onClose} role="dialog" aria-modal="true" aria-label={label} {...swipe}>
+      {children}
+      <button type="button" className={`${btn} right-3 top-3`} aria-label={s.close} onClick={onClose}><X /></button>
+      <button type="button" className={`${btn} left-2 top-1/2 -translate-y-1/2 sm:left-4`} aria-label={s.prev} onClick={(e) => { e.stopPropagation(); onPrev(); }}><ChevronLeft /></button>
+      <button type="button" className={`${btn} right-2 top-1/2 -translate-y-1/2 sm:right-4`} aria-label={s.next} onClick={(e) => { e.stopPropagation(); onNext(); }}><ChevronRight /></button>
+    </motion.div>,
+    document.body,
+  );
+}
+
+/* ───── hero ───── */
+function Hero() {
+  const { lang } = useLang(); const s = T[lang];
+  const cover = batchPhotos[0];
+  return (
+    <section className="relative overflow-hidden bg-kohl-950 px-5 pb-16 pt-36 text-sand-100 md:pb-20 md:pt-44">
+      <img src={batchSrc(cover, 1200)} alt="" aria-hidden="true" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+      <div className="absolute inset-0 bg-gradient-to-b from-kohl-950/80 via-kohl-950/60 to-kohl-950" aria-hidden="true" />
+      <motion.div className="relative mx-auto max-w-5xl" initial="hidden" animate="show" variants={container}>
+        <motion.p variants={item} className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300 md:text-xs">{s.kicker}</motion.p>
+        <motion.h1 variants={item} className={`mt-3 max-w-3xl text-4xl font-medium leading-[1.08] tracking-tight text-white md:text-6xl ${lang === 'bn' ? 'font-bn' : 'font-display'}`}>{s.title}</motion.h1>
+        <motion.p variants={item} className="mt-5 max-w-2xl text-base leading-relaxed text-sand-200/80 md:text-lg">{s.intro}</motion.p>
+        <motion.div variants={item} className="mt-8 flex flex-wrap gap-3">
+          <motion.a {...tap} href="#photos" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-marigold-400">
+            <Images size={16} className="text-marigold-300" /> {s.jumpPhotos} <span className="text-sand-200/60">· {bnDigits(batchPhotos.length, lang)}</span>
+          </motion.a>
+          <motion.a {...tap} href="#teasers" className="inline-flex items-center gap-2 rounded-full bg-marigold-400 px-5 py-2.5 text-sm font-semibold text-kohl-900 transition-colors hover:bg-marigold-300">
+            <Film size={16} /> {s.jumpTeasers} <span className="opacity-70">· {bnDigits(teasers.length, lang)}</span>
+          </motion.a>
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+}
+
+/* ───── batch photos ───── */
+function Photos() {
+  const { lang } = useLang(); const s = T[lang];
+  const v = useViewer(batchPhotos.length);
+  const cur = v.open === null ? null : batchPhotos[v.open];
+  const caption = (i: number) => {
+    const p = batchPhotos[i];
+    const credit = lang === 'bn' ? p.creditBn : p.creditEn;
+    return { text: lang === 'bn' ? p.bn : p.en, credit };
+  };
+  return (
+    <section id="photos" className="scroll-mt-28 bg-sand-100 px-5 py-20 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        <motion.div {...inView} className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <motion.p variants={item} className="text-[11px] font-semibold uppercase tracking-kicker text-brick-500">{s.photosKicker}</motion.p>
+            <motion.h2 variants={item} className="mt-2 font-display text-4xl font-medium tracking-tight text-ink md:text-5xl">{s.photosTitle}</motion.h2>
+            <motion.p variants={item} className="mt-2 text-ink-mute">{s.photosNote}</motion.p>
+          </div>
+          <motion.a variants={item} {...tap} href={`${wa}?text=${encodeURIComponent(s.sendText)}`} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 self-start rounded-full border border-ink/15 bg-white/60 px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-brick-500 hover:text-brick-600 md:self-auto">
+            <Camera size={16} className="text-brick-500" /> {s.send}
+          </motion.a>
+        </motion.div>
+        <motion.div {...inView} className="masonry">
+          {batchPhotos.map((p, i) => {
+            const c = caption(i);
+            return (
+              <motion.figure key={p.slug} variants={item}>
+                <button type="button" onClick={() => v.setOpen(i)} aria-label={c.text}
+                  className="group block w-full overflow-hidden rounded-[18px] bg-sand-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brick-500">
+                  <img src={batchSrc(p, 480)} srcSet={`${batchSrc(p, 480)} 480w, ${batchSrc(p, 1200)} ${p.w}w`} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                    width={p.w} height={p.h} alt={c.text} loading="lazy" decoding="async" className="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+                </button>
+                <figcaption className="mt-2.5 px-1 text-sm leading-snug text-ink-soft">
+                  {p.batch && <span className="mr-2 inline-block rounded-full bg-brick-500/10 px-2 py-0.5 text-xs font-semibold text-brick-600">{s.batch(p.batch)}</span>}
+                  {c.text}{c.credit && <span className="block text-xs text-ink-mute">{c.credit}</span>}
+                </figcaption>
+              </motion.figure>
+            );
+          })}
+        </motion.div>
+      </div>
+      <AnimatePresence>
+        {cur && v.open !== null && (
+          <ViewerFrame label={caption(v.open).text} onClose={() => v.setOpen(null)} onPrev={() => v.go(-1)} onNext={() => v.go(1)} swipe={v.swipe}>
+            <motion.figure key={cur.slug} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35, ease }} className="max-w-6xl" onClick={(e) => e.stopPropagation()}>
+              <img src={batchSrc(cur, 1200)} alt={caption(v.open).text} width={cur.w} height={cur.h} className="max-h-[78vh] w-auto rounded-xl object-contain" />
+              <figcaption className="mx-auto mt-3 max-w-2xl px-10 text-center text-sm text-sand-200">
+                {caption(v.open).text}{caption(v.open).credit && <> · {caption(v.open).credit}</>}
+                <span className="ml-2 text-sand-200/50">{bnDigits(v.open + 1, lang)}/{bnDigits(batchPhotos.length, lang)}</span>
+              </figcaption>
+            </motion.figure>
+          </ViewerFrame>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
+
+/* ───── teasers ───── */
+const num = (t: Teaser) => (t.id.startsWith('t') ? String(parseInt(t.id.slice(1), 10)) : '');
+
+function TeaserCard({ t, onOpen }: { t: Teaser; onOpen: () => void }) {
+  const { lang } = useLang(); const s = T[lang];
+  const n = num(t);
+  return (
+    <motion.li variants={item}>
+      <button type="button" onClick={onOpen} aria-label={`${s.play}: ${t.title}`}
+        className="group block w-full text-left focus-visible:outline-none">
+        <span className="relative block aspect-[9/16] overflow-hidden rounded-2xl bg-kohl-800 ring-1 ring-white/10 transition-[box-shadow] duration-300 group-hover:ring-marigold-400/70 group-focus-visible:ring-2 group-focus-visible:ring-marigold-300">
+          <img src={`/teasers/${t.id}.webp`} alt="" loading="lazy" decoding="async" width={360} height={t.tall ? 640 : 450}
+            className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.04] ${t.tall ? 'object-cover' : 'object-contain'}`} />
+          <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-kohl-950/85 to-transparent" aria-hidden="true" />
+          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-kohl-950/75 py-1 pl-1 pr-2.5 text-[11px] font-semibold tabular-nums text-sand-100">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-marigold-400 text-kohl-900 transition-transform duration-300 group-hover:scale-110"><Play size={12} fill="currentColor" className="ml-px" /></span>
+            {bnDigits(t.sec, lang)}{s.sec}
+          </span>
+          {n && <span className="absolute bottom-3 right-2.5 rounded-md bg-kohl-950/75 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-sand-200">#{bnDigits(n, lang)}</span>}
+        </span>
+        <span className="mt-2.5 line-clamp-2 font-bn text-sm leading-snug text-sand-200/85 transition-colors group-hover:text-white">{t.title}</span>
+      </button>
+    </motion.li>
+  );
+}
+
+function Teasers() {
+  const { lang } = useLang(); const s = T[lang];
+  const v = useViewer(teasers.length);
+  const cur = v.open === null ? null : teasers[v.open];
+  return (
+    <section id="teasers" className="scroll-mt-28 bg-kohl-950 px-5 py-20 text-sand-100 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        <motion.div {...inView} className="mb-10">
+          <motion.p variants={item} className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">{s.teasersKicker}</motion.p>
+          <motion.h2 variants={item} className="mt-2 font-display text-4xl font-medium tracking-tight text-white md:text-5xl">{s.teasersTitle}</motion.h2>
+          <motion.p variants={item} className="mt-2 text-sand-200/65">{s.teasersNote(teasers.length)}</motion.p>
+        </motion.div>
+        <motion.ul {...inView} className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {teasers.map((t, i) => <TeaserCard key={t.id} t={t} onOpen={() => v.setOpen(i)} />)}
+        </motion.ul>
+      </div>
+      <AnimatePresence>
+        {cur && v.open !== null && (
+          <ViewerFrame label={cur.title} onClose={() => v.setOpen(null)} onPrev={() => v.go(-1)} onNext={() => v.go(1)} swipe={v.swipe}>
+            <motion.figure key={cur.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease }}
+              className="flex max-h-full flex-col items-center" onClick={(e) => e.stopPropagation()}>
+              <video key={cur.id} src={`/teasers/${cur.id}.mp4`} poster={`/teasers/${cur.id}.webp`} controls autoPlay playsInline preload="auto"
+                className={`rounded-xl bg-black ${cur.tall ? 'aspect-[9/16]' : 'aspect-[4/5]'}`}
+                style={{ width: `min(84vw, calc(78vh * ${cur.tall ? 0.5625 : 0.8}))` }} />
+              <figcaption className="mt-3 max-w-md px-10 text-center font-bn text-sm leading-snug text-sand-200">
+                {cur.title}{cur.note && <span className="block text-sand-200/60">{cur.note}</span>}
+              </figcaption>
+            </motion.figure>
+          </ViewerFrame>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
+
+function Cta() {
+  const { lang } = useLang(); const s = T[lang];
+  return (
+    <section className="bg-kohl-950 px-5 pb-24 pt-4 text-center">
+      <div className="mx-auto max-w-3xl border-t border-white/10 pt-14">
+        <p className={`text-2xl text-white md:text-3xl ${lang === 'bn' ? 'font-bn' : 'font-display'}`}>{s.ctaTitle}</p>
+        <motion.a {...tap} href={REGISTER} className="btn-marigold mt-7 inline-flex">{s.register} <ArrowRight size={18} /></motion.a>
+      </div>
+    </section>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <MotionConfig reducedMotion="user">
+      <Shell overHero>
+        <Hero />
+        <Photos />
+        <Teasers />
+        <Cta />
+      </Shell>
+    </MotionConfig>
+  </React.StrictMode>
+);

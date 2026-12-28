@@ -1,4 +1,5 @@
 import { campusMore } from './campus-data';
+import { batchPhotos, batchSrc } from './memories-data';
 import { logoFiles } from './logo-files';
 // ─────────────────────────────────────────────────────────────
 // ALL website text lives here. Change a value, commit on GitHub,
@@ -106,6 +107,8 @@ export const lastReunion = {
 
 // Photo gallery (files in public/img). First 12 show at once; the rest after "Show all". Add more: { src, sm, alt, caption }
 export const gallery = [
+  // Batch photos sent by alumni (see src/memories-data.ts). Newest first, so they lead the gallery.
+  ...batchPhotos.map((p) => ({ src: batchSrc(p, 1200), sm: batchSrc(p, 480), alt: p.en, caption: p.creditEn ? `${p.en} · ${p.creditEn}` : p.en })),
   { src: '/img/reunion53-gate.webp', sm: '/img/reunion53-gate-sm.webp', alt: 'Welcome gate of the 53rd Reunion', caption: 'Welcome gate · 53rd Reunion, January 2026' },
   { src: '/img/r53-bvc-lit.webp', sm: '/img/r53-bvc-lit-sm.webp', alt: 'Bengal Veterinary College heritage building lit up at night', caption: 'The heritage building lit up · 53rd Reunion' },
   { src: '/img/r53-lamp.webp', sm: '/img/r53-lamp-sm.webp', alt: 'Lighting of the inaugural lamp at the 53rd Reunion', caption: 'Lighting of the inaugural lamp' },
