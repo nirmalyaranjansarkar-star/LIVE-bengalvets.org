@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLang } from './i18n';
 import { THANKS, S53, S54, type SponsorTile } from './sponsors-data';
 
@@ -28,6 +28,22 @@ const SECS_54 = 1.22; /* top band and 54th carousel: 74 names took 45 s, now 90 
 const SECS_53 = 5.2; /* 53rd carousel: 27 names took 70 s, now 140 s */
 const dur = (n: number, secs: number) => ({ animationDuration: `${Math.round(n * secs)}s` });
 
+/* Top band: speed set in pixels per second from the band's real width, so long and short
+   names move at the same easy reading pace on phone and desktop (NRS 28.12.2026: still too fast). */
+const TOP_PX_PER_SEC = 32;
+function usePxDuration(pxPerSec: number, fallbackSecs: number) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [secs, setSecs] = useState(fallbackSecs);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const measure = () => { const half = el.scrollWidth / 2; if (half > 0) setSecs(Math.round(half / pxPerSec)); };
+    measure();
+    const ro = new ResizeObserver(measure); ro.observe(el);
+    return () => ro.disconnect();
+  }, [pxPerSec]);
+  return { ref, style: { animationDuration: `${secs}s` } };
+}
+
 /* Repeat the list so the moving band is always full, however few names there are. */
 function fill(list: SponsorTile[], min = 8) {
   const out: SponsorTile[] = [];
@@ -37,16 +53,20 @@ function fill(list: SponsorTile[], min = 8) {
 
 /* Thin band under the top bar on the home page: moves slowly from left to right. */
 export function ThanksTicker() {
+  return THANKS.length ? <ThanksBand /> : null;
+}
+
+function ThanksBand() {
   const { lang } = useLang();
-  if (!THANKS.length) return null;
   const row = fill(THANKS);
+  const band = usePxDuration(TOP_PX_PER_SEC, row.length * 6);
   const label = lang === 'bn' ? 'আমাদের স্পনসরদের প্রতি আমরা কৃতজ্ঞ' : 'We are thankful to our sponsors';
   const short = lang === 'bn' ? 'স্পনসরদের ধন্যবাদ' : 'Thank you, sponsors';
   return (
     <a href="/finance#paid" className="group flex items-center overflow-hidden border-b border-white/10 bg-kohl-900 text-xs text-sand-100" aria-label={`${label}: ${THANKS.map((t) => t.n).join(', ')}`}>
       <span className="relative z-10 shrink-0 bg-kohl-900 py-1.5 pl-4 pr-3 font-semibold uppercase tracking-[0.14em] text-marigold-300 shadow-[12px_0_14px_-6px_#1c1511]">🙏 <span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></span>
       <span className="min-w-0 flex-1 overflow-hidden py-1" aria-hidden="true">
-        <span className="marquee-r flex w-max gap-4 group-hover:[animation-play-state:paused]" style={dur(row.length, SECS_54)}>
+        <span ref={band.ref} className="marquee-r flex w-max gap-4 group-hover:[animation-play-state:paused]" style={band.style}>
           {[...row, ...row].map((t, i) => <Tile key={i} t={t} dark />)}
         </span>
       </span>
