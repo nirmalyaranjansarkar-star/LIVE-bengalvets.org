@@ -63,7 +63,7 @@ function ThanksBand() {
   const label = lang === 'bn' ? 'আমাদের স্পনসরদের প্রতি আমরা কৃতজ্ঞ' : 'We are thankful to our sponsors';
   const short = lang === 'bn' ? 'স্পনসরদের ধন্যবাদ' : 'Thank you, sponsors';
   return (
-    <a href="/finance#paid" className="group flex items-center overflow-hidden border-b border-white/10 bg-kohl-900 text-xs text-sand-100" aria-label={`${label}: ${THANKS.map((t) => t.n).join(', ')}`}>
+    <a href="/#sponsors" className="group flex items-center overflow-hidden border-b border-white/10 bg-kohl-900 text-xs text-sand-100" aria-label={`${label}: ${THANKS.map((t) => t.n).join(', ')}`}>
       <span className="relative z-10 shrink-0 bg-kohl-900 py-1.5 pl-4 pr-3 font-semibold uppercase tracking-[0.14em] text-marigold-300 shadow-[12px_0_14px_-6px_#1c1511]">🙏 <span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></span>
       <span className="min-w-0 flex-1 overflow-hidden py-1" aria-hidden="true">
         <span ref={band.ref} className="marquee-r flex w-max gap-4 group-hover:[animation-play-state:paused]" style={band.style}>
