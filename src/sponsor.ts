@@ -69,7 +69,12 @@ const render=()=>{
  const t=c.reduce((s,x)=>s+x.amount,0);$("total").textContent=inr(t);
  $("nego").textContent=c.some(x=>!x.amount)?"Some items are negotiable. The committee will call you to agree the amount.":"";
  if(t&&!$("paid").dataset.touched)$("paid").value=t;
+ showReps();
 };
+/* 28.12.2026 NRS: ID cards for people on the day only for a stall or any item of ₹25,000 or more. Others do not see step 5 at all. */
+const REP_MIN=25000;
+const repsOk=()=>chosen().some(x=>x.item==="Exhibition stall"||Number(x.amount)>=REP_MIN);
+const showReps=()=>{const ok=repsOk();$("repsCard").hidden=!ok;$("confirmStep").textContent=ok?"6":"5";};
 $("items").addEventListener("input",render);$("items").addEventListener("change",render);
 $("items").addEventListener("click",e=>{const it=e.target.closest(".item");if(!it||e.target.closest("input,select,label,.extra"))return;const cb=$("c_"+it.dataset.id);cb.checked=!cb.checked;render();});
 $("paid").addEventListener("input",()=>$("paid").dataset.touched=1);
@@ -118,7 +123,7 @@ const addRep=()=>{if(repCount()>=MAXREP)return;const k=++repSeq;const el=documen
  el.querySelector(".rm").addEventListener("click",()=>{delete repPhotos[k];el.remove();renumber();});
  $("reps").appendChild(el);renumber();el.querySelector("input[id^=rn_]").focus({preventScroll:true});};
 $("addRep").addEventListener("click",addRep);
-document.querySelectorAll("input[name=reps]").forEach(r=>r.addEventListener("change",()=>{const yes=r.value==="yes"&&r.checked;if(r.checked){$("repsBox").hidden=!yes;if(yes&&!repCount())addRep();}}));
+document.querySelectorAll("input[name=reps]").forEach(r=>r.addEventListener("change",()=>{if(!r.checked)return;const v=r.value;$("repsBox").hidden=v!=="yes";$("repsLater").hidden=v!=="later";$("repsLogo").hidden=v!=="logo";if(v==="yes"&&!repCount())addRep();}));
 const repsAnswer=()=>(document.querySelector("input[name=reps]:checked")||{}).value||"";
 const mob10=v=>{let d=String(v||"").replace(/\D/g,"");if(d.length===12&&d.startsWith("91"))d=d.slice(2);if(d.length===11&&d.startsWith("0"))d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?d:"";};
 const readReps=bad=>{const out=[];const seen={};[...$("reps").children].forEach((el,i)=>{const k=el.dataset.k,n=$("rn_"+k),p=$("rp_"+k),e=$("re_"+k),ph=el.querySelector(".ph");const who="person "+(i+1);
@@ -151,9 +156,10 @@ $("f").addEventListener("submit",async e=>{
  if(held&&!$("holdOk").checked)bad.push("the box: I will keep the cash safely");
  if(!chosen().length)bad.push("at least one item");
  if(needBank&&cash&&!$("shot").files[0]){bad.push("bank slip or screenshot");$("drop").classList.add("bad");}else $("drop").classList.remove("bad");
- const ra=repsAnswer();let reps=[];
- if(!ra){bad.push("step 5: will anyone come on the day");$("repsCard").classList.add("badcard");}else $("repsCard").classList.remove("badcard");
+ const repsOn=repsOk(),ra=repsOn?repsAnswer():"";let reps=[];
+ if(repsOn&&!ra){bad.push("step 5: ID cards for the day");$("repsCard").classList.add("badcard");}else $("repsCard").classList.remove("badcard");
  if(ra==="yes")reps=readReps(bad);
+ if(ra==="logo"&&!$("logo").files[0])bad.push("company logo file in step 3 (for the 4 cards)");
  if(!$("agree").checked||!$("agree2").checked)bad.push("both confirm boxes");
  if(bad.length){$("err").textContent="Please fill: "+bad.join(", ")+".";return;}
  const ref="BVR54-SP-"+Date.now().toString(36).toUpperCase().slice(-6);
@@ -162,7 +168,9 @@ $("f").addEventListener("submit",async e=>{
  data.contactedBy={name:$("refName").value.trim(),phone:mob10($("refPhone").value),email:$("refEmail").value.trim()};
  if(held){data.mode="Cash";data.utr="";}
  if(cash)data.collector={hon:$("cHon").value,first:$("cFirst").value.trim(),mid:$("cMid").value.trim(),last:$("cLast").value.trim(),phone:mob10($("cPhone").value),wa:mob10($("cWa").value),email:$("cEmail").value.trim(),reg:$("cReg").value.trim(),district:$("cDist").value};
- data.reps=ra==="yes"?reps.map(r=>r.name+" ("+r.mobile+")").join(", "):"No";
+ data.reps=ra==="yes"?reps.map(r=>r.name+" ("+r.mobile+")").join(", "):ra==="later"?"Will give names later (up to 4)":ra==="logo"?"4 generic cards with company logo":ra==="no"?"No":"Not offered (below ₹25,000)";
+ /* the sheet has no reps column: keep the later/logo choice visible in "About company" */
+ if(ra==="later"||ra==="logo")data.about=(data.about?data.about+"\n":"")+"[ID cards: "+data.reps+"]";
  data.items=chosen();data.total=data.items.reduce((s,x)=>s+x.amount,0);
  if(upi){if(!(data.total>0)){$("err").textContent="Please tick at least one item with a price, or choose “Already paid online”.";return;}data.paid=String(data.total);data.pdate="";data.mode="";data.utr="";}
  const btn=e.submitter||document.querySelector(".btn");btn.disabled=true;btn.textContent="Sending…";

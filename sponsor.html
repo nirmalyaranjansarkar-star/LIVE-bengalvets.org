@@ -277,13 +277,17 @@
   </div>
  </section>
 
- <section class="card" id="repsCard">
+ <section class="card" id="repsCard" hidden>
   <h2><span class="step">5</span>On the programme day</h2>
-  <p class="lead">Will anyone from your side come to the reunion ground on Sunday, 10 January 2027? Each person gets an ID card with a QR code for the gate. Up to 4 people.</p>
+  <p class="lead">Your booking includes ID cards for up to 4 people from your side on Sunday, 10 January 2027. Each card has a QR code for the gate and the meal coupon.</p>
   <div class="yn" role="radiogroup" aria-label="Will anyone represent you on the day?">
-   <label class="ynb"><input type="radio" name="reps" value="yes"><span>Yes, someone will come</span></label>
+   <label class="ynb"><input type="radio" name="reps" value="yes"><span>Give names and photos now</span></label>
+   <label class="ynb"><input type="radio" name="reps" value="later"><span>We will give them later</span></label>
+   <label class="ynb"><input type="radio" name="reps" value="logo"><span>Make 4 cards with our company logo</span></label>
    <label class="ynb"><input type="radio" name="reps" value="no"><span>No one will come</span></label>
   </div>
+  <p class="hint mt12" id="repsLater" hidden>After this form, send the name, mobile, e-mail and a clear face photo of each person (up to 4) to <b>sponsorship@bengalvets.org</b> with your reference number.</p>
+  <p class="hint mt12" id="repsLogo" hidden>We will make 4 cards with your company name and logo, without personal names. Please attach your logo in step 3 above.</p>
   <div id="repsBox" hidden>
    <p class="hint mt12">For the ID card: name, mobile, e-mail and a clear face photo of each person. All four are needed.</p>
    <div id="reps"></div>
@@ -293,7 +297,7 @@
  </section>
 
  <section class="card">
-  <h2><span class="step">6</span>Confirm</h2>
+  <h2><span class="step" id="confirmStep">6</span>Confirm</h2>
   <label class="check"><input type="checkbox" id="agree" required><span id="agreeT">We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.</span></label>
   <label class="check mt10"><input type="checkbox" id="agree2" required>Advertisements and stalls are confirmed after payment. Payments are not refunded unless the event is cancelled or the same payment is made twice.</label>
   <div class="mt18"><button class="btn" type="submit">Submit sponsorship form</button></div>
