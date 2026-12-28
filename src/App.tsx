@@ -11,6 +11,7 @@ import { SponsorStrips } from './sponsor-strips';
 import { CampusBand } from './campus';
 import { ThemeVideo } from './theme-video';
 import { SPEAKERS, THEME } from './abstracts-data';
+import { teasers } from './memories-data';
 import { useLang, bnDigits, type Lang } from './i18n';
 
 const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } };
@@ -426,11 +427,10 @@ function Gallery() {
           </motion.button>
         ))}
       </div>
-      {gallery.length > 12 && (
-        <div className="mt-8 text-center">
-          <motion.button {...tap} onClick={() => setAll(!all)} className="btn-ghost text-ink hover:bg-ink/5">{all ? s.showFewer : s.showAll(gallery.length)}</motion.button>
-        </div>
-      )}
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        {gallery.length > 12 && <motion.button {...tap} onClick={() => setAll(!all)} className="btn-ghost text-ink hover:bg-ink/5">{all ? s.showFewer : s.showAll(gallery.length)}</motion.button>}
+        <motion.a {...tap} href="/memories#photos" className="btn-ghost text-brick-600 hover:bg-brick-500/5">{s.batchPage} <ArrowRight size={18} /></motion.a>
+      </div>
       <AnimatePresence>
         {open !== null && (
           <motion.div className="fixed inset-0 z-[60] flex items-center justify-center bg-kohl-950/92 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -478,6 +478,29 @@ function VideoCard({ v, big }: { v: (typeof videos)[number]; big?: boolean }) {
   );
 }
 
+/* link to /memories: four poster frames (~20 KB each, lazy). No video loads on the home page. */
+function TeaserStrip() {
+  const { s } = useLang();
+  const few = teasers.filter((t) => t.tall).slice(0, 4);
+  return (
+    <motion.a variants={item} href="/memories#teasers" className="group mt-14 grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[26px] bg-kohl-950 p-6 text-sand-100 md:grid-cols-12 md:p-10">
+      <div className="md:col-span-5">
+        <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">{s.teaserKicker}</p>
+        <p className="mt-2 font-display text-3xl font-medium leading-tight text-white md:text-4xl">{s.teaserTitle(teasers.length)}</p>
+        <p className="mt-3 text-sand-200/70">{s.teaserText}</p>
+        <span className="btn-marigold mt-6 inline-flex">{s.teaserBtn} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></span>
+      </div>
+      <div className="grid grid-cols-4 gap-2.5 md:col-span-7 md:gap-4">
+        {few.map((t, i) => (
+          <span key={t.id} className={`relative block aspect-[9/16] overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out ${i % 2 ? 'md:translate-y-6 group-hover:md:translate-y-3' : 'group-hover:-translate-y-2'}`}>
+            <img src={`/teasers/${t.id}.webp`} alt="" loading="lazy" decoding="async" width={360} height={640} className="h-full w-full object-cover" />
+          </span>
+        ))}
+      </div>
+    </motion.a>
+  );
+}
+
 function Videos() {
   const { s } = useLang();
   return (
@@ -486,6 +509,7 @@ function Videos() {
       <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 md:grid-cols-4">
         {videos.map((v, i) => <VideoCard key={v.id} v={v} big={i === 0} />)}
       </div>
+      <TeaserStrip />
     </Section>
   );
 }

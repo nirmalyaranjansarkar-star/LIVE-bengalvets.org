@@ -22,6 +22,9 @@
 /audio/*
   Cache-Control: public, max-age=2592000
 
+/teasers/*
+  Cache-Control: public, max-age=2592000
+
 /cultural/*
   Cache-Control: public, max-age=3600
 

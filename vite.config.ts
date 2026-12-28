@@ -32,6 +32,7 @@ export default defineConfig({
         pay: resolve(__dirname, 'pay.html'),
         clip: resolve(__dirname, 'clip.html'),
         modify: resolve(__dirname, 'modify.html'),
+        memories: resolve(__dirname, 'memories.html'),
         ...Object.fromEntries(pages.map((p) => [p, resolve(__dirname, `${p}.html`)])),
       },
     },
