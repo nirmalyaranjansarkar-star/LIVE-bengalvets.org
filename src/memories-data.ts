@@ -11,6 +11,7 @@
 export type BatchPhoto = { slug: string; w: number; h: number; batch: string; en: string; bn: string; creditEn?: string; creditBn?: string };
 
 export const batchPhotos: BatchPhoto[] = [
+  { slug: '1973-reunion-satyendranath', w: 1020, h: 842, batch: '', en: 'A rare old photo: Satyendranath Bose speaks at the science session of the Bengal Veterinary College reunion · January 1973', bn: 'দুর্লভ পুরনো ছবি: বেঙ্গল ভেটেরিনারি কলেজের পুনর্মিলন উৎসবের বিজ্ঞানপর্বে বক্তৃতা করছেন সত্যেন্দ্রনাথ বসু · জানুয়ারি ১৯৭৩' },
   { slug: '1980-family-main-building', w: 956, h: 717, batch: '1980', en: '1980 batch with family, on the Belgachia campus', bn: '১৯৮০ ব্যাচ, সপরিবারে, বেলগাছিয়া ক্যাম্পাসে' },
   { slug: '1980-family-vet-council', w: 1200, h: 900, batch: '1980', en: '1980 batch with family at the West Bengal Veterinary Council, Belgachia · 9 February 2025', bn: '১৯৮০ ব্যাচ, সপরিবারে, পশ্চিমবঙ্গ ভেটেরিনারি কাউন্সিলের সামনে · ৯ ফেব্রুয়ারি ২০২৫' },
   { slug: 'missing-old-days-seniors', w: 1200, h: 540, batch: '', en: 'Missing old days: senior alumni together', bn: 'পুরনো দিনের বন্ধুরা, আবার একসঙ্গে', creditEn: 'Photo from Dr. Sujit Banerjee', creditBn: 'ছবি: ডক্টর সুজিত ব্যানার্জি' },
