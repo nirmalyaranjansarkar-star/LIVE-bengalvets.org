@@ -1,8 +1,8 @@
 /* AUTO-MADE by build_data.py from the master project tracker sheet. Do not edit by hand. */
 import type { ProjectData } from './project-types';
 export const PROJECT: ProjectData = {
-"at": "2026-12-28T10:09",
-"today": "2026-12-28",
+"at": "2026-12-29T10:08",
+"today": "2026-12-29",
 "event": "2027-01-10",
 "from": "2026-11-24",
 "to": "2027-01-14",
@@ -433,7 +433,7 @@ export const PROJECT: ProjectData = {
 "d": "2027-01-08",
 "p": 75,
 "st": "track",
-"n": "daily bank statement since 05.12"
+"n": "daily bank statement since 05.12; 27.12 (Sunday) statement not received"
 },
 {
 "id": "T011",
@@ -708,7 +708,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-15",
 "d": "2026-12-28",
 "p": 30,
-"st": "soon",
+"st": "late",
 "n": "Basu or Rajib (check)"
 },
 {
@@ -972,7 +972,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-10",
 "d": "2026-12-28",
 "p": null,
-"st": "unknown",
+"st": "late",
 "n": ""
 },
 {
@@ -1044,7 +1044,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-28",
 "p": 40,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -1068,7 +1068,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-01",
 "d": "2026-12-28",
 "p": 60,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -1080,7 +1080,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-05",
 "d": "2026-12-28",
 "p": 40,
-"st": "soon",
+"st": "late",
 "n": ""
 },
 {
@@ -1093,7 +1093,7 @@ export const PROJECT: ProjectData = {
 "d": "2027-01-05",
 "p": 0,
 "st": "track",
-"n": ""
+"n": "EC 28.12: Reception asked about invitation card print, inaugural schedule, photography"
 },
 {
 "id": "T066",
@@ -1308,7 +1308,7 @@ export const PROJECT: ProjectData = {
 "s": "2026-12-10",
 "d": "2026-12-28",
 "p": null,
-"st": "unknown",
+"st": "late",
 "n": ""
 },
 {
