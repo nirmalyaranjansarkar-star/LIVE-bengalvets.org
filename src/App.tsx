@@ -429,7 +429,7 @@ function Gallery() {
       </div>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         {gallery.length > 12 && <motion.button {...tap} onClick={() => setAll(!all)} className="btn-ghost text-ink hover:bg-ink/5">{all ? s.showFewer : s.showAll(gallery.length)}</motion.button>}
-        <motion.a {...tap} href="/memories#photos" className="btn-ghost text-brick-600 hover:bg-brick-500/5">{s.batchPage} <ArrowRight size={18} /></motion.a>
+        <motion.a {...tap} href="/memories#lane" className="btn-ghost text-brick-600 hover:bg-brick-500/5">{s.batchPage} <ArrowRight size={18} /></motion.a>
       </div>
       <AnimatePresence>
         {open !== null && (
