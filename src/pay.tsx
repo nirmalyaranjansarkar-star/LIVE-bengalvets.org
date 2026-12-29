@@ -4,6 +4,7 @@ import { MotionConfig, motion } from 'framer-motion';
 import { CheckCircle2, XCircle, Copy, Check } from 'lucide-react';
 import { PayBox, UtrBox, rupees, platform, UPI_VPA, UPI_NAME } from './upi-pay';
 import { am } from './upi';
+import MerchantTestPage from './pay-merchant-test';
 import './index.css';
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -100,6 +101,6 @@ function PayPage() {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <MotionConfig reducedMotion="user">{params.get('test') === '1' ? <TestPage /> : <PayPage />}</MotionConfig>
+    <MotionConfig reducedMotion="user">{params.get('test') === '2' ? <MerchantTestPage /> : params.get('test') === '1' ? <TestPage /> : <PayPage />}</MotionConfig>
   </React.StrictMode>,
 );
