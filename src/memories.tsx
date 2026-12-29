@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, MotionConfig, motion, type Variants } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X, Play, ArrowRight, Camera, Images, Film } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion, useScroll, useTransform, type Variants } from 'framer-motion';
+import { ChevronLeft, ChevronRight, X, Play, ArrowRight, Camera, Images, Film, Route } from 'lucide-react';
 import { Shell, ease, tap, wa, REGISTER } from './shell';
 import { useLang, bnDigits } from './i18n';
 import { batchPhotos, batchSrc, teasers, type Teaser } from './memories-data';
+import { chapters, laneSrc, type LanePhoto } from './lane-data';
 import './index.css';
 
 /* /memories: batch photos people send, and every invite teaser made so far.
@@ -19,8 +20,15 @@ const T = {
   en: {
     kicker: '54th Reunion · Memories',
     title: 'Old photos, new invites',
-    intro: 'Batch photos sent in by our alumni, and every invite teaser made for the 54th Reunion. More are added as they come in.',
-    jumpPhotos: 'Batch photos', jumpTeasers: 'Invite teasers',
+    intro: 'Walk down Memory Lane from 1972 to the 54th Reunion, see batch photos sent in by our alumni, and watch every invite teaser. More are added as they come in.',
+    jumpLane: 'Memory Lane', jumpPhotos: 'Batch photos', jumpTeasers: 'Invite teasers',
+    laneKicker: 'From the oldest to the newest', laneTitle: 'Memory Lane',
+    laneNote: 'Keep scrolling and the years roll past. Tap any photo to see it large.',
+    laneNoteStill: 'Swipe sideways and the years roll past. Tap any photo to see it large.',
+    laneFrom: 'Photos shared by alumni in the Veterinary Reunion WhatsApp group.',
+    photos: (n: number) => (n === 1 ? '1 photo' : `${n} photos`),
+    endKicker: 'Next stop', endTitle: '10 January 2027, Belgachia', endText: 'The next photo on this lane is yours. Come, and bring your batch.',
+    jumpTo: (m: string) => `Go to ${m}`,
     photosKicker: 'From the batches', photosTitle: 'Batch photos',
     photosNote: 'Tap a photo to see it large.',
     send: 'Send your batch photo on WhatsApp',
@@ -36,8 +44,15 @@ const T = {
   bn: {
     kicker: '৫৪তম পুনর্মিলন · স্মৃতি',
     title: 'পুরনো ছবি, নতুন ডাক',
-    intro: 'প্রাক্তনীদের পাঠানো ব্যাচের ছবি, আর ৫৪তম পুনর্মিলনের জন্য তৈরি সব আমন্ত্রণ টিজার। নতুন যা আসবে, এখানে যোগ হতে থাকবে।',
-    jumpPhotos: 'ব্যাচের ছবি', jumpTeasers: 'আমন্ত্রণ টিজার',
+    intro: '১৯৭২ থেকে ৫৪তম পুনর্মিলন পর্যন্ত স্মৃতির সরণি ধরে হাঁটুন, প্রাক্তনীদের পাঠানো ব্যাচের ছবি দেখুন, আর দেখুন সব আমন্ত্রণ টিজার। নতুন যা আসবে, এখানে যোগ হতে থাকবে।',
+    jumpLane: 'স্মৃতির সরণি', jumpPhotos: 'ব্যাচের ছবি', jumpTeasers: 'আমন্ত্রণ টিজার',
+    laneKicker: 'পুরনো থেকে নতুন', laneTitle: 'স্মৃতির সরণি',
+    laneNote: 'নিচে স্ক্রল করুন, বছরগুলো একে একে সরে যাবে। বড় করে দেখতে ছবিতে টিপুন।',
+    laneNoteStill: 'পাশে সরান, বছরগুলো একে একে সরে যাবে। বড় করে দেখতে ছবিতে টিপুন।',
+    laneFrom: 'ছবিগুলি ভেটেরিনারি রিইউনিয়ন হোয়াটসঅ্যাপ গ্রুপে প্রাক্তনীদের দেওয়া।',
+    photos: (n: number) => `${bnDigits(n, 'bn')}টি ছবি`,
+    endKicker: 'পরের স্টপ', endTitle: '১০ জানুয়ারি ২০২৭, বেলগাছিয়া', endText: 'এই সরণির পরের ছবিটা আপনার। আসুন, ব্যাচের সবাইকে নিয়ে আসুন।',
+    jumpTo: (m: string) => `${m}-এ যান`,
     photosKicker: 'ব্যাচ থেকে', photosTitle: 'ব্যাচের ছবি',
     photosNote: 'বড় করে দেখতে ছবিতে টিপুন।',
     send: 'আপনার ব্যাচের ছবি হোয়াটসঅ্যাপে পাঠান',
@@ -107,14 +122,149 @@ function Hero() {
         <motion.h1 variants={item} className={`mt-3 max-w-3xl text-4xl font-medium leading-[1.08] tracking-tight text-white md:text-6xl ${lang === 'bn' ? 'font-bn' : 'font-display'}`}>{s.title}</motion.h1>
         <motion.p variants={item} className="mt-5 max-w-2xl text-base leading-relaxed text-sand-200/80 md:text-lg">{s.intro}</motion.p>
         <motion.div variants={item} className="mt-8 flex flex-wrap gap-3">
+          <motion.a {...tap} href="#lane" className="inline-flex items-center gap-2 rounded-full bg-marigold-400 px-5 py-2.5 text-sm font-semibold text-kohl-900 transition-colors hover:bg-marigold-300">
+            <Route size={16} /> {s.jumpLane} <span className="opacity-70">· {bnDigits(lanePhotos.length, lang)}</span>
+          </motion.a>
           <motion.a {...tap} href="#photos" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-marigold-400">
             <Images size={16} className="text-marigold-300" /> {s.jumpPhotos} <span className="text-sand-200/60">· {bnDigits(batchPhotos.length, lang)}</span>
           </motion.a>
-          <motion.a {...tap} href="#teasers" className="inline-flex items-center gap-2 rounded-full bg-marigold-400 px-5 py-2.5 text-sm font-semibold text-kohl-900 transition-colors hover:bg-marigold-300">
-            <Film size={16} /> {s.jumpTeasers} <span className="opacity-70">· {bnDigits(teasers.length, lang)}</span>
+          <motion.a {...tap} href="#teasers" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-marigold-400">
+            <Film size={16} className="text-marigold-300" /> {s.jumpTeasers} <span className="text-sand-200/60">· {bnDigits(teasers.length, lang)}</span>
           </motion.a>
         </motion.div>
       </motion.div>
+    </section>
+  );
+}
+
+/* ───── memory lane: one long strip of prints, oldest on the left. Vertical scroll pans it sideways. ───── */
+const lanePhotos: { p: LanePhoto; chapter: number }[] = chapters.flatMap((c, ci) => c.photos.map((p) => ({ p, chapter: ci })));
+const tilt = [-1.6, 1.1, -0.6, 1.8, -1.2, 0.7];
+
+function Print({ p, k, onOpen }: { p: LanePhoto; k: number; onOpen: () => void }) {
+  const { lang } = useLang();
+  const text = lang === 'bn' ? p.bn : p.en;
+  const credit = lang === 'bn' ? p.creditBn : p.creditEn;
+  const tall = p.h > p.w;
+  return (
+    <figure className="shrink-0" style={{ transform: `translateY(${k % 2 ? 4 : -4}vh) rotate(${tilt[k % tilt.length]}deg)` }}>
+      <button type="button" onClick={onOpen} aria-label={text}
+        className="group block bg-white p-2 pb-2.5 shadow-[0_1px_2px_rgba(40,25,10,0.18),0_12px_28px_-14px_rgba(40,25,10,0.45)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgba(40,25,10,0.2),0_20px_36px_-14px_rgba(40,25,10,0.5)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brick-500">
+        <img src={laneSrc(p, 640)} srcSet={`${laneSrc(p, 640)} 640w, ${laneSrc(p, 1200)} ${p.w}w`} sizes={tall ? '30vh' : '60vh'}
+          width={p.w} height={p.h} alt={text} loading="lazy" decoding="async"
+          className={`block w-auto bg-sand-300 ${tall ? 'h-[clamp(220px,36vh,300px)] md:h-[clamp(240px,48vh,500px)]' : 'h-[clamp(150px,24vh,220px)] md:h-[clamp(170px,34vh,380px)]'}`} />
+      </button>
+      <figcaption className="mt-3 max-w-[18rem] px-1 text-[13px] leading-snug text-ink-soft">
+        {text}{credit && <span className="mt-0.5 block text-xs text-ink-mute">{credit}</span>}
+      </figcaption>
+    </figure>
+  );
+}
+
+function Lane() {
+  const { lang } = useLang(); const s = T[lang];
+  const reduce = useReducedMotion();
+  const wrap = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const heads = useRef<(HTMLDivElement | null)[]>([]);
+  const [dist, setDist] = useState(0);
+  const [marks, setMarks] = useState<number[]>([]);
+  const v = useViewer(lanePhotos.length);
+  const cur = v.open === null ? null : lanePhotos[v.open];
+
+  useLayoutEffect(() => {
+    const el = track.current; if (!el) return;
+    const measure = () => {
+      const left = el.getBoundingClientRect().left;
+      const last = el.lastElementChild as HTMLElement | null;
+      const end = last ? last.getBoundingClientRect().right - left + parseFloat(getComputedStyle(el).paddingRight) : el.scrollWidth;
+      const d = Math.max(0, end - window.innerWidth);
+      setDist(d);
+      setMarks(heads.current.map((h) => (h && d ? Math.min(1, Math.max(0, (h.getBoundingClientRect().left - left - window.innerWidth * 0.08) / d)) : 0)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure); ro.observe(el); Array.from(el.children).forEach((c) => ro.observe(c));
+    window.addEventListener('resize', measure); window.addEventListener('load', measure);
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); window.removeEventListener('load', measure); };
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] });
+  const x = useTransform(scrollYProgress, (p) => -p * dist);
+  const pan = !reduce;
+
+  const goTo = (f: number) => {
+    const el = wrap.current; if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY + f * dist;
+    const lenis = (window as { __lenis?: { scrollTo: (y: number, o?: object) => void } }).__lenis;
+    if (lenis) lenis.scrollTo(top, { duration: 1.2 }); else window.scrollTo({ top, behavior: 'smooth' });
+  };
+
+  let k = -1;
+  const strip = (
+    <div ref={track} className="flex w-max shrink-0 items-center gap-10 pb-20 pt-[3vh] md:pb-[6vh] md:pt-[6vh] pl-[8vw] pr-[12vw] md:gap-14">
+      {chapters.map((c, ci) => (
+        <React.Fragment key={c.id}>
+          <div ref={(el) => { heads.current[ci] = el; }} className="flex shrink-0 flex-col self-stretch justify-center border-l border-dashed border-brick-500/40 pl-6 md:pl-8">
+            <span className={`text-[clamp(3.5rem,11vh,7.5rem)] font-medium leading-none tracking-tight text-brick-600 ${lang === 'bn' ? 'font-bn' : 'font-display'}`}>{lang === 'bn' ? c.markBn : c.mark}</span>
+            <span className={`mt-3 max-w-[13rem] text-xl leading-tight text-ink md:text-2xl ${lang === 'bn' ? 'font-bn' : 'font-display'}`}>{lang === 'bn' ? c.bn : c.en}</span>
+            <span className="mt-2 text-xs font-semibold uppercase tracking-kicker text-ink-mute">{s.photos(c.photos.length)}</span>
+          </div>
+          {c.photos.map((p) => { k += 1; const i = k; return <Print key={p.slug} p={p} k={i} onOpen={() => v.setOpen(i)} />; })}
+        </React.Fragment>
+      ))}
+      <div className="flex w-[min(80vw,26rem)] shrink-0 flex-col justify-center self-stretch rounded-[24px] bg-kohl-950 p-8 text-sand-100 md:p-10">
+        <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">{s.endKicker}</p>
+        <p className={`mt-3 text-3xl leading-tight text-white md:text-4xl ${lang === 'bn' ? 'font-bn' : 'font-display'}`}>{s.endTitle}</p>
+        <p className="mt-4 text-sand-200/80">{s.endText}</p>
+        <motion.a {...tap} href={REGISTER} className="btn-marigold mt-7 inline-flex self-start">{s.register} <ArrowRight size={18} /></motion.a>
+      </div>
+    </div>
+  );
+
+  return (
+    <section id="lane" ref={wrap} className="relative scroll-mt-0 bg-sand-100" style={pan ? { height: `calc(100svh + ${dist}px)` } : undefined}>
+      <div className={pan ? 'sticky top-0 flex h-[100svh] flex-col overflow-hidden' : 'flex flex-col py-20'}>
+        <div className="mx-auto w-full max-w-7xl px-5 pt-[9.5rem] md:pt-[10rem]">
+          <p className="text-[11px] font-semibold uppercase tracking-kicker text-brick-500">{s.laneKicker}</p>
+          <div className="mt-1 flex flex-col gap-1 md:flex-row md:items-end md:justify-between md:gap-8">
+            <h2 className={`text-4xl font-medium tracking-tight text-ink md:text-5xl ${lang === 'bn' ? 'font-bn' : 'font-display'}`}>{s.laneTitle}</h2>
+            <p className="max-w-md text-sm text-ink-mute md:text-right">{pan ? s.laneNote : s.laneNoteStill}<span className="block text-xs">{s.laneFrom}</span></p>
+          </div>
+          {pan && (
+            <div className="mt-4">
+              <div className="relative h-8">
+                <div className="absolute inset-x-0 top-1/2 h-px bg-ink/15" />
+                <motion.div className="absolute left-0 right-0 top-1/2 h-[2px] origin-left bg-brick-500" style={{ scaleX: scrollYProgress }} />
+                {chapters.map((c, ci) => (
+                  <button key={c.id} type="button" onClick={() => goTo(marks[ci] ?? 0)} aria-label={s.jumpTo(lang === 'bn' ? c.markBn : c.mark)}
+                    className="group absolute top-1/2 -translate-x-1/2 -translate-y-1/2 p-1.5" style={{ left: `${(marks[ci] ?? 0) * 100}%` }}>
+                    <span className="block h-2.5 w-2.5 rounded-full border-2 border-brick-500 bg-sand-100 transition-transform duration-200 group-hover:scale-150" />
+                    <span className="pointer-events-none absolute left-1/2 top-full hidden -translate-x-1/2 whitespace-nowrap pt-0.5 text-[10px] font-semibold tabular-nums text-ink-mute sm:block">{lang === 'bn' ? c.markBn : c.mark}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        {pan
+          ? <motion.div style={{ x }} className="flex flex-1 items-center will-change-transform">{strip}</motion.div>
+          : <div className="overflow-x-auto">{strip}</div>}
+      </div>
+      <AnimatePresence>
+        {cur && v.open !== null && (
+          <ViewerFrame label={lang === 'bn' ? cur.p.bn : cur.p.en} onClose={() => v.setOpen(null)} onPrev={() => v.go(-1)} onNext={() => v.go(1)} swipe={v.swipe}>
+            <motion.figure key={cur.p.slug} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35, ease }} className="max-w-6xl" onClick={(e) => e.stopPropagation()}>
+              <img src={laneSrc(cur.p, 1200)} alt={lang === 'bn' ? cur.p.bn : cur.p.en} width={cur.p.w} height={cur.p.h} className="max-h-[76vh] w-auto rounded-xl object-contain" />
+              <figcaption className="mx-auto mt-3 max-w-2xl px-10 text-center text-sm text-sand-200">
+                <span className="mr-2 font-semibold text-marigold-300">{lang === 'bn' ? chapters[cur.chapter].markBn : chapters[cur.chapter].mark}</span>
+                {lang === 'bn' ? cur.p.bn : cur.p.en}
+                {(lang === 'bn' ? cur.p.creditBn : cur.p.creditEn) && <> · {lang === 'bn' ? cur.p.creditBn : cur.p.creditEn}</>}
+                <span className="ml-2 text-sand-200/50">{bnDigits(v.open + 1, lang)}/{bnDigits(lanePhotos.length, lang)}</span>
+              </figcaption>
+            </motion.figure>
+          </ViewerFrame>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
@@ -257,6 +407,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <MotionConfig reducedMotion="user">
       <Shell overHero>
         <Hero />
+        <Lane />
         <Photos />
         <Teasers />
         <Cta />
