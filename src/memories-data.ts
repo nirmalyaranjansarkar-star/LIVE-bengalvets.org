@@ -23,6 +23,15 @@ export const batchSrc = (p: BatchPhoto, size: 480 | 1200) => `/img/batch/${p.slu
 export type Teaser = { id: string; sec: number; tall: boolean; title: string; note?: string };
 
 export const teasers: Teaser[] = [
+  { id: 't42', sec: 17, tall: true, title: 'আমরা সবাই আসছি, আপনারা আসছেন তো?' },
+  { id: 't41', sec: 23, tall: true, title: 'আপনাদের সকলকে স্বাগত, অধীর আগ্রহে অপেক্ষা করছি।' },
+  { id: 'batch-1998', sec: 21, tall: false, title: '1998 ব্যাচ। 15th আর 16th ব্যাচ রিইউনিয়নের ছবি।' },
+  { id: 't40', sec: 18, tall: true, title: 'আমরা সবাই আসছি, আপনাদেরও আসা চাই।' },
+  { id: 'mohanpur', sec: 21, tall: false, title: 'মোহনপুর ক্যাম্পাস থেকে পাশ করা প্রথম B.V.Sc. & A.H. ব্যাচ, 1978-83।', note: 'ছবি: ডক্টর উত্তম কুমার পাল' },
+  { id: 'canteen', sec: 19, tall: false, title: 'গুপিদার ক্যান্টিন, বেলগাছিয়া। চায়ের আড্ডায় অধ্যাপক ডক্টর খগেন্দ্রনাথ ব্যানার্জীর সঙ্গে।', note: 'ছবি: ডক্টর দীপঙ্কর চট্টোপাধ্যায়' },
+  { id: 'batch-2006', sec: 25, tall: false, title: '2006 ব্যাচ। সেদিনের আমরা, আজকের আমাদের ডাকছি।' },
+  { id: 'batch-1972', sec: 25, tall: false, title: '1972 ব্যাচ, মাঠের সেই দিনগুলো। আমাদের ফুটবল টিম, আমাদের ক্রিকেট টিম।' },
+  { id: 'batch-1980', sec: 20, tall: false, title: '1980 ব্যাচ, পরিবারের সবাইকে নিয়ে। এক কলেজ, এক পরিবার!' },
   { id: 'missing-old-days', sec: 18, tall: false, title: 'Missing Old Days', note: 'ডক্টর সুজিত ব্যানার্জির পক্ষ থেকে' },
   { id: 't39', sec: 15, tall: true, title: 'দশই জানুয়ারি বেলগাছিয়ার পুনর্মিলন উৎসবে আমি আসছি। তোরা আসছিস তো?' },
   { id: 't38', sec: 19, tall: true, title: 'আমার ভাইয়েরা, দাদা দিদিরা, বোনেরা সকলে আসুক, এটাই আমি চাই।' },
