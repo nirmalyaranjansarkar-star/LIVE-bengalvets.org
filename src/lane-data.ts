@@ -16,6 +16,7 @@ export const chapters: Chapter[] = [
     photos: [
       { slug: '1972-football', w: 1040, h: 780, en: '1972 batch, our football team', bn: '১৯৭২ ব্যাচ, আমাদের ফুটবল টিম' },
       { slug: '1972-cricket', w: 1040, h: 780, en: '1972 batch, our cricket team', bn: '১৯৭২ ব্যাচ, আমাদের ক্রিকেট টিম' },
+      { slug: '1972-77-football', w: 1080, h: 883, en: '1972-77 batch, inter-class football champions, fourth year 1975-76. Sitting in the middle: young Purnendu Biswas, later our Vice-Chancellor', bn: '১৯৭২-৭৭ ব্যাচ, আন্তঃশ্রেণি ফুটবল চ্যাম্পিয়ন, চতুর্থ বর্ষ ১৯৭৫-৭৬। মাঝখানে মাটিতে বসে ছাত্রজীবনের তরুণ পূর্ণেন্দু বিশ্বাস, পরে আমাদের উপাচার্য', creditEn: 'Shared by Dr. Abadhut Dey', creditBn: 'পাঠিয়েছেন ডক্টর অবধূত দে' },
     ],
   },
   {
