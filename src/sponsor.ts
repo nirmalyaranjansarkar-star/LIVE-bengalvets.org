@@ -79,30 +79,46 @@ $("items").addEventListener("input",render);$("items").addEventListener("change"
 $("items").addEventListener("click",e=>{const it=e.target.closest(".item");if(!it||e.target.closest("input,select,label,.extra"))return;const cb=$("c_"+it.dataset.id);cb.checked=!cb.checked;render();});
 $("paid").addEventListener("input",()=>$("paid").dataset.touched=1);
 $("slip").addEventListener("click",()=>$("slip").classList.toggle("open"));
-$("pdate").max=new Date().toISOString().slice(0,10);
+/* 30.12.2026: today in the phone's own time zone (toISOString gave yesterday before 5:30 AM IST, so "today" was refused) */
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+$("pdate").max=today();
 /* WhatsApp "same as mobile" boxes */
 const linkWa=(ph,wa,same)=>{const sync=()=>{$(wa).readOnly=$(same).checked;if($(same).checked)$(wa).value=$(ph).value;};$(ph).addEventListener("input",sync);$(same).addEventListener("change",()=>{sync();if(!$(same).checked)$(wa).focus();});sync();};
 linkWa("phone","wa","waSame");linkWa("cPhone","cWa","cWaSame");
 /* Step 4: online payment, or cash given to a veterinary doctor (collector) */
 const route=()=>(document.querySelector("input[name=route]:checked")||{}).value||"upi";
 const cashHow=()=>(document.querySelector("input[name=cashHow]:checked")||{}).value||"";
+const qWhere=()=>(document.querySelector("input[name=qWhere]:checked")||{}).value||"";
 const AGREE_ON="We confirm these details are true. We understand the receipt is sent only after the committee sees the money in the bank account.";
+const AGREE_CHQ="We confirm these details are true. We understand the final receipt is sent when the cheque is cleared in the reunion bank account.";
 const AGREE_CASH="I confirm these details are true. I am a veterinary doctor and I collected this money for the 54th Reunion Organizing Committee.";
 /* 24.12.2026 NRS: a named contacting veterinarian makes the sponsor e-mail optional (the vet gets the mails). */
 const hasVet=()=>!!($("refName").value.trim()||$("refPhone").value.trim()||$("refEmail").value.trim());
-const setRoute=()=>{const cash=route()==="cash",how=cashHow(),upi=route()==="upi";
+/* 30.12.2026 NRS: cheque / DD is its own choice. Cheque number + photo = taken as paid; receipt still after the cheque clears. */
+const setRoute=()=>{const cash=route()==="cash",how=cashHow(),upi=route()==="upi",chq=route()==="cheque";
  $("cashBox").hidden=!cash;$("holdBox").hidden=!(cash&&how==="held");$("upiBox").hidden=!upi;$("amtGrid").hidden=upi;
- $("bankFields").hidden=upi||(cash&&how!=="deposited");$("paid").required=!upi;$("pdate").required=!upi;
- $("paidT").textContent=cash?"Cash amount received (₹)":"Amount paid (₹)";
+ $("chqBox").hidden=!chq;$("qGiven").hidden=!(chq&&qWhere()==="given");$("pdateBox").hidden=chq;
+ $("bankFields").hidden=upi||chq||(cash&&how!=="deposited");$("paid").required=!upi;$("pdate").required=!upi&&!chq;
+ $("paidT").textContent=cash?"Cash amount received (₹)":chq?"Cheque amount (₹)":"Amount paid (₹)";
  $("pdateT").textContent=cash?"Date the cash was received":"Payment date";
  $("bankLead").textContent=cash?"Give the deposit details and attach the bank slip or screenshot.":"Pay online to the bank account below first. Then give the transaction ID (UTR). A screenshot helps but is not required.";
  const noMail=cash||hasVet();$("emailReq").hidden=noMail;$("emailHint").hidden=!noMail;$("email").required=!noMail;
- $("aboutReq").hidden=cash;$("agreeT").textContent=cash?AGREE_CASH:AGREE_ON;};
-document.querySelectorAll("input[name=route],input[name=cashHow]").forEach(r=>r.addEventListener("change",setRoute));
+ $("aboutReq").hidden=cash;$("agreeT").textContent=cash?AGREE_CASH:chq?AGREE_CHQ:AGREE_ON;};
+document.querySelectorAll("input[name=route],input[name=cashHow],input[name=qWhere]").forEach(r=>r.addEventListener("change",setRoute));
 ["refName","refPhone","refEmail"].forEach(id=>$(id).addEventListener("input",setRoute));
 setRoute();
 const toB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,type:f.type,data:String(r.result).split(",")[1]});r.onerror=no;r.readAsDataURL(f);});
 const MB=1024*1024;
+/* 30.12.2026: big phone photos (cheque, bank slip) are made smaller here instead of being refused for size. */
+const prepFile=f=>new Promise((ok,no)=>{
+ if(!/^image\//.test(f.type)||f.type==="image/svg+xml"){if(f.size>5*MB)no(new Error("This file is over 5 MB. Please attach a smaller one."));else toB64(f).then(ok,no);return;}
+ if(f.size<=1.5*MB){toB64(f).then(ok,no);return;}
+ const fr=new FileReader();fr.onerror=()=>no(new Error("This photo could not be opened."));
+ fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  ok({name:f.name.replace(/\.[^.]+$/,"")+".jpg",type:"image/jpeg",data:c.toDataURL("image/jpeg",0.85).split(",")[1]});};
+  im.onerror=()=>{if(f.size>5*MB)no(new Error("This photo could not be opened. Please choose a JPG or PNG."));else toB64(f).then(ok,no);};im.src=String(fr.result);};
+ fr.readAsDataURL(f);});
+const MAXPHOTO=25*MB;
 /* Step 5: people who will come on the day (max 4). They go to the ID-card system ("Enrolments" tab). */
 const GATE="https://script.google.com/macros/s/AKfycbxqjZ_yVwFrQ4iWOEBjx8q82nRu4Wed40mWRXa_WUIqPZCz9KL1uDmHwX4TCaMj6fjFjw/exec";
 const MAXREP=4;let repSeq=0;const repPhotos={};
@@ -137,45 +153,68 @@ $("logo").addEventListener("change",checkLogo);
 $("ads").addEventListener("change",()=>{const fs=[...$("ads").files];let msg="";
  if(fs.length>5)msg="Please choose up to 5 files.";else if(fs.some(f=>f.size>5*MB))msg="One file is over 5 MB. Please choose smaller files.";
  if(msg){$("ads").value="";$("adsNote").textContent=msg;$("adsNote").classList.add("bad");}else{$("adsNote").textContent=fs.length?fs.length+" file(s) attached: "+fs.map(f=>f.name).join(", "):"";$("adsNote").classList.remove("bad");}});
-$("drop").addEventListener("click",()=>$("shot").click());
-$("shot").addEventListener("change",()=>{const f=$("shot").files[0];const d=$("drop");if(!f)return;if(f.size>5*1024*1024){d.textContent="File is over 5 MB. Please attach a smaller one.";d.classList.remove("has");$("shot").value="";return;}d.textContent="Attached: "+f.name;d.classList.add("has");});
+const fileDrop=(dropId,inputId)=>{const d=$(dropId),i=$(inputId);d.addEventListener("click",()=>i.click());d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();i.click();}});
+ i.addEventListener("change",()=>{const f=i.files[0];if(!f)return;const img=/^image\//.test(f.type);if(f.size>(img?MAXPHOTO:5*MB)){d.textContent=img?"This photo is too big. Please choose a smaller one.":"File is over 5 MB. Please attach a smaller one.";d.classList.remove("has");i.value="";return;}d.textContent="Attached: "+f.name;d.classList.add("has");d.classList.remove("bad");});};
+fileDrop("drop","shot");fileDrop("qDrop","qShot");
+/* missing boxes: a short note at the bottom of the screen, and the page goes to the first one */
+let toastT=0;const toast=msg=>{const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,9000);};
+$("toast").addEventListener("click",()=>$("toast").hidden=true);
+const goFirstBad=()=>{const el=document.querySelector("#f .bad:not(.hint), #f .badcard");if(!el)return;el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});if(el.matches("input,select,textarea"))setTimeout(()=>el.focus({preventScroll:true}),350);};
 $("f").addEventListener("submit",async e=>{
  e.preventDefault();$("err").textContent="";
- const cash=route()==="cash",how=cashHow(),held=cash&&how==="held",upi=route()==="upi",needBank=!upi&&(!cash||how==="deposited");
- const need=upi?["org","person","phone","wa","addr"]:["org","person","phone","wa","addr","paid","pdate"];if(!cash&&!hasVet())need.push("email");if(needBank)need.push("mode","utr");
+ const cash=route()==="cash",how=cashHow(),held=cash&&how==="held",upi=route()==="upi",chq=route()==="cheque",needBank=!upi&&!chq&&(!cash||how==="deposited");
+ const need=upi?["org","person","phone","wa","addr"]:chq?["org","person","phone","wa","addr","paid"]:["org","person","phone","wa","addr","paid","pdate"];if(!cash&&!hasVet())need.push("email");if(needBank)need.push("mode","utr");
  if(cash)need.push("cFirst","cLast","cPhone","cWa","cEmail");let bad=[];
  const lbl=el=>(el.previousElementSibling?.textContent||el.id).replace("*","").trim();
- ["phone","wa","cPhone","cWa","email","cEmail","mode","utr","cFirst","cLast","refPhone","refEmail"].forEach(id=>$(id).classList.remove("bad"));
+ ["phone","wa","cPhone","cWa","email","cEmail","mode","utr","cFirst","cLast","refPhone","refEmail","qNo","qBank","qDate","qWho","qWhoPh","items","qWhereBox","holdBox","qDrop"].forEach(id=>$(id).classList.remove("bad"));
+ document.querySelectorAll("#f .yn, #f .check").forEach(el=>el.classList.remove("bad"));
  need.forEach(id=>{const el=$(id);const ok=el.checkValidity()&&String(el.value).trim();el.classList.toggle("bad",!ok);if(!ok)bad.push((/^c[A-Z]/.test(id)?"collector ":"")+lbl(el).toLowerCase());});
  ["phone","wa"].concat(cash?["cPhone","cWa"]:[]).forEach(id=>{const el=$(id);if(String(el.value).trim()&&!mob10(el.value)){el.classList.add("bad");bad.push("10-digit "+(/^c[A-Z]/.test(id)?"collector ":"")+lbl(el).toLowerCase());}});
  if($("refPhone").value.trim()&&!mob10($("refPhone").value)){$("refPhone").classList.add("bad");bad.push("10-digit mobile of the veterinarian who contacted you (or leave it blank)");}
  if($("refEmail").value.trim()&&!$("refEmail").checkValidity()){$("refEmail").classList.add("bad");bad.push("veterinarian's e-mail (or leave it blank)");}
  if(!need.includes("email")&&$("email").value.trim()&&!$("email").checkValidity()){$("email").classList.add("bad");bad.push("sponsor e-mail (or leave it blank)");}
  const ab=$("about");const abOk=cash||ab.value.trim().length>=20;ab.classList.toggle("bad",!abOk);if(!abOk)bad.push("about your company (a few lines)");
- if(cash&&!how)bad.push("where the cash is now");
- if(held&&!$("holdOk").checked)bad.push("the box: I will keep the cash safely");
- if(!chosen().length)bad.push("at least one item");
+ if(cash&&!how){bad.push("where the cash is now");document.querySelector("input[name=cashHow]").closest(".yn").classList.add("bad");}
+ if(held&&!$("holdOk").checked){bad.push("the box: I will keep the cash safely");$("holdBox").classList.add("bad");}
+ let chqNo="";
+ if(chq){chqNo=$("qNo").value.replace(/[\s-]/g,"");
+  if(!/^\d{6,12}$/.test(chqNo)){$("qNo").classList.add("bad");bad.push("cheque / DD number (6 digits)");}
+  if($("qBank").value.trim().length<2){$("qBank").classList.add("bad");bad.push("bank of the cheque");}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test($("qDate").value)){$("qDate").classList.add("bad");bad.push("date written on the cheque");}
+  if(!qWhere()){$("qWhereBox").classList.add("bad");bad.push("where the cheque is now");}
+  else if(qWhere()==="given"){if($("qWho").value.trim().length<3){$("qWho").classList.add("bad");bad.push("name of the person who has the cheque");}if(!mob10($("qWhoPh").value)){$("qWhoPh").classList.add("bad");bad.push("10-digit mobile of the person who has the cheque");}}
+  if(!$("qShot").files[0]){$("qDrop").classList.add("bad");bad.push("photo of the cheque");}}
+ if(!chosen().length){bad.push("at least one item in step 2 (small amount? tick “Donation” and write the amount)");$("items").classList.add("bad");}
  if(needBank&&cash&&!$("shot").files[0]){bad.push("bank slip or screenshot");$("drop").classList.add("bad");}else $("drop").classList.remove("bad");
  const repsOn=repsOk(),ra=repsOn?repsAnswer():"";let reps=[];
  if(repsOn&&!ra){bad.push("step 5: ID cards for the day");$("repsCard").classList.add("badcard");}else $("repsCard").classList.remove("badcard");
  if(ra==="yes")reps=readReps(bad);
  if(ra==="logo"&&!$("logo").files[0])bad.push("company logo file in step 3 (for the 4 cards)");
- if(!$("agree").checked||!$("agree2").checked)bad.push("both confirm boxes");
- if(bad.length){$("err").textContent="Please fill: "+bad.join(", ")+".";return;}
+ if(!$("agree").checked||!$("agree2").checked){bad.push("both confirm boxes");[$("agree"),$("agree2")].forEach(c=>{if(!c.checked)c.closest(".check").classList.add("bad");});}
+ if(bad.length){$("err").textContent="Please fill: "+bad.join(", ")+".";toast(bad.length===1?"One box is missing: "+bad[0]+". It is marked in red.":bad.length+" boxes are missing. They are marked in red. The full list is under the Submit button.");goFirstBad();return;}
+ $("toast").hidden=true;
  const ref="BVR54-SP-"+Date.now().toString(36).toUpperCase().slice(-6);
- const data={ref,submitted:new Date().toISOString(),route:upi?"upi":cash?"cash":"online",cashHow:cash?how:""};["org","person","phone","wa","email","addr","paid","pdate","mode","utr","kind","desig","gst","pan","matter","about"].forEach(id=>data[id]=$(id).value.trim());
+ const data={ref,submitted:new Date().toISOString(),route:upi?"upi":cash?"cash":"online",cashHow:cash?how:""};
+ /* cheque goes to the backend as an "online" entry, the same shape as the cheque rows made so far: mode + cheque no./bank/date in the UTR column + cheque photo as the screenshot */["org","person","phone","wa","email","addr","paid","pdate","mode","utr","kind","desig","gst","pan","matter","about"].forEach(id=>data[id]=$(id).value.trim());
  data.phone=mob10(data.phone)||data.phone;data.wa=mob10(data.wa)||data.wa;
  data.contactedBy={name:$("refName").value.trim(),phone:mob10($("refPhone").value),email:$("refEmail").value.trim()};
  if(held){data.mode="Cash";data.utr="";}
+ let chqGiven="";
+ if(chq){const [y,m,dd]=$("qDate").value.split("-");const bank=$("qBank").value.trim().replace(/\s+/g," ");
+  chqGiven=qWhere()==="given"?$("qWho").value.trim()+" ("+mob10($("qWhoPh").value)+")":"";
+  data.payKind="cheque";data.mode=chqGiven?"Cheque / DD given to "+chqGiven:"Cheque / DD deposited in bank";
+  data.utr=chqNo+" "+bank+" dt "+dd+"."+m+"."+y.slice(2);data.pdate=$("qDate").value;
+  data.cheque={no:chqNo,bank,date:$("qDate").value,where:qWhere(),givenTo:chqGiven};}
  if(cash)data.collector={hon:$("cHon").value,first:$("cFirst").value.trim(),mid:$("cMid").value.trim(),last:$("cLast").value.trim(),phone:mob10($("cPhone").value),wa:mob10($("cWa").value),email:$("cEmail").value.trim(),reg:$("cReg").value.trim(),district:$("cDist").value};
  data.reps=ra==="yes"?reps.map(r=>r.name+" ("+r.mobile+")").join(", "):ra==="later"?"Will give names later (up to 4)":ra==="logo"?"4 generic cards with company logo":ra==="no"?"No":"Not offered (below ₹25,000)";
  /* the sheet has no reps column: keep the later/logo choice visible in "About company" */
  if(ra==="later"||ra==="logo")data.about=(data.about?data.about+"\n":"")+"[ID cards: "+data.reps+"]";
  data.items=chosen();data.total=data.items.reduce((s,x)=>s+x.amount,0);
  if(upi){if(!(data.total>0)){$("err").textContent="Please tick at least one item with a price, or choose “Already paid online”.";return;}data.paid=String(data.total);data.pdate="";data.mode="";data.utr="";}
- const btn=e.submitter||document.querySelector(".btn");btn.disabled=true;btn.textContent="Sending…";
+ const btn=e.submitter||document.querySelector("#f button[type=submit]");btn.disabled=true;btn.textContent="Sending…";
  try{
-  if(needBank&&$("shot").files[0])data.screenshot=await toB64($("shot").files[0]);
+  if(needBank&&$("shot").files[0])data.screenshot=await prepFile($("shot").files[0]);
+  if(chq)data.screenshot=await prepFile($("qShot").files[0]);
   if($("logo").files[0])data.logo=await toB64($("logo").files[0]);
   const ads=[...$("ads").files].slice(0,5);if(ads.length){data.ads=await Promise.all(ads.map(toB64));data.artwork=data.ads[0];}
   let res={};if(ENDPOINT){const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});res=await r.json();if(!res.ok)throw new Error(res.error||"Server error");}
@@ -196,6 +235,7 @@ $("f").addEventListener("submit",async e=>{
   else if(upi){const amt=Number(res.amount)||(ENDPOINT?0:data.total+0.63);
    body=amt?`<h2>Form saved. Last step: pay now.</h2><p>Your reference number</p><div class="ref">${esc(res.ref||ref)}</div>${payBox(amt,res.ref||ref)}<p>Scan the QR, enter your UPI PIN, and you are done. We find the payment in the bank the next day and send the receipt to <b>${esc(data.email||"the veterinarian who contacted you")}</b>. A link to this QR is in that e-mail too.</p>${res.mailed===false?'<p class="warn">Your form is saved. The e-mail could not go out today; it will come later.</p>':""}`
    :`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>Please pay ${inr(data.total)} to the bank account shown above, and e-mail the Transaction ID to sponsorship@bengalvets.org.</p>`;}
+  else if(chq)body=`<h2>Thank you. Your cheque details are saved.</h2><p>Reference number</p><div class="ref">${esc(ref)}</div><p>Cheque / DD no. <b>${esc(chqNo)}</b>, ${esc(data.cheque.bank)}, for <b>${inr(data.paid)}</b>. We take this as paid.</p><p>${chqGiven?"The cheque is with <b>"+esc(chqGiven)+"</b>. Once it is deposited and cleared in our bank":"Once the cheque is cleared in our bank"}, the final receipt comes by e-mail to <b>${esc(data.email||"the veterinarian who contacted you")}</b>.</p>${res.mailed===false?'<p class="warn">Your form is saved. The confirmation e-mail could not go out today; it will come later.</p>':""}`;
   else body=`<h2>Thank you. We have your sponsorship form.</h2><p>Your reference number</p><div class="ref">${esc(ref)}</div><p>We will check the payment in our bank account. Then the receipt will come to <b>${esc(data.email||"the veterinarian who contacted you")}</b>.</p>${res.mailed===false?'<p class="warn">Your form is saved. The confirmation e-mail could not go out today; it will come later.</p>':""}`;
   $("f").innerHTML=`<section class="card done">${body}${repMsg}${ENDPOINT?"":'<p class="pv">Preview only: nothing was sent from this page.</p>'}</section>`;
   window.scrollTo({top:0,behavior:"smooth"});
