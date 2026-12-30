@@ -23,6 +23,7 @@ export const batchSrc = (p: BatchPhoto, size: 480 | 1200) => `/img/batch/${p.slu
 export type Teaser = { id: string; sec: number; tall: boolean; title: string; note?: string };
 
 export const teasers: Teaser[] = [
+  { id: 't43', sec: 16, tall: true, title: 'আমি বেলগাছিয়াতে আসছি, আপনারা আসছেন তো?' },
   { id: 't42', sec: 17, tall: true, title: 'আমরা সবাই আসছি, আপনারা আসছেন তো?' },
   { id: 't41', sec: 23, tall: true, title: 'আপনাদের সকলকে স্বাগত, অধীর আগ্রহে অপেক্ষা করছি।' },
   { id: 'batch-1998', sec: 21, tall: false, title: '1998 ব্যাচ। 15th আর 16th ব্যাচ রিইউনিয়নের ছবি।' },
