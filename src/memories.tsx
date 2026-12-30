@@ -235,13 +235,18 @@ function Lane() {
               <div className="relative h-8">
                 <div className="absolute inset-x-0 top-1/2 h-px bg-ink/15" />
                 <motion.div className="absolute left-0 right-0 top-1/2 h-[2px] origin-left bg-brick-500" style={{ scaleX: scrollYProgress }} />
-                {chapters.map((c, ci) => (
+                {chapters.map((c, ci) => {
+                  const pos = marks[ci] ?? 0;
+                  const prev = chapters.slice(0, ci).reduce((last, _c, k) => ((marks[k] ?? 0) - last >= 0.05 || k === 0 ? (marks[k] ?? 0) : last), -1);
+                  const roomy = ci === 0 || pos - prev >= 0.05;
+                  return (
                   <button key={c.id} type="button" onClick={() => goTo(marks[ci] ?? 0)} aria-label={s.jumpTo(lang === 'bn' ? c.markBn : c.mark)}
                     className="group absolute top-1/2 -translate-x-1/2 -translate-y-1/2 p-1.5" style={{ left: `${(marks[ci] ?? 0) * 100}%` }}>
                     <span className="block h-2.5 w-2.5 rounded-full border-2 border-brick-500 bg-sand-100 transition-transform duration-200 group-hover:scale-150" />
-                    <span className="pointer-events-none absolute left-1/2 top-full hidden -translate-x-1/2 whitespace-nowrap pt-0.5 text-[10px] font-semibold tabular-nums text-ink-mute sm:block">{lang === 'bn' ? c.markBn : c.mark}</span>
+                    <span className={`pointer-events-none absolute left-1/2 top-full hidden -translate-x-1/2 whitespace-nowrap pt-0.5 text-[10px] font-semibold tabular-nums text-ink-mute ${roomy ? 'sm:block' : 'rounded bg-sand-100 px-1 group-hover:sm:block group-focus-visible:sm:block'}`}>{lang === 'bn' ? c.markBn : c.mark}</span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
