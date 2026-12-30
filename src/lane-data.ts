@@ -94,9 +94,9 @@ export const chapters: Chapter[] = [
       { slug: 'friends-1980-building', w: 956, h: 717, en: '1980 batch with family, on the Belgachia campus', bn: '১৯৮০ ব্যাচ, সপরিবারে, বেলগাছিয়া ক্যাম্পাসে' },
       { slug: 'friends-1980-council', w: 1200, h: 900, en: '1980 batch with family at the West Bengal Veterinary Council · 9 February 2025', bn: '১৯৮০ ব্যাচ, সপরিবারে, পশ্চিমবঙ্গ ভেটেরিনারি কাউন্সিলের সামনে · ৯ ফেব্রুয়ারি ২০২৫' },
       { slug: 'friends-seniors', w: 1200, h: 540, en: 'Missing old days: senior alumni together', bn: 'পুরনো দিনের বন্ধুরা, আবার একসঙ্গে', creditEn: 'Photo: Dr. Sujit Banerjee', creditBn: 'ছবি: ডক্টর সুজিত ব্যানার্জি' },
-      { slug: 'friends-batch-tees', w: 1200, h: 554, en: 'Batch-mates in matching T-shirts at a get-together', bn: 'ব্যাচের বন্ধুরা, একই রকম টি-শার্টে, গেট-টুগেদারে' },
-      { slug: 'friends-batch-garden', w: 1200, h: 900, en: 'The same friends at another get-together, all in navy', bn: 'আরেক গেট-টুগেদারে সেই বন্ধুরা, সবাই নীল জামায়' },
-      { slug: 'friends-batch-hills', w: 960, h: 1280, en: 'A trip to the hills, bat in hand', bn: 'পাহাড়ে বেড়াতে গিয়ে, হাতে ক্রিকেট ব্যাট' },
+      { slug: 'friends-batch-tees', w: 1200, h: 554, en: '1994-99 batch at Vet-together 99, in matching T-shirts', bn: '১৯৯৪-৯৯ ব্যাচ, Vet-together 99-এ, একই রকম টি-শার্টে' },
+      { slug: 'friends-batch-garden', w: 1200, h: 900, en: '1994-99 batch at Vet-together 99, all in navy', bn: '১৯৯৪-৯৯ ব্যাচ, Vet-together 99-এ, সবাই নীল জামায়' },
+      { slug: 'friends-batch-hills', w: 960, h: 1280, en: '1994-99 batch at Vet-together 99, in the hills, bat in hand', bn: '১৯৯৪-৯৯ ব্যাচ, Vet-together 99-এ, পাহাড়ে, হাতে ক্রিকেট ব্যাট' },
     ],
   },
   {
