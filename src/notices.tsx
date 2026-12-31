@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';
-import { Download, FileText } from 'lucide-react';
+import { Download, FileText, FileType } from 'lucide-react';
 import { Shell } from './shell';
 import { site } from './content';
 import { PURCHASE_CALLS, QUOTE_WA, isOpen, type Notice } from './notices-data';
@@ -24,12 +24,15 @@ function Row({ n, lang }: { n: Notice; lang: Lang }) {
         </p>
         <p className="mt-1 text-sm text-ink-soft">Ref. No.: {n.ref}</p>
       </div>
-      <div className="col-start-2 mt-4 flex items-start gap-2 md:col-start-3 md:mt-1 md:flex-col md:items-stretch">
+      <div className="col-start-2 mt-4 flex flex-wrap items-start gap-2 md:col-start-3 md:mt-1 md:flex-col md:items-stretch">
         <a href={n.file} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-brick-600 px-4 py-2.5 text-sm font-semibold text-sand-50 transition-colors hover:bg-brick-700 active:bg-brick-700">
           <FileText size={16} aria-hidden="true" />{bn ? 'কাগজ খুলুন' : 'Open paper'}<span className="hidden sm:inline">{bn ? `(${bnDigits(n.pages, lang)} পাতা)` : `(${n.pages} pages)`}</span>
         </a>
-        <a href={n.file} download className="inline-flex items-center justify-center gap-2 rounded-md border border-ink/25 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink/60 hover:bg-ink/5" aria-label={`${bn ? 'ডাউনলোড' : 'Download'}: ${n.title[lang]}`}>
-          <Download size={16} aria-hidden="true" />{bn ? 'ডাউনলোড' : 'Download'}
+        <a href={n.file} download className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-ink/25 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink/60 hover:bg-ink/5 active:bg-ink/10" aria-label={`${bn ? 'PDF ডাউনলোড' : 'Download PDF'}: ${n.title[lang]}`}>
+          <Download size={16} aria-hidden="true" />{bn ? 'PDF ডাউনলোড' : 'Download PDF'}
+        </a>
+        <a href={n.file.replace('.pdf', '.docx')} download className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-ink/25 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink/60 hover:bg-ink/5 active:bg-ink/10" aria-label={`${bn ? 'DOCX ডাউনলোড' : 'Download DOCX'}: ${n.title[lang]}`}>
+          <FileType size={16} aria-hidden="true" />{bn ? 'DOCX ডাউনলোড' : 'Download DOCX'}
         </a>
       </div>
     </li>
@@ -58,12 +61,12 @@ function Page() {
               <ol className="mt-5 list-decimal space-y-3 pl-5 leading-relaxed marker:font-semibold marker:text-marigold-300 [&_a]:text-marigold-300 [&_a:hover]:text-marigold-200">
                 {bn ? <>
                   <li>কাগজটা খুলে পুরোটা পড়ুন। সব শর্ত ওতেই লেখা আছে।</li>
-                  <li>ছেপে দাম লিখুন। প্রতি পাতায় সই ও সিল দিন।</li>
+                  <li>ছেপে হাতে দাম লিখুন, বা Word (DOCX) ফাইলে দাম টাইপ করে ছাপুন। শর্ত বদলাবেন না। প্রতি পাতায় সই ও সিল দিন।</li>
                   <li>সব পাতার ছবি বা স্ক্যান WhatsApp করুন {wa} নম্বরে, বা মেল করুন {mail} ঠিকানায়।</li>
                   <li>মাঠ দেখতে চাইলে আগে ওই নম্বরে ফোন করুন।</li>
                 </> : <>
                   <li>Open the paper and read all of it. Every term is written there.</li>
-                  <li>Print it, write your prices, and sign and seal every page.</li>
+                  <li>Print it and write your prices, or type them in the Word (DOCX) file and print that. Do not change the terms. Sign and seal every page.</li>
                   <li>Send a photo or scan of all pages on WhatsApp to {wa}, or mail it to {mail}.</li>
                   <li>To see the ground, call the same number first.</li>
                 </>}
