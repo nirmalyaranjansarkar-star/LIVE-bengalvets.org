@@ -135,6 +135,25 @@ function Hero() {
   );
 }
 
+/* link to /venue-tour/: a static page in public/, opened only on a tap */
+function VenueTour() {
+  const bn = useLang().lang === 'bn';
+  return (
+    <section id="tour" className="px-5 py-10 md:py-16">
+      <motion.a {...tap} href="/venue-tour/" className="group mx-auto grid max-w-7xl grid-cols-1 items-stretch overflow-hidden rounded-[26px] bg-brick-700 text-white md:grid-cols-12">
+        <span className="block overflow-hidden md:col-span-7">
+          <img src="/img/venue-tour.webp" alt="The Reunion gate in the 3D tour of the Belgachia ground" loading="lazy" decoding="async" width={1200} height={630} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+        </span>
+        <span className="flex flex-col justify-center p-6 md:col-span-5 md:p-10">
+          <span className="font-display text-3xl font-medium leading-tight md:text-5xl">{bn ? 'আসার আগেই মাঠটা ঘুরে দেখুন' : 'Walk the ground before you come'}</span>
+          <span className="mt-4 text-white/80 md:text-lg">{bn ? 'গেট, স্টল, মঞ্চ, খাওয়ার জায়গা আর ছোটদের কোণ, সবই থ্রি-ডি ছবিতে। দিনে ও রাতে, দু-রকমই দেখা যায়। এটি পরিকল্পনার ছবি, পরে কিছু বদলাতে পারে।' : 'See the gate, stalls, stage, food court and children’s corner in 3D, by day and by night. This is the plan, so small things may change.'}</span>
+          <span className="btn-marigold mt-6 inline-flex self-start">{bn ? 'থ্রি-ডি ট্যুর শুরু করুন' : 'Start the 3D tour'} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></span>
+        </span>
+      </motion.a>
+    </section>
+  );
+}
+
 function Marquee() {
   const { lang } = useLang();
   const words = lang === 'bn'
@@ -197,7 +216,7 @@ function About() {
 
 /* ───── 02 venue ───── */
 function Venue() {
-  const { s } = useLang();
+  const { s, lang } = useLang();
   return (
     <Section id="venue" className="!pt-0">
       <Heading n="02" kicker={s.venueKicker} title={s.venueTitle} />
@@ -213,28 +232,11 @@ function Venue() {
           <div className="mt-6 flex flex-wrap gap-3">
             <motion.a {...tap} href="#reach" className="btn-marigold !py-2.5 text-sm"><Navigation size={16} /> {s.directions}</motion.a>
             <motion.a {...tap} href={site.mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost !py-2.5 text-sm text-white hover:bg-white/10">{s.openMaps} <ArrowUpRight size={15} /></motion.a>
+            <motion.a {...tap} href="/venue-tour/" className="btn-ghost !py-2.5 text-sm text-white hover:bg-white/10">{lang === 'bn' ? 'থ্রি-ডি ট্যুর' : '3D tour'} <ArrowRight size={15} /></motion.a>
           </div>
         </div>
       </motion.div>
-      <TourStrip />
     </Section>
-  );
-}
-
-/* link to /venue-tour/: a static page in public/, opened only on a tap */
-function TourStrip() {
-  const bn = useLang().lang === 'bn';
-  return (
-    <motion.a variants={item} href="/venue-tour/" className="group mt-8 grid grid-cols-1 items-stretch overflow-hidden rounded-[26px] bg-brick-700 text-white md:grid-cols-12">
-      <span className="block overflow-hidden md:col-span-7">
-        <img src="/img/venue-tour.webp" alt="The Reunion gate in the 3D tour of the Belgachia ground" loading="lazy" decoding="async" width={1200} height={630} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
-      </span>
-      <span className="flex flex-col justify-center p-6 md:col-span-5 md:p-10">
-        <span className="font-display text-3xl font-medium leading-tight md:text-4xl">{bn ? 'আসার আগেই মাঠটা ঘুরে দেখুন' : 'Walk the ground before you come'}</span>
-        <span className="mt-3 text-white/80">{bn ? 'গেট, স্টল, মঞ্চ, খাওয়ার জায়গা আর ছোটদের কোণ, সবই থ্রি-ডি-তে। দিনে ও রাতে, দু-রকমই দেখা যায়। এটি পরিকল্পনার ছবি, পরে কিছু বদলাতে পারে।' : 'See the gate, stalls, stage, food court and children’s corner in 3D, by day and by night. This is the plan, so small things may change.'}</span>
-        <span className="btn-marigold mt-6 inline-flex self-start">{bn ? 'থ্রি-ডি ট্যুর শুরু করুন' : 'Start the 3D tour'} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" /></span>
-      </span>
-    </motion.a>
   );
 }
 
@@ -618,8 +620,9 @@ export default function App() {
   return (
     <Shell overHero>
       <Hero />
-      <NoticeBoard />
+      <VenueTour />
       <ThemeVideo />
+      <NoticeBoard />
       <Marquee />
       <About />
       <CampusBand />
