@@ -5,47 +5,51 @@ export interface Person { ren: string; rbn: string; nen: string; nbn: string; ph
 /* GB meeting 24.11.2026 + OC meeting 01.12.2026 (list posted in the EC group, 03.12.2026). */
 export const CHAIRMAN: Person = { ren: 'Chairman', rbn: 'চেয়ারম্যান', nen: 'Dr. Goutam Prasad Sarkhel', nbn: 'ডাঃ গৌতম প্রসাদ সরখেল', ph: '9433381169' };
 export const CONVENOR: Person = { ren: 'Convenor', rbn: 'আহ্বায়ক', nen: 'Dr. Sukanta Roy', nbn: 'ডাঃ সুকান্ত রায়', ph: '7439430837' };
+/* Organizing Committee list of 31.12.2026 ("Organizing Committee - 54 Reunion.pdf"). It replaces the 03.12 and 13-14.12 lists. */
 export const COCHAIRS: [string, string][] = [
   ['Dr. Uday Bhanu Ganguly', 'ডাঃ উদয় ভানু গাঙ্গুলী'],
-  ['Dr. Uday Sankar Das', 'ডাঃ উদয় শঙ্কর দাস'],
+  ['Dr. Uday Shankar Das', 'ডাঃ উদয় শঙ্কর দাস'],
   ['Dr. Rupam Barua', 'ডাঃ রূপম বড়ুয়া'],
   ['Dr. Pushpendu Paja', 'ডাঃ পুষ্পেন্দু পাজা'],
-  ['Dr. Manik Pakhira', 'ডাঃ মানিক পাখিরা'],
-  ['Dr. Gopal Patra', 'ডাঃ গোপাল পাত্র'],
 ];
-/* Student members. 13.12.2026 NRS added 11 (in his order); Koyel Paul and Ankita Sarkar stay from the 03.12 list. */
+export const MEMBERS: [string, string][] = [
+  ['Dr. Prabhakar Biswas', 'ডাঃ প্রভাকর বিশ্বাস'],
+  ['Dr. Kunal Batabyal', 'ডাঃ কুণাল বটব্যাল'],
+  ['Dr. Gopal Patra', 'ডাঃ গোপাল পাত্র'],
+  ['Dr. Sumon Barui', 'ডাঃ সুমন বারুই'],
+  ['Dr. Dhanyesh Mondal', 'ডাঃ ধন্যেশ মণ্ডল'],
+  ['Dr. Pallab Mondal', 'ডাঃ পল্লব মণ্ডল'],
+  ['Dr. Chinmoy Mistry', 'ডাঃ চিন্ময় মিস্ত্রী'],
+  ['Dr. Prantik Roy', 'ডাঃ প্রান্তিক রায়'],
+  ['Dr. Sabuj Roy', 'ডাঃ সবুজ রায়'],
+  ['Dr. Subhendu Saha', 'ডাঃ শুভেন্দু সাহা'],
+  ['Dr. Neha Biswas', 'ডাঃ নেহা বিশ্বাস'],
+  ['Dr. Prosen Biswas', 'ডাঃ প্রসেন বিশ্বাস'],
+  ['Dr. Tamal Bar', 'ডাঃ তমাল বর'],
+  ['Dr. Jotirmoy Mondal', 'ডাঃ জ্যোতির্ময় মণ্ডল'],
+  ['Dr. Papiya Shingha Barman', 'ডাঃ পাপিয়া সিংহ বর্মন'],
+  ['Dr. Aparna Banerjee', 'ডাঃ অপর্ণা ব্যানার্জী'],
+  ['Dr. Madhurima Sarkar', 'ডাঃ মধুরিমা সরকার'],
+];
 export const STUDENTS: [string, string][] = [
-  ['Dibyendu Biswas', 'দিব্যেন্দু বিশ্বাস'],
-  ['Debjit Mondal', 'দেবজিৎ মণ্ডল'],
-  ['Soumyaranjan', 'সৌম্যরঞ্জন'],
-  ['Amritangshu Bhanja', 'অমৃতাংশু ভঞ্জ'],
-  ['Koushik Patra', 'কৌশিক পাত্র'],
-  ['Rupam Dutta', 'রূপম দত্ত'],
-  ['Mou Saha', 'মৌ সাহা'],
+  ['Tridib Ranjan Roy', 'ত্রিদিব রঞ্জন রায়'],
   ['Swajita Bhunia', 'স্বজিতা ভুঁইয়া'],
+  ['Sukanta Mondal', 'সুকান্ত মণ্ডল'],
+  ['Nayan Mondal', 'নয়ন মণ্ডল'],
+  ['Amitangshu Bhanja', 'অমিতাংশু ভঞ্জ'],
+  ['Ayush Gupta', 'আয়ুষ গুপ্ত'],
+  ['Soumyaranjan Mishra', 'সৌম্যরঞ্জন মিশ্র'],
+  ['Rupam Dutta', 'রূপম দত্ত'],
   ['Arunima Mondal', 'অরুণিমা মণ্ডল'],
-  ['Rupsa Mondal', 'রূপসা মণ্ডল'],
-  ['Pracheta Sarkar', 'প্রচেতা সরকার'],
-  ['Koyel Paul', 'কোয়েল পাল'],
-  ['Ankita Sarkar', 'অঙ্কিতা সরকার'],
-  /* 14.12.2026: 6 more from Dr. Sukanta Roy (via NRS). */
-  ['Animesh Mahata', 'অনিমেষ মাহাতো'],
-  ['Sourav Sarkar', 'সৌরভ সরকার'],
-  ['Basudev Debnath', 'বাসুদেব দেবনাথ'],
-  ['Arpan Chatterjee', 'অর্পণ চট্টোপাধ্যায়'],
-  ['Devkumar Roy', 'দেবকুমার রায়'],
-  ['Rahul Mondal', 'রাহুল মণ্ডল'],
-  /* 14.12.2026 3:22 PM: "New working members" list (via NRS). Repeats (Ankita, Koyel, Mou, Rupsa, Rupam, Rahul) not added again. */
   ['Atmaja Sarkar', 'আত্মজা সরকার'],
   ['Kushal Sarkar', 'কুশল সরকার'],
-  ['Ayush Gupta', 'আয়ুষ গুপ্ত'],
   ['Joydeep Raha', 'জয়দীপ রাহা'],
   ['Akash Ghorai', 'আকাশ ঘোড়ুই'],
-  ['Ayan Rana', 'অয়ন রাণা'],
-  ['Subha Biswas', 'শুভ বিশ্বাস'],
+  ['Akash Dey', 'আকাশ দে'],
   ['Akash Majumdar', 'আকাশ মজুমদার'],
-  ['Parthib Biswas', 'পার্থিব বিশ্বাস'],
   ['Akash Sau', 'আকাশ সাউ'],
+  ['Subha Biswas', 'শুভ বিশ্বাস'],
+  ['Parthib Biswas', 'পার্থিব বিশ্বাস'],
   ['Puskar Mandal', 'পুষ্কর মণ্ডল'],
   ['Arit Chowdhury', 'অরিত চৌধুরী'],
   ['Sourav Barik', 'সৌরভ বারিক'],
@@ -53,7 +57,6 @@ export const STUDENTS: [string, string][] = [
   ['Argha Roy', 'অর্ঘ্য রায়'],
   ['Ujjal Goshal', 'উজ্জ্বল ঘোষাল'],
   ['Sougata Patra', 'সৌগত পাত্র'],
-  ['Akash Dey', 'আকাশ দে'],
 ];
 /* Works hand in hand with the IT Sub-committee (online registration, ID cards, this website). */
 export const IT: Person[] = [

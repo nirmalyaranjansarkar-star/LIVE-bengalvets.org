@@ -68,27 +68,117 @@ export const addOnFees = [
   { label: 'Driver', bn: 'ড্রাইভার', amount: 300 },
 ];
 
-export const officeBearers = [
-  { role: 'President', bn: 'সভাপতি', names: ['Dr. Manoranjan Roy'] },
-  { role: 'Organizing Secretary', bn: 'সাংগঠনিক সম্পাদক', names: ['Dr. Pradip Pati'] },
-  { role: 'Office Secretary', bn: 'দপ্তর সম্পাদক', names: ['Dr. Sourav Chandra'], note: '9433330888' },
-  { role: 'Treasurer', bn: 'কোষাধ্যক্ষ', names: ['Dr. Tapas Gupta'] },
-  { role: 'Executive Members', bn: 'কার্যনির্বাহী সদস্য', names: ['Dr. Ashutosh Kr. Biswas', 'Dr. Gurucharan Datta', 'Dr. Prasanta Kumar Bera'] },
+// Organizing Committee as in the list of 31.12.2026 ("Organizing Committee - 54 Reunion.pdf").
+// span: lead = big dark card, wide = half row, small = quarter row, list = half row with names in two columns.
+export const officeBearers: { role: string; bn: string; names: string[]; span: 'lead' | 'wide' | 'small' | 'list'; note?: string }[] = [
+  { role: 'President', bn: 'সভাপতি', span: 'lead', names: ['Dr. Manoranjan Roy'] },
+  { role: 'Organizing Secretary', bn: 'সাংগঠনিক সম্পাদক', span: 'wide', names: ['Dr. Pradip Pati'] },
+  { role: 'Treasurer', bn: 'কোষাধ্যক্ষ', span: 'small', names: ['Dr. Tapas Gupta'] },
+  { role: 'Office Secretary', bn: 'দপ্তর সম্পাদক', span: 'small', names: ['Dr. Sourav Chandra'], note: '9433330888' },
+  { role: 'Vice-Presidents', bn: 'সহ-সভাপতি', span: 'list', names: ['Dr. Kalyan Chakraborty', 'Dr. Dipankar Chatterjee', 'Dr. Tarun Saha Roy', 'Dr. Jyotirmoy Chanda', 'Dr. Shantidev Bishayi'] },
+  { role: 'Joint Secretaries', bn: 'যুগ্ম সম্পাদক', span: 'list', names: ['Dr. Santanu Chowdhury', 'Dr. Angshuman Rakshit', 'Dr. Nilratan Koley', 'Dr. Partha Sarathi Nag', 'Dr. Satyajit Roy'] },
 ];
 
-export const subCommittees = [
-  { name: 'Reception & Registration', bn: 'অভ্যর্থনা ও রেজিস্ট্রেশন', chairman: 'Dr. Goutam Prasad Sarkhel', convenor: 'Dr. Sukanta Roy' },
-  { name: 'Management', bn: 'ব্যবস্থাপনা', chairman: 'Dr. Prasant Bhagat', convenor: 'Dr. Raj Kumar Banerjee' },
-  { name: 'Refreshment', bn: 'জলযোগ', chairman: 'Dr. Kartick Chandra Roy', convenor: 'Dr. Sribas Biswas' },
-  { name: 'Scientific', bn: 'বিজ্ঞান', chairman: 'Dr. Tapan Kr. Mandal', convenor: 'Dr. Srinibas Das' },
-  { name: 'Souvenir', bn: 'স্মরণিকা', chairman: 'Dr. Guruprasad Mondal', convenor: 'Dr. Sumit Kr. Jana' },
-  { name: 'Finance', bn: 'অর্থ', chairman: 'Dr. Prabir Pradhan', convenor: 'Dr. Chandi Charan Samanta' },
-  { name: 'Cultural', bn: 'সাংস্কৃতিক', chairman: 'Dr. (Mrs.) Swapna Rooj', convenor: 'Dr. Sanjoy Dutta' },
-  { name: 'Publicity', bn: 'প্রচার', chairman: 'Dr. Sritanu Maity', convenor: 'Dr. Nilratan Mondal' },
-  { name: 'Sports', bn: 'ক্রীড়া', chairman: 'Dr. Amal Chattoraj', convenor: 'Dr. Soumitra Pandit' },
-  { name: 'Present & Past Meet', bn: 'বর্তমান ও প্রাক্তন মিলন', chairman: 'Dr. Gouri Shankar Hatui', convenor: 'Dr. Indranil Bera' },
-  { name: 'Pandal & Decoration', bn: 'প্যান্ডেল ও সজ্জা', chairman: 'Dr. Sandip Chowdhury', convenor: 'Dr. Sankar Dutta' },
-  { name: 'Lady Vet Welfare', bn: 'মহিলা পশুচিকিৎসক কল্যাণ', chairman: 'Dr. Chandana Bhattacharya', convenor: 'Dr. Soma Das Saha' },
+// convenorLabel 'joint' = Joint Convenors. Members in the order of the list.
+export const subCommittees: { name: string; bn: string; chairman: string[]; cochairs: string[]; convenor: string[]; convenorLabel?: 'joint'; members: string[] }[] = [
+  {
+    name: 'Reception', bn: 'অভ্যর্থনা',
+    chairman: ['Dr. Goutam Prasad Sarkhel'],
+    cochairs: ['Dr. Uday Bhanu Ganguly', 'Dr. Uday Shankar Das', 'Dr. Rupam Barua', 'Dr. Pushpendu Paja'],
+    convenor: ['Dr. Sukanta Roy'],
+    members: ['Dr. Prabhakar Biswas', 'Dr. Kunal Batabyal', 'Dr. Gopal Patra', 'Dr. Sumon Barui', 'Dr. Dhanyesh Mondal', 'Dr. Pallab Mondal', 'Dr. Chinmoy Mistry', 'Dr. Prantik Roy', 'Dr. Sabuj Roy', 'Dr. Subhendu Saha', 'Dr. Neha Biswas', 'Dr. Prosen Biswas', 'Dr. Tamal Bar', 'Dr. Jotirmoy Mondal', 'Dr. Papiya Shingha Barman', 'Dr. Aparna Banerjee', 'Dr. Madhurima Sarkar', 'Tridib Ranjan Roy', 'Swajita Bhunia', 'Sukanta Mondal', 'Nayan Mondal', 'Amitangshu Bhanja', 'Ayush Gupta', 'Soumyaranjan Mishra', 'Rupam Dutta', 'Arunima Mondal', 'Atmaja Sarkar', 'Kushal Sarkar', 'Joydeep Raha', 'Akash Ghorai', 'Akash Dey', 'Akash Majumdar', 'Akash Sau', 'Subha Biswas', 'Parthib Biswas', 'Puskar Mandal', 'Arit Chowdhury', 'Sourav Barik', 'Joy Biswas', 'Argha Roy', 'Ujjal Goshal', 'Sougata Patra'],
+  },
+  {
+    name: 'Management', bn: 'ব্যবস্থাপনা',
+    chairman: ['Dr. Prasant Bhagat'],
+    cochairs: ['Dr. Arnab Das'],
+    convenor: ['Dr. Raj Kumar Banerjee'],
+    members: ['Dr. Partha Biswas', 'Dr. Dipak Kumar Mondal', 'Dr. Surajit Das', 'Dr. Aparna Banerjee', 'Dr. Parameswari Mondal', 'Dr. Ritesh Biswas', 'Dr. Subhamoy Ghosh', 'Parimal Biswas', 'Subhamay Mahata', 'Rupam Bala', 'Dibyendu Biswas', 'Abhinaba Singh'],
+  },
+  {
+    name: 'Pandal & Decoration', bn: 'প্যান্ডেল ও সজ্জা',
+    chairman: ['Dr. Sandip Chowdhury'],
+    cochairs: ['Dr. Santanu Bera'],
+    convenor: ['Dr. Sankar Dutta'],
+    members: ['Dr. Nabadwip Kr. Sarkar', 'Dr. Jyotirmoy Adhikari', 'Dr. Mousam Das', 'Dr. Shantanu Dutta', 'Dr. Parimal Biswas', 'Dr. Piu Paul', 'Dr. Susmita Paul', 'Dr. Chandana Sarkar', 'Dr. Prasanjit Yadav', 'Dr. Suvendu Saha', 'Sudip Bera', 'Rahul Mondal'],
+  },
+  {
+    name: 'Refreshment', bn: 'জলযোগ',
+    chairman: ['Dr. Kartick Chandra Roy'],
+    cochairs: ['Dr. Liton Biswas', 'Dr. Surya Sankar Jana'],
+    convenor: ['Dr. Sribas Biswas'],
+    members: ['Dr. Debharga Mandal', 'Dr. Santanu Dutta', 'Dr. Abadhut Dey', 'Dr. Nitish Modak', 'Dr. Satinath Mandal', 'Dr. Mrinmoy Saha', 'Dr. Shivam Biswas', 'Dr. Soumyadip Mallik', 'Dr. Swapnendu Mondal', 'Dr. Krishnendu Mondal', 'Dr. Topobrata Saha', 'Dr. Bireshwar Purkait', 'Dr. Kaushik Saha', 'Dr. Alokesh Sarkar', 'Debjit Mondal', 'Dibyendu Biswas', 'Koushik Patra', 'Sourav Sarkar'],
+  },
+  {
+    name: 'Accommodation & Transportation', bn: 'থাকা ও যাতায়াত',
+    chairman: ['Dr. Kaushik Saha'],
+    cochairs: ['Dr. Anirban Dutta', 'Dr. Jayanta Biswas'],
+    convenor: ['Dr. Pulak Banerjee'],
+    members: ['Dr. Debharga Mandal', 'Dr. Santanu Dutta', 'Dr. Abadhut Dey', 'Dr. Nitish Modak', 'Dr. Satinath Mandal', 'Dr. Mrinmoy Saha'],
+  },
+  {
+    name: 'Scientific', bn: 'বিজ্ঞান',
+    chairman: ['Dr. Tapan Kr. Mondal'],
+    cochairs: ['Dr. Samit Kr. Nandy', 'Dr. Siddhartha Narayan Joardar'],
+    convenor: ['Dr. Srinibas Das'],
+    members: ['Dr. Shivaji Bhattacharya', 'Dr. Promode Ranjan Nandy', 'Dr. Indrajit Kar', 'Dr. Ayan Mukherjee', 'Dr. Sumit Chowdhury', 'Dr. Dipak Dey', 'Dr. Saradindu Sil', 'Dr. Debraj Nandy', 'Dr. Tapas Sarkar', 'Dr. Abhra Kanti Roy', 'Dr. Mrityunjoy Mondal', 'Dr. Proloy Mondal', 'Dr. Souvik Mondal', 'Tuhin Subhra Das', 'Sumon Pal', 'Tamal Bar', 'Raktim Satpathi', 'Subhajit Halder', 'Aishashree Giri'],
+  },
+  {
+    name: 'Souvenir', bn: 'স্মরণিকা',
+    chairman: ['Dr. Guru Prasad Mondal'],
+    cochairs: ['Dr. Sukanta Biswas', 'Dr. Mrityunjoy Mondal'],
+    convenor: ['Dr. Sumit Kr. Jana'],
+    members: ['Dr. Sudipta Das', 'Dr. Atanu Saha', 'Dr. Prabir Karmakar', 'Dr. Atin Biswas', 'Dr. Amar Kumar Pal', 'Dr. Soumya Samanta', 'Dr. Boora Karthikeya', 'Dr. Mujtaba Purkait', 'Dr. Sayan Modak', 'Dr. Debjit Bera', 'Anindya Biswas', 'Basudeb Debnath'],
+  },
+  {
+    name: 'Finance', bn: 'অর্থ',
+    chairman: ['Dr. Prabir Chandra Pradhan'],
+    cochairs: ['Dr. Banibrata Maity', 'Dr. Uddhab Sarkar', 'Dr. Avijit Dutta', 'Dr. Bapon Arosh'],
+    convenor: ['Dr. Chandi Charan Samanta', 'Dr. Amit Sarkar'], convenorLabel: 'joint',
+    members: ['Dr. Manik Pakhira', 'Dr. Mihir Bhadra', 'Dr. Manas Kundu', 'Dr. Mrinal Kanti Dey', 'Dr. Debasish Saha', 'Dr. Sanjoy Goswami', 'Dr. Arnab Paul', 'Dr. Sourav Mondal', 'Dr. Priyanka Biswas', 'Dr. Chandan Saha', 'Soumyajit Chatterjee'],
+  },
+  {
+    name: 'Cultural', bn: 'সাংস্কৃতিক',
+    chairman: ['Dr. (Mrs.) Swapna Rooj'],
+    cochairs: ['Dr. Suvendu Biswas', 'Dr. Sanjoy Dutta'],
+    convenor: ['Dr. Molina Sarkar'],
+    members: ['Dr. Monoroma Saha', 'Dr. Sudip Sahoo', 'Dr. Chowdhury Sahanawaz Alam', 'Dr. Rahuldeb Mukherjee', 'Dr. Sanjoy Shil', 'Akriti Sharma', 'Tamal Bar', 'Dipankar Mondal', 'Subhajit Saha', 'Arpan Chatterjee', 'Deblina Sarkar', 'Bratideepa Sarkar', 'Ayan Rana', 'Pracheta Sarkar'],
+  },
+  {
+    name: 'Publicity', bn: 'প্রচার',
+    chairman: ['Dr. Sritanu Maity'],
+    cochairs: [],
+    convenor: ['Dr. Nilratan Mondal'],
+    members: ['Sagar Das', 'Debkumar Roy', 'Sagnik Mondal'],
+  },
+  {
+    name: 'Sports', bn: 'ক্রীড়া',
+    chairman: ['Dr. Amal Chattaraj'],
+    cochairs: ['Dr. Sitangsu Karan', 'Dr. Subrata Bhattacharya', 'Dr. Subir Bhattacherjee', 'Dr. Sanjay Saha', 'Dr. Haradhan Bardhan', 'Dr. Shyamal Manna', 'Dr. Tuhin Adhikary', 'Dr. Annapurna Singha', 'Dr. Utpal Das'],
+    convenor: ['Dr. Soumitra Pandit'],
+    members: ['Dr. Biswa Saha', 'Dr. Rabin Karmakar', 'Dr. Rudradeb Mukherjee', 'Dr. Suvankar Mondal', 'Dr. Pradip Sarker', 'Dr. Bikash Putatunda', 'Dr. Bijon Mondal', 'Dr. Ashis Jana', 'Dr. Madan Mohan Mohari', 'Dr. Chanchal De', 'Souvik Sarkar', 'Animesh Mahato', 'Asema Khatun', 'Nongkit Lepcha'],
+  },
+  {
+    name: "Past & Present Students' Meet", bn: 'প্রাক্তন ও বর্তমান ছাত্রছাত্রী মিলন',
+    chairman: ['Dr. Gouri Shankar Hatui'],
+    cochairs: [],
+    convenor: ['Dr. Indranil Bera'],
+    members: ['Dr. Subhasis Neogy', 'Dr. Samir Patra', 'Dr. Chayan Bhattacharya', 'Dr. Malay Mitra', 'Dr. Keshab Chattopadhyay', 'Dr. Utpal Singha', 'Dr. Manoj Sarkar', 'Sanjay Shil', 'Sudip Bera', 'Ayan Dutta'],
+  },
+  {
+    name: 'Lady Vet Welfare', bn: 'মহিলা পশুচিকিৎসক কল্যাণ',
+    chairman: ['Dr. Chandana Bhattacharya'],
+    cochairs: ['Dr. Aparna Ganguly', 'Dr. Ratna Das', 'Dr. Reba Gupta'],
+    convenor: ['Dr. Soma Das Saha'],
+    members: ['Dr. Aditi Patra', 'Dr. Mohuya Dey', 'Dr. Moumita Biswas', 'Dr. Jomawati Jaiswal', 'Dr. Mandira Choudhury', 'Dr. Munmun Mandal', 'Dr. Nabanita Dutta Datta', 'Dr. Tista Mondal Mondal', 'Debosmita Biswas', 'Pritha Maitra', 'Soumyanrtra Basak', 'Mou Saha', 'Rupsa Mondal', 'Koyel Paul', 'Ankita Sarkar'],
+  },
+  {
+    name: 'Information Technology', bn: 'তথ্যপ্রযুক্তি',
+    chairman: ['Dr. Debiprasad Nandi'],
+    cochairs: [],
+    convenor: ['Dr. Nirmalya Ranjan Sarkar'],
+    members: [],
+  },
 ];
 
 // Leave empty until the schedule is fixed. Each item: { time: '08:00 AM', title: 'Registration of delegates' }
