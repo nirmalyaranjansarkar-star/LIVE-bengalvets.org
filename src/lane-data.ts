@@ -38,6 +38,20 @@ export const chapters: Chapter[] = [
     ],
   },
   {
+    id: 'campus', mark: 'Campus', markBn: 'ক্যাম্পাস', en: 'Student days', bn: 'ছাত্রজীবনের দিন',
+    photos: [
+      { slug: 'campus-old-hostel', w: 1200, h: 773, en: 'A whole batch in front of the hostel, in student days', bn: 'ছাত্রজীবনে হস্টেলের সামনে গোটা ব্যাচ' },
+    ],
+  },
+  {
+    id: '1995', mark: '1995', markBn: '১৯৯৫', en: 'Last exam, 1995 pass-out batch', bn: 'শেষ পরীক্ষা, ১৯৯৫ পাস-আউট ব্যাচ',
+    photos: [
+      { slug: 'b95-anatomy', w: 1038, h: 606, en: '1995 pass-out batch in front of the Department of Anatomy', bn: '১৯৯৫ পাস-আউট ব্যাচ, অ্যানাটমি বিভাগের সামনে', creditEn: 'Shared by Dr. Siddhartha Saha', creditBn: 'পাঠিয়েছেন ডক্টর সিদ্ধার্থ সাহা' },
+      { slug: 'b95-last-exam', w: 1200, h: 774, en: 'Out of the last exam (Extension), free at last', bn: 'শেষ পরীক্ষা (এক্সটেনশন) দিয়ে বেরিয়ে, অবশেষে মুক্তি', creditEn: 'Shared by Dr. Siddhartha Saha', creditBn: 'পাঠিয়েছেন ডক্টর সিদ্ধার্থ সাহা' },
+      { slug: 'b95-rooftop', w: 1120, h: 872, en: 'Arms up on the rooftop', bn: 'ছাদের ওপর দু-হাত তুলে', creditEn: 'Shared by Dr. Siddhartha Saha', creditBn: 'পাঠিয়েছেন ডক্টর সিদ্ধার্থ সাহা' },
+    ],
+  },
+  {
     id: '2006', mark: '2006', markBn: '২০০৬', en: 'A batch of our own time', bn: 'কাছের সময়ের ব্যাচ',
     photos: [
       { slug: '2006-batch', w: 1200, h: 706, en: '2006 batch on the campus lawn', bn: '২০০৬ ব্যাচ, ক্যাম্পাসের লনে', creditEn: 'Photo: Dr. Rakesh Mandal', creditBn: 'ছবি: ডক্টর রাকেশ মণ্ডল' },
@@ -95,6 +109,19 @@ export const chapters: Chapter[] = [
     ],
   },
   {
+    id: 'vet96', mark: 'Vet-96', markBn: 'ভেট-৯৬', en: 'Vet-96: 35 years of friendship', bn: 'ভেট-৯৬: বন্ধুত্বের ৩৫ বছর',
+    photos: [
+      { slug: 'vet96-student-days', w: 1080, h: 683, en: 'Vet-96 batch (1991-96) in student days', bn: 'ভেট-৯৬ ব্যাচ (১৯৯১-৯৬), ছাত্রজীবনে' },
+      { slug: 'vet96-banner', w: 1200, h: 751, en: 'Vet-96 Reunion: 35 years of friendship and memories (1991-2026)', bn: 'ভেট-৯৬ রিইউনিয়ন: বন্ধুত্ব আর স্মৃতির ৩৫ বছর (১৯৯১-২০২৬)' },
+      { slug: 'vet96-kailash', w: 1200, h: 782, en: 'Back on campus in maroon and white, in front of Kailash', bn: 'মেরুন-সাদায় আবার ক্যাম্পাসে, কৈলাসের সামনে' },
+      { slug: 'vet96-gate', w: 1200, h: 712, en: 'At the university gate', bn: 'বিশ্ববিদ্যালয়ের গেটে' },
+      { slug: 'vet96-path', w: 1200, h: 800, en: 'Along the old campus path', bn: 'ক্যাম্পাসের চেনা পথ ধরে' },
+      { slug: 'vet96-apc-roy', w: 1200, h: 800, en: 'At A.P.C. Roy Hostel, Mohanpur', bn: 'মোহনপুরে এ.পি.সি. রায় হস্টেলের সামনে' },
+      { slug: 'vet96-sn-bose', w: 1200, h: 800, en: 'At Sir S. N. Bose Hall, Mohanpur', bn: 'মোহনপুরে স্যার এস. এন. বোস হলের সামনে' },
+      { slug: 'vet96-wide', w: 1200, h: 518, en: 'The whole Vet-96 family together', bn: 'ভেট-৯৬ পরিবার, সবাই একসঙ্গে' },
+    ],
+  },
+  {
     id: '1998', mark: 'Batch ’98', markBn: 'ব্যাচ ’৯৮', en: 'Batch ’98, reunion after reunion', bn: 'ব্যাচ ’৯৮, বারবার রিইউনিয়ন',
     photos: [
       { slug: 'b98-hostel', w: 478, h: 568, en: '1998 batch in student days', bn: '১৯৯৮ ব্যাচ, ছাত্রজীবনের দিনগুলো', creditEn: 'Shared by Dr. Debi Prasad Nandi', creditBn: 'পাঠিয়েছেন ডক্টর দেবীপ্রসাদ নন্দী' },
@@ -122,6 +149,14 @@ export const chapters: Chapter[] = [
       { slug: 'b98-steps', w: 1200, h: 675, en: 'On the steps, catching up', bn: 'সিঁড়িতে বসে খোঁজখবর', creditEn: 'Shared by Dr. Debi Prasad Nandi', creditBn: 'পাঠিয়েছেন ডক্টর দেবীপ্রসাদ নন্দী' },
       { slug: 'b98-kurta-resort', w: 1200, h: 836, en: 'All in white kurtas', bn: 'সবাই সাদা পাঞ্জাবিতে', creditEn: 'Shared by Dr. Debi Prasad Nandi', creditBn: 'পাঠিয়েছেন ডক্টর দেবীপ্রসাদ নন্দী' },
       { slug: 'b98-kurta-row', w: 1160, h: 522, en: '1998 batch, standing tall', bn: '১৯৯৮ ব্যাচ, পাশাপাশি দাঁড়িয়ে', creditEn: 'Shared by Dr. Debi Prasad Nandi', creditBn: 'পাঠিয়েছেন ডক্টর দেবীপ্রসাদ নন্দী' },
+    ],
+  },
+  {
+    id: '2001', mark: 'Batch ’01', markBn: 'ব্যাচ ’০১', en: 'Batch 1996-2001', bn: 'ব্যাচ ১৯৯৬-২০০১',
+    photos: [
+      { slug: 'b2001-students', w: 678, h: 450, en: '1996-2001 batch in student days', bn: '১৯৯৬-২০০১ ব্যাচ, ছাত্রজীবনে', creditEn: 'Shared by Dr. Sanjib Kumar Das', creditBn: 'পাঠিয়েছেন ডক্টর সঞ্জীব কুমার দাস' },
+      { slug: 'b2001-trip', w: 720, h: 499, en: '1996-2001 batch on a trip, all in matching shirts', bn: '১৯৯৬-২০০১ ব্যাচ, একই রকম জামায় বেড়াতে', creditEn: 'Shared by Dr. Sanjib Kumar Das', creditBn: 'পাঠিয়েছেন ডক্টর সঞ্জীব কুমার দাস' },
+      { slug: 'b2001-friends', w: 1200, h: 538, en: '1996-2001 batch, friends together again', bn: '১৯৯৬-২০০১ ব্যাচ, বন্ধুরা আবার একসঙ্গে', creditEn: 'Shared by Dr. Sanjib Kumar Das', creditBn: 'পাঠিয়েছেন ডক্টর সঞ্জীব কুমার দাস' },
     ],
   },
   {
