@@ -364,38 +364,73 @@ function Fees() {
 /* ───── 05 committee ───── */
 const initials = (n: string) => n.replace(/^Dr\.\s*(\(Mrs\.\)\s*)?/, '').split(/\s+/).filter((w) => !w.endsWith('.')).map((w) => w[0]).slice(0, 2).join('');
 
+const SPAN = { lead: 'md:col-span-6 md:row-span-2 bg-kohl-900 text-sand-50 border-kohl-800', wide: 'md:col-span-6', small: 'md:col-span-3', list: 'md:col-span-6' } as const;
+
+function SubCommittee({ c, i }: { c: (typeof subCommittees)[number]; i: number }) {
+  const { s, lang } = useLang();
+  const [open, setOpen] = useState(false);
+  const id = `sc-${i}`;
+  const line = (label: string, names: string[]) => names.length > 0 && (
+    <div className="mt-3"><p className="text-sm text-ink-mute">{label}</p><p className="text-ink">{names.join(', ')}</p></div>
+  );
+  return (
+    <motion.div variants={item} className="flex flex-col bg-sand-50 p-6 transition-colors hover:bg-sand-100">
+      <p className="flex items-baseline gap-3"><span className="font-display text-sm italic text-brick-500/70">{bnDigits(String(i + 1).padStart(2, '0'), lang)}</span><span className="font-display text-xl font-medium">{lang === 'bn' ? c.bn : c.name}</span></p>
+      {line(s.chairman, c.chairman)}
+      {line(c.cochairs.length > 1 ? s.coChairs : s.coChair, c.cochairs)}
+      {line(c.convenorLabel === 'joint' ? s.jointConvenors : s.convenor, c.convenor)}
+      {c.members.length > 0 && (
+        <div className="mt-auto pt-4">
+          <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 px-3 py-1.5 text-sm font-semibold text-brick-600 transition-colors hover:border-brick-500/50 hover:bg-brick-500/5 active:scale-[.98]">
+            {open ? s.hideMembers : s.showMembers} <span className="font-normal text-ink-mute">({bnDigits(String(c.members.length), lang)})</span>
+            <ArrowRight size={14} className={`transition-transform duration-200 ${open ? 'rotate-90' : ''}`} />
+          </button>
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.ul id={id} key="m" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }}
+                className="overflow-hidden text-sm leading-relaxed text-ink-soft">
+                <li className="sr-only">{s.members}</li>
+                {c.members.map((m, k) => <li key={m + k} className="mt-1.5 first-of-type:mt-3">{m}</li>)}
+              </motion.ul>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 function Committee() {
   const { s, lang } = useLang();
   return (
     <Section id="committee">
-      <Heading n="05" kicker={s.commKicker} title={s.commTitle} />
+      <Heading n="05" kicker={s.commKicker} title={s.commTitle} aside={s.commAsOf} />
       <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-        {officeBearers.map((o, i) => (
-          <motion.div key={o.role} variants={item}
-            className={`card p-7 ${i === 0 ? 'md:col-span-6 md:row-span-2 bg-kohl-900 text-sand-50 border-kohl-800' : i === 4 ? 'md:col-span-6' : 'md:col-span-3'}`}>
-            <p className={`kicker ${i === 0 ? '!text-marigold-300' : ''}`}>{lang === 'bn' ? o.bn : o.role}</p>
-            <ul className={`mt-4 ${i === 4 ? 'grid gap-3 sm:grid-cols-3' : 'space-y-3'}`}>
-              {o.names.map((n) => (
-                <li key={n} className="flex items-center gap-3">
-                  <span className={`flex shrink-0 items-center justify-center rounded-full font-display font-semibold ${i === 0 ? 'h-16 w-16 bg-marigold-400 text-2xl text-kohl-900' : 'h-10 w-10 bg-brick-500/10 text-sm text-brick-600'}`}>{initials(n)}</span>
-                  <span className={`font-display ${i === 0 ? 'text-3xl' : 'text-lg'} font-medium leading-tight`}>{n}</span>
-                </li>
-              ))}
-            </ul>
-            {o.note && <a href={`tel:+91${o.note}`} className="mt-3 inline-block text-sm text-ink-mute hover:text-brick-500">+91 {o.note}</a>}
-            {i === 0 && <p className="mt-8 text-sand-200/70">{site.institutions}</p>}
-          </motion.div>
-        ))}
+        {officeBearers.map((o) => {
+          const lead = o.span === 'lead';
+          const list = o.span === 'list';
+          return (
+            <motion.div key={o.role} variants={item} className={`card p-7 ${SPAN[o.span]}`}>
+              <p className={`kicker ${lead ? '!text-marigold-300' : ''}`}>{lang === 'bn' ? o.bn : o.role}</p>
+              <ul className={`mt-4 ${list ? 'grid gap-3 sm:grid-cols-2' : 'space-y-3'}`}>
+                {o.names.map((n) => (
+                  <li key={n} className="flex items-center gap-3">
+                    <span className={`flex shrink-0 items-center justify-center rounded-full font-display font-semibold ${lead ? 'h-16 w-16 bg-marigold-400 text-2xl text-kohl-900' : 'h-10 w-10 bg-brick-500/10 text-sm text-brick-600'}`}>{initials(n)}</span>
+                    <span className={`font-display ${lead ? 'text-3xl' : 'text-lg'} font-medium leading-tight`}>{n}</span>
+                  </li>
+                ))}
+              </ul>
+              {o.note && <a href={`tel:+91${o.note}`} className="mt-3 inline-block text-sm text-ink-mute hover:text-brick-500">+91 {o.note}</a>}
+              {lead && <p className="mt-8 text-sand-200/70">{site.institutions}</p>}
+            </motion.div>
+          );
+        })}
       </div>
       <motion.h3 variants={item} className="mt-20 font-display text-3xl font-medium">{s.subComm}</motion.h3>
       <div className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-[24px] border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:grid-cols-3">
-        {subCommittees.map((c, i) => (
-          <motion.div key={c.name} variants={item} className="bg-sand-50 p-6 transition-colors hover:bg-sand-100">
-            <p className="flex items-baseline gap-3"><span className="font-display text-sm italic text-brick-500/70">{bnDigits(String(i + 1).padStart(2, '0'), lang)}</span><span className="font-display text-xl font-medium">{lang === 'bn' ? c.bn : c.name}</span></p>
-            <p className="mt-3 text-sm text-ink-mute">{s.chairman}</p><p className="text-ink">{c.chairman}</p>
-            <p className="mt-2 text-sm text-ink-mute">{s.convenor}</p><p className="text-ink">{c.convenor}</p>
-          </motion.div>
-        ))}
+        {subCommittees.map((c, i) => <SubCommittee key={c.name} c={c} i={i} />)}
+        {Array.from({ length: (3 - (subCommittees.length % 3)) % 3 }, (_, k) => <div key={`f${k}`} aria-hidden="true" className="hidden bg-sand-50 lg:block" />)}
       </div>
     </Section>
   );

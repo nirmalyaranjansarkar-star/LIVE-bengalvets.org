@@ -1,4 +1,4 @@
-import { CHAIRMAN, COCHAIRS, CONVENOR, COUNT, CREW, IT, STUDENTS } from './reception-data';
+import { CHAIRMAN, COCHAIRS, CONVENOR, COUNT, CREW, IT, MEMBERS, STUDENTS } from './reception-data';
 import type { Person } from './reception-data';
 import { addOnFees, fees } from './content';
 
@@ -138,10 +138,12 @@ function render(root: HTMLElement, first: boolean) {
   <section id="members" class="sec c-2">
     <p class="num">${bd('02')}</p>
     <h2>${L('Members of the sub-committee', 'উপ-সমিতির সদস্য')}</h2>
-    <p class="sub">${L('Chosen at the General Body meeting (24.11.2026) and the Organizing Committee meeting (01.12.2026).', 'সাধারণ সভা (২৪.১১.২০২৬) ও সাংগঠনিক কমিটির সভায় (০১.১২.২০২৬) ঠিক হয়েছে।')}</p>
+    <p class="sub">${L('As in the Organizing Committee list of 31.12.2026.', '৩১.১২.২০২৬-এর সাংগঠনিক কমিটির তালিকা অনুযায়ী।')}</p>
     <div class="mgrid">${lead(CHAIRMAN, true)}${lead(CONVENOR)}</div>
-    <h3 class="grp">${L('Co-Chairmen', 'কো-চেয়ারম্যান')}</h3>
+    <h3 class="grp">${L('Co-Chairpersons', 'কো-চেয়ারপার্সন')}</h3>
     <ul class="names rv">${COCHAIRS.map((p) => `<li>${nm(p)}</li>`).join('')}</ul>
+    <h3 class="grp">${L('Members', 'সদস্য')}</h3>
+    <ul class="names rv">${MEMBERS.map((p) => `<li>${nm(p)}</li>`).join('')}</ul>
     <h3 class="grp">${L('Student members', 'ছাত্রছাত্রী সদস্য')}</h3>
     <ul class="names st rv">${STUDENTS.map((p) => `<li>${nm(p)}</li>`).join('')}</ul>
     <div class="partner rv">
