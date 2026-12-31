@@ -38,6 +38,11 @@
   X-Robots-Tag: noindex, nofollow
   Cache-Control: public, max-age=600
 
+/venue-tour/*
+  ! Permissions-Policy
+  Permissions-Policy: accelerometer=(self), camera=(), geolocation=(), gyroscope=(self), magnetometer=(self), microphone=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()
+  Cache-Control: public, max-age=600
+
 /verify
   ! Permissions-Policy
   Permissions-Policy: accelerometer=(), camera=(self), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()
