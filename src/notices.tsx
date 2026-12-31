@@ -22,6 +22,7 @@ function Row({ n, lang }: { n: Notice; lang: Lang }) {
           <span className={`mr-2 font-bold ${open ? 'text-green-800' : 'text-brick-600'}`}>{open ? (bn ? 'খোলা আছে' : 'Open') : (bn ? 'সময় শেষ' : 'Closed')}</span>
           {bn ? 'শেষ সময়: ' : 'Last date: '}{lastDate(n.closes, lang)}
         </p>
+        <p className="mt-1 text-sm text-ink-soft">Ref. No.: {n.ref}</p>
       </div>
       <div className="col-start-2 mt-4 flex items-start gap-2 md:col-start-3 md:mt-1 md:flex-col md:items-stretch">
         <a href={n.file} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-brick-600 px-4 py-2.5 text-sm font-semibold text-sand-50 transition-colors hover:bg-brick-700 active:bg-brick-700">
