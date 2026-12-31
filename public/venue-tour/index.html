@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4a0b18">
+<title>Reunion Venue Virtual Tour | 54th Veterinary Reunion</title>
+<meta name="description" content="Walk through the Belgachia ground as it will look on 10 January 2027.">
+<link rel="icon" href="seal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tour.css">
+</head>
+<body>
+<canvas id="v" aria-label="3D view of the reunion ground"></canvas>
+<a id="home" href="/" aria-label="54th Veterinary Reunion, home page"><img src="seal.svg" alt=""></a>
+<button id="dn" type="button" role="switch" aria-checked="false"><span>Day</span><span>Night</span></button>
+<p id="where" aria-live="polite"></p>
+<div id="start">
+  <div class="card">
+    <img src="seal.svg" alt="54th Veterinary Reunion seal">
+    <h1>Reunion Venue Virtual Tour</h1>
+    <p class="sub">Belgachia, 10 January 2027</p>
+    <div id="bar"><i></i></div>
+    <button id="go" type="button" disabled>Loading the ground</button>
+    <p id="how"></p>
+  </div>
+</div>
+<script type="module" src="tour.js"></script>
+</body>
+</html>
