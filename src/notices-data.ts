@@ -7,7 +7,7 @@ export type Notice = {
   closes: string; // last date and time, ISO with +05:30
   title: { en: string; bn: string };
   need: { en: string; bn: string };
-  file: string;
+  file: string; // PDF; the Word copy sits beside it with the same name and .docx
   pages: number;
 };
 
