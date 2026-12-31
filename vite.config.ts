@@ -17,6 +17,7 @@ export default defineConfig({
         notfound: resolve(__dirname, '404.html'),
         register: resolve(__dirname, 'register.html'),
         sponsor: resolve(__dirname, 'sponsor.html'),
+        notices: resolve(__dirname, 'notices.html'),
         songs: resolve(__dirname, 'songs.html'),
         finance: resolve(__dirname, 'finance.html'),
         accommodation: resolve(__dirname, 'accommodation.html'),
