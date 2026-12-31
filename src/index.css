@@ -120,3 +120,19 @@ html[lang='bn'] [class*='tracking-'], html[lang='bn'] .kicker { letter-spacing: 
 .song-seek:hover::-webkit-slider-thumb { transform: scale(1.2); }
 .song-seek:focus-visible { outline: 2px solid #f7c65e; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .song-ring { animation: none; } }
+
+/* ── notice board: green baize in a wooden frame, papers move from bottom to top ── */
+.notice-frame { padding: 12px; border-radius: 6px; background: #6f4526; box-shadow: inset 0 0 0 2px #8a5a35, inset 0 0 0 11px #64401f, 0 26px 44px -26px rgba(43, 32, 25, .7); }
+.notice-baize { height: 430px; overflow: hidden; padding: 0 20px; background: #1f5a42; box-shadow: inset 0 3px 12px rgba(0, 0, 0, .5); }
+.notice-track { animation: notice-up 60s linear infinite; }
+.notice-track ul { padding-top: 0; }
+.notice-baize:hover .notice-track, .notice-baize:focus-within .notice-track { animation-play-state: paused; }
+@keyframes notice-up { to { transform: translateY(-50%); } }
+.notice-slip { box-shadow: 0 2px 4px rgba(0, 0, 0, .35); }
+.notice-pin { position: absolute; top: 7px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #c2321f; box-shadow: inset -2px -2px 3px rgba(0, 0, 0, .35), 1px 3px 3px rgba(0, 0, 0, .35); }
+@media (min-width: 768px) { .notice-baize { height: 470px; padding: 0 34px; } }
+@media (prefers-reduced-motion: reduce) {
+  .notice-track { animation: none; }
+  .notice-copy, .notice-pause { display: none; }
+  .notice-baize { overflow-y: auto; padding-top: 18px; }
+}

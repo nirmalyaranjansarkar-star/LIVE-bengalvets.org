@@ -869,7 +869,7 @@ function Register() {
           )}
         </div>
 
-        <form noValidate onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <form id="regform" noValidate onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <div className="space-y-6 lg:col-span-8">
             {/* 1. name & contact */}
             <Step id="s1" n={1} title="Your name and contact" done={stepDone('s1')}
@@ -1213,6 +1213,13 @@ function Register() {
                   </motion.div>
                 )}
               </AnimatePresence>
+              {/* 31.12.2026: a payer said the form "did not show Submit". Say plainly that nothing is sent until Submit. */}
+              <p className={`mt-6 flex items-start gap-3 rounded-2xl border-2 border-brick-500/40 bg-brick-500/5 p-4 text-[15px] leading-relaxed text-ink ${bn ? 'font-bn' : ''}`}>
+                <Send size={18} className="mt-0.5 shrink-0 text-brick-500" />
+                <span>{bn
+                  ? <><b>তোমার ফর্ম এখনও জমা হয়নি।</b> সব ভরা হলে কমলা রঙের <b>Submit</b> বোতাম চাপো। বোতামটা পাতার একদম নিচে আছে, আর ফোনের স্ক্রিনের নিচেও সবসময় দেখা যায়। Submit না চাপলে ফর্ম আমাদের কাছে আসে না।</>
+                  : <><b>Your form is not sent yet.</b> When everything is filled, press the orange <b>Submit</b> button. It is at the very bottom of this page, and on a phone it also stays at the bottom of your screen. Without Submit, the form does not reach us.</>}</span>
+              </p>
             </Step>
 
             {/* 7. memories */}
@@ -1297,7 +1304,7 @@ function Register() {
 
           {/* sticky slip */}
           <aside className="hidden lg:sticky lg:top-28 lg:col-span-4 lg:block">
-            <Slip f={f} total={total} stepDone={stepDone} />
+            <Slip f={f} total={total} stepDone={stepDone} sending={sending} bn={bn} />
           </aside>
         </form>
       </div>
@@ -1305,8 +1312,10 @@ function Register() {
       {/* phone: total bar */}
       <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-sand-50/90 px-4 py-3 backdrop-blur-md transition-transform duration-500 lg:hidden ${bar ? 'translate-y-0' : 'translate-y-full'}`} style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }} aria-hidden={!bar}>
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-          <div><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-mute">Total to pay</p><p className="font-display text-2xl leading-none">{inr(total)}</p></div>
-          <a href="#s8" className="btn-marigold !px-5 !py-3 text-sm">Finish & pay</a>
+          <div><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-mute">{bn ? 'মোট' : 'Total'}</p><p className="font-display text-2xl leading-none">{inr(total)}</p></div>
+          <button type="submit" form="regform" disabled={sending} className="btn-marigold !px-6 !py-3 text-base disabled:cursor-wait disabled:opacity-70">
+            {sending ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-kohl-900 border-t-transparent" /> {bn ? 'পাঠানো হচ্ছে…' : 'Sending…'}</> : <><Send size={16} /> Submit</>}
+          </button>
         </div>
       </div>
 
@@ -1380,7 +1389,7 @@ function OldPhotos({ pics, busy, onAdd, onRemove }: { pics: Pic[]; busy?: boolea
   );
 }
 
-function Slip({ f, total, stepDone }: { f: Form; total: number; stepDone: (s: string) => boolean }) {
+function Slip({ f, total, stepDone, sending, bn }: { f: Form; total: number; stepDone: (s: string) => boolean; sending: boolean; bn: boolean }) {
   const cat = CATEGORIES.find((c) => c.id === f.category);
   return (
     <div className="overflow-hidden rounded-[28px] bg-kohl-900 text-sand-50 shadow-2xl shadow-black/30">
@@ -1398,6 +1407,10 @@ function Slip({ f, total, stepDone }: { f: Form; total: number; stepDone: (s: st
           <motion.span key={total} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.45, ease }} className="font-display text-4xl text-marigold-300">{inr(total)}</motion.span>
         </div>
         <p className="mt-1 text-xs text-sand-200/55">{1 + f.guests.length + f.children.length} {f.guests.length + f.children.length ? 'people' : 'person'}{f.drivers.length ? ` + ${f.drivers.length} driver${f.drivers.length > 1 ? 's' : ''}` : ''}</p>
+        <motion.button type="submit" disabled={sending} {...tap} className="btn-marigold mt-5 w-full !py-3.5 text-base disabled:cursor-wait disabled:opacity-70">
+          {sending ? <><span className="h-5 w-5 animate-spin rounded-full border-2 border-kohl-900 border-t-transparent" /> {bn ? 'পাঠানো হচ্ছে…' : 'Sending…'}</> : <><Send size={17} /> Submit registration</>}
+        </motion.button>
+        <p className="mt-2 text-center text-[11px] text-sand-200/55">{bn ? 'ফর্মের নিচের Submit বোতামও একই কাজ করে।' : 'Same as the Submit button at the bottom of the form.'}</p>
       </div>
       <div className="border-t border-white/10 bg-white/[0.03] p-7">
         <p className="text-[11px] font-semibold uppercase tracking-kicker text-sand-200/60">Steps</p>
@@ -1433,9 +1446,19 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
   if (d.amount && !paid) return (
     <section id="form" className="scroll-mt-28 px-5 pb-28 pt-4">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }} className="mx-auto max-w-xl">
-        <p className="flex items-center gap-2 text-sm font-semibold text-[#2f6b3a]"><CheckCircle2 size={18} /> {bn ? 'তোমার ফর্ম জমা হয়েছে' : 'Your form is saved'} · <span className="font-mono">{d.ref}</span></p>
+        <div className="overflow-hidden rounded-[28px] bg-[#2f6b3a] p-6 text-center text-white shadow-xl shadow-[#2f6b3a]/20 md:p-8">
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 18 }}
+            className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#2f6b3a]"><CheckCircle2 size={36} /></motion.span>
+          <p className={`mt-4 font-display text-3xl font-semibold md:text-4xl ${bn ? 'font-bn' : ''}`}>{bn ? 'তোমার ফর্ম জমা হয়েছে' : 'Your form is submitted'}</p>
+          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-white/70">{bn ? 'তোমার ফর্ম নম্বর' : 'Your form number'}</p>
+          <p className="mt-1 select-all font-mono text-2xl font-bold tracking-wide md:text-3xl">{d.ref}</p>
+          <p className="mt-2 text-sm text-white/75">{bn ? 'এই পাতার একটা স্ক্রিনশট রেখে দাও।' : 'Please take a screenshot of this page.'}</p>
+          <p className={`mx-auto mt-5 max-w-md rounded-2xl bg-white/12 px-4 py-3 text-[15px] leading-relaxed text-white ${bn ? 'font-bn' : ''}`}>{bn
+            ? <>আইডি কার্ড আর রসিদ <b>এখনই আসবে না</b>। টাকা পাঠানোর পরের দিন ব্যাংকে টাকা মিলিয়ে দেখা হবে, তারপর ই-মেলে আসবে।</>
+            : <>Your ID card and receipt <b>do not come right away</b>. After you pay, we check the money in the bank the next day. Then they come by e-mail.</>}</p>
+        </div>
         <ClipNote clip={d.clip} bn={bn} />
-        <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">{bn ? 'শেষ ধাপ: টাকা দাও' : 'Last step: pay now'}</h2>
+        <h2 className="mt-8 font-display text-4xl font-semibold tracking-tight md:text-5xl">{bn ? 'শেষ ধাপ: টাকা দাও' : 'Last step: pay now'}</h2>
         {d.updated && <p className="mt-3 rounded-xl bg-marigold-200/50 p-3 text-sm text-ink-soft">{bn ? <>তুমি আগেই ফর্ম পূরণ করেছিলে। আমরা সেই ফর্মটাই বদলে দিয়েছি, নম্বর একই আছে (<b className="font-mono">{d.ref}</b>)। নতুন অঙ্কটা নিচে।</> : <>You had filled the form before. We updated that same form, and your number stays the same (<b className="font-mono">{d.ref}</b>). Your amount is below.</>}</p>}
         <p className="mt-3 text-base leading-relaxed text-ink-soft">{bn ? 'নিচের ব্যাংক অ্যাকাউন্টে ঠিক এই অঙ্কটা IMPS, NEFT বা নেট ব্যাংকিং দিয়ে পাঠাও। তারপর এই পাতায় ফিরে এসো।' : 'Send exactly this amount to the bank account below by IMPS, NEFT or net banking. Then come back to this page.'}</p>
         <div className="mt-6"><PayBox bankOnly amount={d.amount} note={`54th Reunion ${d.ref}`} lang={bn ? 'bn' : 'en'} onOpen={() => setOpened(true)} /></div>

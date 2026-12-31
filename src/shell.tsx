@@ -74,7 +74,7 @@ function SubMenu({ solid }: { solid: boolean }) {
   return (
     <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true"
-        className={`inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium transition-colors ${solid ? 'text-ink-soft hover:text-brick-500' : 'text-white/85 hover:text-white'}`}>
+        className={`inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-medium transition-colors ${solid ? 'text-ink-soft hover:text-brick-500' : 'text-white/85 hover:text-white'}`}>
         {lang === 'bn' ? 'উপসমিতি' : 'Sub-committees'} <ChevronDown size={14} className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>
@@ -111,7 +111,7 @@ function Header({ overHero }: { overHero: boolean }) {
   }, []);
   const solid = scrolled || menu || !overHero;
   const nav: [string, string][] = [
-    [s.nav.about, '/#about'], [s.nav.venue, '/#venue'], [s.nav.fees, '/#fees'], [s.nav.sponsor, '/sponsor'], [s.nav.committee, '/#committee'],
+    [s.nav.about, '/#about'], [s.nav.venue, '/#venue'], [s.nav.fees, '/#fees'], [s.nav.sponsor, '/sponsor'], [s.nav.notices, '/notices'], [s.nav.committee, '/#committee'],
     [s.nav.gallery, '/#gallery'], [s.nav.songs, '/songs'], [s.nav.videos, '/#videos'], [s.nav.teasers, '/memories'], [s.nav.reach, '#reach'],
   ];
   return (
@@ -124,14 +124,14 @@ function Header({ overHero }: { overHero: boolean }) {
       </a>
       {overHero && <ThanksTicker />}
       <div className={`transition-[background-color,box-shadow,border-color] duration-500 ${solid ? 'border-b border-ink/10 bg-sand-50/85 shadow-[0_20px_40px_-30px_rgba(43,32,25,.5)] backdrop-blur-md' : 'border-b border-transparent bg-gradient-to-b from-kohl-950/60 to-transparent'}`}>
-        <div className="mx-auto flex h-[66px] max-w-7xl items-center justify-between gap-4 px-5">
+        <div className="mx-auto flex h-[66px] max-w-7xl items-center 2xl:max-w-[1440px] justify-between gap-4 px-5">
           <a href="/" className="flex items-center gap-1.5" aria-label="54th Reunion — home">
             {logos.map((l) => <Logo key={l.src} src={l.sm} srcSet={l.srcSet} sizes="36px" alt="" size="h-9 w-9" />)}
-            <span className={`ml-2 hidden font-display text-lg font-semibold sm:block ${solid ? 'text-ink' : 'text-white'}`}>54<sup className="text-[10px]">th</sup> Reunion</span>
+            <span className={`ml-2 hidden whitespace-nowrap font-display text-lg font-semibold sm:block xl:hidden 2xl:block ${solid ? 'text-ink' : 'text-white'}`}>54<sup className="text-[10px]">th</sup> Reunion</span>
           </a>
-          <nav className="hidden items-center gap-5 whitespace-nowrap xl:flex" aria-label="Main">
+          <nav className="hidden items-center gap-3.5 whitespace-nowrap xl:flex" aria-label="Main">
             {nav.map(([t, href]) => (
-              <a key={href} href={href} className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${solid ? 'text-ink-soft hover:text-brick-500' : 'text-white/85 hover:text-white'}`}>
+              <a key={href} href={href} className={`inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors ${solid ? 'text-ink-soft hover:text-brick-500' : 'text-white/85 hover:text-white'}`}>
                 {href === '/sponsor' && <span className="blink-dot h-1.5 w-1.5 rounded-full bg-marigold-400" aria-hidden="true" />}{t}
               </a>
             ))}
