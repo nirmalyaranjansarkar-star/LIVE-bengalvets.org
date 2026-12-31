@@ -10,6 +10,7 @@ import { Shell, Logo, ease, tap, REGISTER } from './shell';
 import { SponsorStrips } from './sponsor-strips';
 import { CampusBand } from './campus';
 import { ThemeVideo } from './theme-video';
+import { NoticeBoard } from './notice-board';
 import { SPEAKERS, THEME } from './abstracts-data';
 import { teasers } from './memories-data';
 import { useLang, bnDigits, type Lang } from './i18n';
@@ -564,6 +565,7 @@ export default function App() {
   return (
     <Shell overHero>
       <Hero />
+      <NoticeBoard />
       <ThemeVideo />
       <Marquee />
       <About />
