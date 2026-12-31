@@ -41,7 +41,6 @@
 /venue-tour/*
   ! Permissions-Policy
   Permissions-Policy: accelerometer=(self), camera=(), geolocation=(), gyroscope=(self), magnetometer=(self), microphone=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()
-  X-Robots-Tag: noindex, nofollow
   Cache-Control: public, max-age=600
 
 /verify
