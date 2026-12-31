@@ -1453,6 +1453,9 @@ function Done({ d, preview, bn }: { d: { ref: string; email: string; total: numb
           <p className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-white/70">{bn ? 'তোমার ফর্ম নম্বর' : 'Your form number'}</p>
           <p className="mt-1 select-all font-mono text-2xl font-bold tracking-wide md:text-3xl">{d.ref}</p>
           <p className="mt-2 text-sm text-white/75">{bn ? 'এই পাতার একটা স্ক্রিনশট রেখে দাও।' : 'Please take a screenshot of this page.'}</p>
+          <p className={`mx-auto mt-5 max-w-md rounded-2xl bg-white/12 px-4 py-3 text-[15px] leading-relaxed text-white ${bn ? 'font-bn' : ''}`}>{bn
+            ? <>আইডি কার্ড আর রসিদ <b>এখনই আসবে না</b>। টাকা পাঠানোর পরের দিন ব্যাংকে টাকা মিলিয়ে দেখা হবে, তারপর ই-মেলে আসবে।</>
+            : <>Your ID card and receipt <b>do not come right away</b>. After you pay, we check the money in the bank the next day. Then they come by e-mail.</>}</p>
         </div>
         <ClipNote clip={d.clip} bn={bn} />
         <h2 className="mt-8 font-display text-4xl font-semibold tracking-tight md:text-5xl">{bn ? 'শেষ ধাপ: টাকা দাও' : 'Last step: pay now'}</h2>
