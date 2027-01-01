@@ -13,21 +13,21 @@ export type Notice = {
 
 export const QUOTE_WA = { show: '+91 94343 06504', link: 'https://wa.me/919434306504' };
 
-const date = '2026-12-31';
-const closes = '2027-01-02T09:00:00+05:30';
+const date = '2027-01-01';
+const closes = '2027-01-01T20:00:00+05:30';
 const dir = '/notice-papers/';
 
 export const PURCHASE_CALLS: Notice[] = [
-  { no: '01', ref: '54th Vet. Vets Reunion/932', date, closes, pages: 9, file: `${dir}54VR-01-pandal-decorator.pdf`,
+  { no: '01', ref: '54th Vet. Vets Reunion/932', date, closes, pages: 10, file: `${dir}54VR-01-pandal-decorator.pdf`,
     title: { en: 'Pandal, stage and decoration', bn: 'প্যান্ডেল, মঞ্চ ও সাজসজ্জা' },
-    need: { en: 'Cloth roof of 150 x 160 ft, stage, tents, tables, chairs, matting and toilets. Ground free from the evening of 3 January.', bn: '১৫০ x ১৬০ ফুট কাপড়ের ছাদ, মঞ্চ, টেন্ট, টেবিল, চেয়ার, ম্যাট ও টয়লেট। মাঠ পাবেন ৩ জানুয়ারি সন্ধ্যা থেকে।' } },
-  { no: '02', ref: '54th Vet. Vets Reunion/935', date, closes, pages: 9, file: `${dir}54VR-02-lights-led-power.pdf`,
+    need: { en: 'One tent of 98 x 197 ft on a steel or aluminium frame with no pole inside, stage, stalls, gates, tables, chairs and toilets. Ground free from the evening of 3 January.', bn: '৯৮ x ১৯৭ ফুটের একটা লোহা বা অ্যালুমিনিয়ামের কাঠামোর টেন্ট, ভিতরে খুঁটি নেই; মঞ্চ, স্টল, গেট, টেবিল, চেয়ার ও টয়লেট। মাঠ পাবেন ৩ জানুয়ারি সন্ধ্যা থেকে।' } },
+  { no: '02', ref: '54th Vet. Vets Reunion/935', date, closes, pages: 10, file: `${dir}54VR-02-lights-led-power.pdf`,
     title: { en: 'Lights, LED screens and power', bn: 'আলো, LED স্ক্রিন ও বিদ্যুৎ' },
-    need: { en: 'Lights for the pandal, stage, stalls and road, 3 LED screens, wiring and one generator.', bn: 'প্যান্ডেল, মঞ্চ, স্টল ও রাস্তার আলো, ৩টি LED স্ক্রিন, ওয়্যারিং ও একটি জেনারেটর।' } },
+    need: { en: 'Lights for the tent, stage, stalls, gates and road, 5 LED screens, wiring and 3 generators.', bn: 'টেন্ট, মঞ্চ, স্টল, গেট ও রাস্তার আলো, ৫টি LED স্ক্রিন, ওয়্যারিং ও ৩টি জেনারেটর।' } },
   { no: '03', ref: '54th Vet. Vets Reunion/938', date, closes, pages: 9, file: `${dir}54VR-03-sound.pdf`,
     title: { en: 'Sound', bn: 'সাউন্ড' },
     need: { en: 'Sound for the stage and the whole ground, mics, walkie-talkies and instruments for the music group.', bn: 'মঞ্চ ও পুরো মাঠের সাউন্ড, মাইক, ওয়াকি-টকি আর গানের দলের বাজনা।' } },
-  { no: '04', ref: '54th Vet. Vets Reunion/941', date, closes, pages: 6, file: `${dir}54VR-04-event-people-children.pdf`,
+  { no: '04', ref: '54th Vet. Vets Reunion/941', date, closes, pages: 7, file: `${dir}54VR-04-event-people-children.pdf`,
     title: { en: 'Event staff, children’s zone and cleaning', bn: 'অনুষ্ঠানের কর্মী, বাচ্চাদের জোন ও সাফাই' },
     need: { en: 'Hostesses, bouncers, baggage counter, cleaners, air slide, ball pool, trampoline, magician and children’s anchor.', bn: 'হোস্টেস, বাউন্সার, ব্যাগ কাউন্টার, সাফাইকর্মী, এয়ার স্লাইড, বল পুল, ট্রাম্পোলিন, ম্যাজিশিয়ান ও বাচ্চাদের অ্যাঙ্কর।' } },
   { no: '05', ref: '54th Vet. Vets Reunion/944', date, closes, pages: 4, file: `${dir}54VR-05-mocktail-counter.pdf`,
