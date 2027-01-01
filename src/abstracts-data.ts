@@ -50,10 +50,24 @@ export const SEQUENCE: [string, string][] = [
 
 export const APPEAL = 'We earnestly appeal to all members of the fraternity to share their valuable work and contribute to making the 54th Reunion Souvenir an enriching scientific compendium.';
 
-/* Invited speakers of the Scientific Session (names sent by NRS, 08.12.2026).
+/* Speakers of the Scientific Session (Word file from the Scientific Sub-committee, 01.01.2027).
    To add or change one, follow this pattern:
    { name: 'Dr. …', role: 'Designation, Institution', topic: 'Talk title' } */
+export const SESSION = 'Scientific Session · Sunday, 10 January 2027 · 11:30 AM to 12:30 PM';
 export const SPEAKERS: { name: string; role: string; topic?: string }[] = [
-  { name: 'Dr. Ramanuj Banerjee', role: 'Science Counsellor, Embassy of India, Berlin, Germany' },
-  { name: 'Prof. Avijit Hazra', role: 'Dean (Academic Affairs), Institute of Post Graduate Medical Education and Research, Kolkata' },
+  {
+    name: 'Dr. Subarna Roy, PhD',
+    role: 'Director, National Institute of One Health (NIOH), Nagpur · Mission Director, National One Health Mission (NOHM)',
+    topic: 'Strategic Role of Veterinarians as One Health Professionals: Bridging Animal, Human and Environmental Health',
+  },
+  {
+    name: 'Dr. Avijit Hazra',
+    role: 'Professor of Pharmacology and Dean of Student Affairs, Institute of Post Graduate Medical Education & Research (IPGME&R), Kolkata',
+    topic: "Veterinarian as a One Health Professional: Bridging Animal, Human and Environmental Health. A Clinical Pharmacologist's Perspective",
+  },
+  {
+    name: 'Dr. Ramanuj Banerjee',
+    role: 'Science Attaché / Science Counsellor, Embassy of India, Berlin',
+    topic: "Veterinarian as a One Health Professional: Bridging Animal, Human and Environmental Health (with special reference to Global Strategy, the German Model, India's Vision and Bengal Action)",
+  },
 ];

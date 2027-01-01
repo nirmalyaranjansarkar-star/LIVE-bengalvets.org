@@ -11,7 +11,7 @@ import { SponsorStrips } from './sponsor-strips';
 import { CampusBand } from './campus';
 import { ThemeVideo } from './theme-video';
 import { NoticeBoard } from './notice-board';
-import { SPEAKERS, THEME } from './abstracts-data';
+import { SESSION, SPEAKERS, THEME } from './abstracts-data';
 import { teasers } from './memories-data';
 import { useLang, bnDigits, type Lang } from './i18n';
 
@@ -264,12 +264,14 @@ function ScientificCall() {
         </div>
         {SPEAKERS.length > 0 && (
           <div className="lg:col-span-5">
-            <p className="text-[11px] font-semibold uppercase tracking-kicker text-white/70">{bn ? 'আমন্ত্রিত বক্তা' : 'Invited speakers'}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-kicker text-white/70">{bn ? 'সায়েন্টিফিক সেশনের বক্তা' : 'Speakers of the Scientific Session'}</p>
+            <p className="mt-1 text-sm italic text-marigold-200">{SESSION}</p>
             <ul className="mt-3 space-y-3">
               {SPEAKERS.map((sp) => (
                 <li key={sp.name} className="rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-md">
                   <p className="font-display text-xl">{sp.name}</p>
                   <p className="mt-1 text-sm text-white/75">{sp.role}</p>
+                  {sp.topic && <p className="mt-2 text-sm italic text-white/90">{sp.topic}</p>}
                 </li>
               ))}
             </ul>

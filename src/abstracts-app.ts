@@ -1,6 +1,6 @@
 import {
   APPEAL, CATEGORIES, CHAIR, DEADLINE, DEADLINE_ISO, ENDPOINT, FLYER_JPG, FLYER_PDF, HELP_PHONE, LETTER, MAX_MB,
-  SEQUENCE, SEQUENCE_NOTE, SPEAKERS, SUBJECT, SUBMIT_EMAIL, THEME, THEME_LEAD, TOPICS, WELCOME,
+  SEQUENCE, SEQUENCE_NOTE, SESSION, SPEAKERS, SUBJECT, SUBMIT_EMAIL, THEME, THEME_LEAD, TOPICS, WELCOME,
 } from './abstracts-data';
 
 /* bengalvets.org/abstracts — Scientific Sub-committee: Call for Abstracts + online submission.
@@ -31,7 +31,7 @@ function speakersHtml() {
     return `<div class="tba"><span class="tbi">${I.mic}</span><div><b>Invited speakers: to be announced</b>
       <p>Two eminent speakers will speak on the theme at the Scientific Session. Their names will be shown here as soon as they confirm.</p></div></div>`;
   }
-  return `<p class="spk-k">Invited speakers</p><ul class="spk">${SPEAKERS.map((s) => `<li><span class="tbi">${I.mic}</span><div><b>${esc(s.name)}</b><small>${esc(s.role)}</small>${s.topic ? `<em>${esc(s.topic)}</em>` : ''}</div></li>`).join('')}</ul>`;
+  return `<p class="spk-k">Speakers of the Scientific Session</p><p class="spk-when">${esc(SESSION)}</p><ul class="spk">${SPEAKERS.map((s) => `<li><span class="tbi">${I.mic}</span><div><b>${esc(s.name)}</b><small>${esc(s.role)}</small>${s.topic ? `<em>${esc(s.topic)}</em>` : ''}</div></li>`).join('')}</ul>`;
 }
 
 function formHtml() {
