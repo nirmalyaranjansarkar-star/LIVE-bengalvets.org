@@ -29,6 +29,7 @@ export const chapters: Chapter[] = [
     id: '1978', mark: '1978', markBn: '১৯৭৮', en: 'Mohanpur, the first batch', bn: 'মোহনপুরের প্রথম ব্যাচ',
     photos: [
       { slug: 'mohanpur-first-batch', w: 1200, h: 1068, en: 'First B.V.Sc. & A.H. batch of the Mohanpur campus (1978-83), in front of S. N. Bose Hall', bn: 'মোহনপুর ক্যাম্পাসের প্রথম B.V.Sc. & A.H. ব্যাচ (১৯৭৮-৮৩), এস. এন. বোস হলের সামনে', creditEn: 'Photo: Dr. Uttam Kumar Pal', creditBn: 'ছবি: ডক্টর উত্তম কুমার পাল' },
+      { slug: 'mohanpur-first-batch-full', w: 1200, h: 896, en: 'The same 1978 to 1983-84 BCKV batch, the whole photo', bn: '১৯৭৮ থেকে ১৯৮৩-৮৪ বিসিকেভি ব্যাচ, পুরো ছবিটা' },
     ],
   },
   {
@@ -44,11 +45,28 @@ export const chapters: Chapter[] = [
     ],
   },
   {
+    id: '1993', mark: 'Batch ’93', markBn: 'ব্যাচ ’৯৩', en: 'Batch 1988-93', bn: 'ব্যাচ ১৯৮৮-৯৩',
+    photos: [
+      { slug: 'b8893-apc-roy', w: 1200, h: 900, en: '1988-93 batch at A.P.C. Roy Hostel', bn: '১৯৮৮-৯৩ ব্যাচ, এ.পি.সি. রায় হোস্টেলে' },
+    ],
+  },
+  {
     id: '1995', mark: '1995', markBn: '১৯৯৫', en: 'Last exam, 1995 pass-out batch', bn: 'শেষ পরীক্ষা, ১৯৯৫ পাস-আউট ব্যাচ',
     photos: [
       { slug: 'b95-anatomy', w: 1038, h: 606, en: '1995 pass-out batch in front of the Department of Anatomy', bn: '১৯৯৫ পাস-আউট ব্যাচ, অ্যানাটমি বিভাগের সামনে', creditEn: 'Shared by Dr. Siddhartha Saha', creditBn: 'পাঠিয়েছেন ডক্টর সিদ্ধার্থ সাহা' },
       { slug: 'b95-last-exam', w: 1200, h: 774, en: 'Out of the last exam (Extension), free at last', bn: 'শেষ পরীক্ষা (এক্সটেনশন) দিয়ে বেরিয়ে, অবশেষে মুক্তি', creditEn: 'Shared by Dr. Siddhartha Saha', creditBn: 'পাঠিয়েছেন ডক্টর সিদ্ধার্থ সাহা' },
       { slug: 'b95-rooftop', w: 1120, h: 872, en: 'Arms up on the rooftop', bn: 'ছাদের ওপর দু-হাত তুলে', creditEn: 'Shared by Dr. Siddhartha Saha', creditBn: 'পাঠিয়েছেন ডক্টর সিদ্ধার্থ সাহা' },
+    ],
+  },
+  {
+    id: '1997', mark: 'Batch ’97', markBn: 'ব্যাচ ’৯৭', en: 'Batch 1992-97, reunion after reunion', bn: 'ব্যাচ ১৯৯২-৯৭, বারবার দেখা',
+    photos: [
+      { slug: 'b9297-steps', w: 480, h: 360, en: '1992-97 batch on the college steps', bn: '১৯৯২-৯৭ ব্যাচ, কলেজের সিঁড়িতে', creditEn: 'Shared by Dr. Soumen Ganguly', creditBn: 'পাঠিয়েছেন ডক্টর সৌমেন গাঙ্গুলী' },
+      { slug: 'b9297-haringhata', w: 480, h: 360, en: '1992-97 batch at the Haringhata Farm training hostel', bn: '১৯৯২-৯৭ ব্যাচ, হরিণঘাটা ফার্মের ট্রেনিং হোস্টেলে', creditEn: 'Shared by Dr. Soumen Ganguly', creditBn: 'পাঠিয়েছেন ডক্টর সৌমেন গাঙ্গুলী' },
+      { slug: 'b9297-mural', w: 480, h: 270, en: '1992-97 batch by the painted wall', bn: '১৯৯২-৯৭ ব্যাচ, রং-করা দেওয়ালের পাশে', creditEn: 'Shared by Dr. Soumen Ganguly', creditBn: 'পাঠিয়েছেন ডক্টর সৌমেন গাঙ্গুলী' },
+      { slug: 'b9297-garden', w: 480, h: 360, en: '1992-97 batch, five friends in the garden', bn: '১৯৯২-৯৭ ব্যাচ, বাগানে পাঁচ বন্ধু', creditEn: 'Shared by Dr. Soumen Ganguly', creditBn: 'পাঠিয়েছেন ডক্টর সৌমেন গাঙ্গুলী' },
+      { slug: 'b9297-white', w: 640, h: 640, en: '1992-97 batch, hands up on the steps', bn: '১৯৯২-৯৭ ব্যাচ, সিঁড়িতে হাত তুলে সবাই', creditEn: 'Shared by Dr. Soumen Ganguly', creditBn: 'পাঠিয়েছেন ডক্টর সৌমেন গাঙ্গুলী' },
+      { slug: 'b9297-boat', w: 1200, h: 740, en: '1992-97 batch on a boat ride', bn: '১৯৯২-৯৭ ব্যাচ, নৌকায়', creditEn: 'Shared by Dr. Soumen Ganguly', creditBn: 'পাঠিয়েছেন ডক্টর সৌমেন গাঙ্গুলী' },
     ],
   },
   {
@@ -116,6 +134,7 @@ export const chapters: Chapter[] = [
       { slug: 'vet96-kailash', w: 1200, h: 782, en: 'Back on campus in maroon and white, in front of Kailash', bn: 'মেরুন-সাদায় আবার ক্যাম্পাসে, কৈলাসের সামনে' },
       { slug: 'vet96-gate', w: 1200, h: 712, en: 'At the university gate', bn: 'বিশ্ববিদ্যালয়ের গেটে' },
       { slug: 'vet96-path', w: 1200, h: 800, en: 'Along the old campus path', bn: 'ক্যাম্পাসের চেনা পথ ধরে' },
+      { slug: 'vet96-walk', w: 1200, h: 776, en: 'Walking the campus together', bn: 'একসঙ্গে ক্যাম্পাসের পথে' },
       { slug: 'vet96-apc-roy', w: 1200, h: 800, en: 'At A.P.C. Roy Hostel, Mohanpur', bn: 'মোহনপুরে এ.পি.সি. রায় হস্টেলের সামনে' },
       { slug: 'vet96-sn-bose', w: 1200, h: 800, en: 'At Sir S. N. Bose Hall, Mohanpur', bn: 'মোহনপুরে স্যার এস. এন. বোস হলের সামনে' },
       { slug: 'vet96-wide', w: 1200, h: 518, en: 'The whole Vet-96 family together', bn: 'ভেট-৯৬ পরিবার, সবাই একসঙ্গে' },
@@ -170,6 +189,8 @@ export const chapters: Chapter[] = [
       { slug: 'friends-batch-hills', w: 960, h: 1280, en: '1994-99 batch at Vet-together 99, in the hills, bat in hand', bn: '১৯৯৪-৯৯ ব্যাচ, Vet-together 99-এ, পাহাড়ে, হাতে ক্রিকেট ব্যাট' },
       { slug: 'friends-batch-misty', w: 1200, h: 540, en: '1994-99 batch at Vet-together 99, on a misty hill road', bn: '১৯৯৪-৯৯ ব্যাচ, Vet-together 99-এ, কুয়াশা-ঢাকা পাহাড়ি পথে' },
       { slug: 'friends-batch-stop', w: 1200, h: 540, en: '1994-99 batch at Vet-together 99, a stop on the way', bn: '১৯৯৪-৯৯ ব্যাচ, Vet-together 99-এ, পথে এক বিরতি' },
+      { slug: 'friends-batch-steps', w: 1080, h: 504, en: '1994-99 batch at Vet-together 99, on the steps', bn: '১৯৯৪-৯৯ ব্যাচ, Vet-together 99-এ, সিঁড়িতে' },
+      { slug: 'friends-batch-forest', w: 1080, h: 504, en: '1994-99 batch at Vet-together 99, among the tall trees', bn: '১৯৯৪-৯৯ ব্যাচ, Vet-together 99-এ, উঁচু গাছের বনে' },
       { slug: 'friends-seniors-amitabha', w: 978, h: 911, en: 'With Dr. Amitabha Banerjee, senior to us all', bn: 'আমাদের সকলের সিনিয়র ডক্টর অমিতাভ ব্যানার্জীর সঙ্গে' },
     ],
   },
