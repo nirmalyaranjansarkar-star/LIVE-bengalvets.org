@@ -23,6 +23,7 @@ export const batchSrc = (p: BatchPhoto, size: 480 | 1200) => `/img/batch/${p.slu
 export type Teaser = { id: string; sec: number; tall: boolean; title: string; note?: string };
 
 export const teasers: Teaser[] = [
+  { id: 't48', sec: 20, tall: true, title: "গত দু'বারের দেখা। মাঠের খেলা, গান আর আড্ডা। ছবিতে নিজেকে খুঁজে পেলেন?" },
   { id: 't47', sec: 16, tall: true, title: 'হোস্টেলের ছাদে গিটার, মেসের ডালে জল বেশি। আপনি কোন হোস্টেলে ছিলেন?' },
   { id: 't45', sec: 19, tall: true, title: 'ভেট-৯৬ ব্যাচ, ১৯৯১ থেকে ১৯৯৬। ছাত্রজীবনের সেই ছবি, আর ৩৫ বছর পরে আবার মোহনপুরে।' },
   { id: 't46', sec: 18, tall: true, title: '১৯৯২-৯৭ ব্যাচ। নানা সময়ের ব্যাচ রিইউনিয়নের ছবি। এবার দেখা হোক সবার সঙ্গে।', note: 'ছবি: ডক্টর সৌমেন গাঙ্গুলী' },
