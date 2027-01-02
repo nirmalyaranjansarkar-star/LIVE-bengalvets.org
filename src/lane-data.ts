@@ -57,6 +57,12 @@ export const chapters: Chapter[] = [
     ],
   },
   {
+    id: '1985', mark: 'Batch ’85', markBn: 'ব্যাচ ’৮৫', en: 'The 1980-85 batch', bn: '১৯৮০-৮৫ ব্যাচ',
+    photos: [
+      { slug: 'b85-batch', w: 1200, h: 773, en: 'The great 1980-85 batch, the whole class in front of the college building', bn: '১৯৮০-৮৫ ব্যাচ, কলেজ বিল্ডিংয়ের সামনে গোটা ক্লাস' },
+    ],
+  },
+  {
     id: '1987', mark: 'Batch ’87', markBn: 'ব্যাচ ’৮৭', en: 'B.V.Sc. batch 1982-87', bn: 'বি.ভি.এসসি. ব্যাচ ১৯৮২-৮৭',
     photos: [
       { slug: 'b8287-batch', w: 640, h: 462, en: 'B.V.Sc. batch 1982-87, all together in student days', bn: 'বি.ভি.এসসি. ব্যাচ ১৯৮২-৮৭, ছাত্রজীবনে সবাই একসঙ্গে', creditEn: 'Shared by Dr. Sunit Mukhopadhay', creditBn: 'পাঠিয়েছেন Dr. Sunit Mukhopadhay' },
@@ -194,6 +200,7 @@ export const chapters: Chapter[] = [
       { slug: 'b2001-students', w: 678, h: 450, en: '1996-2001 batch in student days', bn: '১৯৯৬-২০০১ ব্যাচ, ছাত্রজীবনে', creditEn: 'Shared by Dr. Sanjib Kumar Das', creditBn: 'পাঠিয়েছেন ডক্টর সঞ্জীব কুমার দাস' },
       { slug: 'b2001-trip', w: 720, h: 499, en: '1996-2001 batch on a trip, all in matching shirts', bn: '১৯৯৬-২০০১ ব্যাচ, একই রকম জামায় বেড়াতে', creditEn: 'Shared by Dr. Sanjib Kumar Das', creditBn: 'পাঠিয়েছেন ডক্টর সঞ্জীব কুমার দাস' },
       { slug: 'b2001-friends', w: 1200, h: 538, en: '1996-2001 batch, friends together again', bn: '১৯৯৬-২০০১ ব্যাচ, বন্ধুরা আবার একসঙ্গে', creditEn: 'Shared by Dr. Sanjib Kumar Das', creditBn: 'পাঠিয়েছেন ডক্টর সঞ্জীব কুমার দাস' },
+      { slug: 'b2001-office', w: 960, h: 720, en: '1996-2001 batch, friends meet again years later', bn: '১৯৯৬-২০০১ ব্যাচ, বহু বছর পরে আবার বন্ধুরা একসঙ্গে', creditEn: 'Shared by Dr. Sanjib Kumar Das', creditBn: 'পাঠিয়েছেন ডক্টর সঞ্জীব কুমার দাস' },
     ],
   },
   {
