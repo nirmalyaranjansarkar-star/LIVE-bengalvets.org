@@ -199,6 +199,11 @@ export const lastReunion = {
 export const gallery = [
   // Batch photos sent by alumni (see src/memories-data.ts). Newest first, so they lead the gallery.
   ...batchPhotos.map((p) => ({ src: batchSrc(p, 1200), sm: batchSrc(p, 480), alt: p.en, caption: p.creditEn ? `${p.en} · ${p.creditEn}` : p.en })),
+  // Belgachia lit up for the 54th Reunion, photos by Dr. Sourav Chandra (02.01.2027)
+  { src: '/img/r54g-gate-54th-banner.webp', sm: '/img/r54g-gate-54th-banner-sm.webp', alt: 'Belgachia gate with the 54th Reunion banner', caption: 'The gate with the 54th Reunion banner · photo: Dr. Sourav Chandra' },
+  { src: '/img/r54g-campus-lights-corner-1.webp', sm: '/img/r54g-campus-lights-corner-1-sm.webp', alt: 'Bengal Veterinary College building lit up for the 54th Reunion', caption: 'The old building lit up for the 54th Reunion · photo: Dr. Sourav Chandra' },
+  { src: '/img/r54g-campus-lights-front.webp', sm: '/img/r54g-campus-lights-front-sm.webp', alt: 'Front of the college building with lights', caption: 'Lights on the college front · photo: Dr. Sourav Chandra' },
+  { src: '/img/r54g-main-gate-night.webp', sm: '/img/r54g-main-gate-night-sm.webp', alt: 'Main gate at night with the 54th Reunion banner', caption: 'Main gate at night, January 2027 · photo: Dr. Sourav Chandra' },
   { src: '/img/reunion53-gate.webp', sm: '/img/reunion53-gate-sm.webp', alt: 'Welcome gate of the 53rd Reunion', caption: 'Welcome gate · 53rd Reunion, January 2026' },
   { src: '/img/r53-bvc-lit.webp', sm: '/img/r53-bvc-lit-sm.webp', alt: 'Bengal Veterinary College heritage building lit up at night', caption: 'The heritage building lit up · 53rd Reunion' },
   { src: '/img/r53-lamp.webp', sm: '/img/r53-lamp-sm.webp', alt: 'Lighting of the inaugural lamp at the 53rd Reunion', caption: 'Lighting of the inaugural lamp' },
@@ -229,14 +234,14 @@ export const gallery = [
   ...campusMore.map((p) => ({ src: `/img/campus/${p.slug}-${p.ws[p.ws.length - 1]}.webp`, sm: `/img/campus/${p.slug}-480.webp`, alt: p.en, caption: p.en })),
 ];
 
-// Hero background slideshow (photos from wbuafs.ac.in)
+// Hero background slideshow. Slides 2-5: Belgachia gate and college lit up for the 54th Reunion, photos by Dr. Sourav Chandra (02.01.2027).
 // sm = small copy for phones. Max 6 slides (the CSS timing is set for 6).
 export const heroSlides = [
   { src: '/img/hero-1.webp', sm: '/img/hero-1-sm.webp', pos: 'object-center' },
-  { src: '/img/r53-bvc-lit.webp', sm: '/img/r53-bvc-lit-sm.webp', pos: 'object-center' },
-  { src: '/img/reunion53-gate.webp', sm: '/img/reunion53-gate-sm.webp', pos: 'object-top' },
-  { src: '/img/r53-students.webp', sm: '/img/r53-students-sm.webp', pos: 'object-center' },
-  { src: '/img/r53-gate-night.webp', sm: '/img/r53-gate-night-sm.webp', pos: 'object-center' },
+  { src: '/img/r54-gate-banner.webp', sm: '/img/r54-gate-banner-sm.webp', pos: 'object-center' },
+  { src: '/img/r54-bvc-lit-corner.webp', sm: '/img/r54-bvc-lit-corner-sm.webp', pos: 'object-center' },
+  { src: '/img/r54-gate-night.webp', sm: '/img/r54-gate-night-sm.webp', pos: 'object-center' },
+  { src: '/img/r54-bvc-lit-front.webp', sm: '/img/r54-bvc-lit-front-sm.webp', pos: 'object-center' },
   { src: '/img/hero-4.webp', sm: '/img/hero-4-sm.webp', pos: 'object-center' },
 ];
 

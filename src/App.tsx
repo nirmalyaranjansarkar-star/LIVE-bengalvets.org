@@ -191,8 +191,8 @@ function About() {
             <figcaption className="absolute bottom-3 left-4 font-display text-sm italic text-ink-mute">Bengal Veterinary College · A.D. 1893</figcaption>
           </figure>
           <figure className="absolute bottom-0 right-0 w-[58%] rotate-3 rounded-2xl bg-sand-50 p-3 pb-10 shadow-[0_30px_60px_-25px_rgba(60,35,20,.55)]">
-            <img src="/img/r53-bvc-lit.webp" alt="The heritage building lit up for the 53rd Reunion" loading="lazy" decoding="async" width={1280} height={720} className="aspect-[4/3] w-full rounded-lg object-cover" />
-            <figcaption className="absolute bottom-3 left-4 font-display text-sm italic text-ink-mute">53rd Reunion · 2026</figcaption>
+            <img src="/img/r54-bvc-lit-43.webp" alt="The heritage building lit up for the 54th Reunion" loading="lazy" decoding="async" width={799} height={599} className="aspect-[4/3] w-full rounded-lg object-cover" />
+            <figcaption className="absolute bottom-3 left-4 font-display text-sm italic text-ink-mute">Lit up for the 54th Reunion · 2027</figcaption>
           </figure>
           <span className="absolute right-[8%] top-[6%] flex h-24 w-24 rotate-12 flex-col items-center justify-center rounded-full border-2 border-dashed border-brick-500/70 font-display text-brick-500">
             <span className="text-[10px] uppercase tracking-[0.2em]">Est.</span><span className="text-2xl font-semibold">1893</span>
@@ -221,8 +221,8 @@ function Venue() {
     <Section id="venue" className="!pt-0">
       <Heading n="02" kicker={s.venueKicker} title={s.venueTitle} />
       <motion.div variants={item} className="relative overflow-hidden rounded-[32px] bg-kohl-900">
-        <img src="/img/reunion53-gate.webp" alt="Welcome gate of the Reunion at the Belgachia campus" loading="lazy" decoding="async" width={1280} height={960}
-          className="h-[520px] w-full object-cover md:h-[620px]" />
+        <img src="/img/r54-gate-night.webp" alt="Belgachia campus gate with the 54th Reunion banner, at night" loading="lazy" decoding="async" width={1406} height={1080}
+          className="h-[520px] w-full object-cover object-[center_78%] md:h-[620px]" />
         <div className="absolute inset-0 bg-gradient-to-t from-kohl-950/90 via-kohl-950/20 to-transparent md:bg-gradient-to-r" />
         <div className="absolute inset-x-4 bottom-4 rounded-[24px] border border-white/15 bg-kohl-950/55 p-6 text-white backdrop-blur-md md:inset-x-auto md:bottom-8 md:left-8 md:max-w-md md:p-8">
           <p className="text-[11px] font-semibold uppercase tracking-kicker text-marigold-300">{s.dateLabel}</p>

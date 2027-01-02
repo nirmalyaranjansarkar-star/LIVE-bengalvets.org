@@ -26,6 +26,12 @@ export const chapters: Chapter[] = [
     ],
   },
   {
+    id: '1977', mark: '1977', markBn: '১৯৭৭', en: 'A message for the class of 1977', bn: '১৯৭৭-এর ক্লাসের জন্য এক বার্তা',
+    photos: [
+      { slug: 'soulsby-1977', w: 1080, h: 1345, en: 'Prof. E. J. L. Soulsby, the great parasitologist, writes to the final year students of Bengal Veterinary College: 1977', bn: 'প্রখ্যাত প্যারাসাইটোলজিস্ট অধ্যাপক ই. জে. এল. সোলসবি লিখছেন বেঙ্গল ভেটেরিনারি কলেজের ফাইনাল ইয়ারের ছাত্রদের: ১৯৭৭', creditEn: 'Shared by Dr. Dipankar Chattopadhyay (1977)', creditBn: 'পাঠিয়েছেন ডক্টর দীপঙ্কর চট্টোপাধ্যায় (১৯৭৭)' },
+    ],
+  },
+  {
     id: '1978', mark: '1978', markBn: '১৯৭৮', en: 'Mohanpur, the first batch', bn: 'মোহনপুরের প্রথম ব্যাচ',
     photos: [
       { slug: 'mohanpur-first-batch', w: 1200, h: 1068, en: 'First B.V.Sc. & A.H. batch of the Mohanpur campus (1978-83), in front of S. N. Bose Hall', bn: 'মোহনপুর ক্যাম্পাসের প্রথম B.V.Sc. & A.H. ব্যাচ (১৯৭৮-৮৩), এস. এন. বোস হলের সামনে', creditEn: 'Photo: Dr. Uttam Kumar Pal', creditBn: 'ছবি: ডক্টর উত্তম কুমার পাল' },

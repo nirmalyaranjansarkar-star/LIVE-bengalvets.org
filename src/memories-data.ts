@@ -11,6 +11,7 @@
 export type BatchPhoto = { slug: string; w: number; h: number; batch: string; en: string; bn: string; creditEn?: string; creditBn?: string };
 
 export const batchPhotos: BatchPhoto[] = [
+  { slug: 'soulsby-1977-message', w: 1080, h: 1345, batch: '1977', en: 'A rare page from 1977: Prof. E. J. L. Soulsby\'s message to the final year students of Bengal Veterinary College, Calcutta', bn: '১৯৭৭-এর দুর্লভ পাতা: বেঙ্গল ভেটেরিনারি কলেজের ফাইনাল ইয়ারের ছাত্রদের উদ্দেশে অধ্যাপক ই. জে. এল. সোলসবির বার্তা', creditEn: 'Shared by Dr. Dipankar Chattopadhyay (1977)', creditBn: 'পাঠিয়েছেন ডক্টর দীপঙ্কর চট্টোপাধ্যায় (১৯৭৭)' },
   { slug: '1973-reunion-satyendranath', w: 1020, h: 842, batch: '', en: 'A rare old photo: Satyendranath Bose speaks at the science session of the Bengal Veterinary College reunion · January 1973', bn: 'দুর্লভ পুরনো ছবি: বেঙ্গল ভেটেরিনারি কলেজের পুনর্মিলন উৎসবের বিজ্ঞানপর্বে বক্তৃতা করছেন সত্যেন্দ্রনাথ বসু · জানুয়ারি ১৯৭৩' },
   { slug: '1980-family-main-building', w: 956, h: 717, batch: '1980', en: '1980 batch with family, on the Belgachia campus', bn: '১৯৮০ ব্যাচ, সপরিবারে, বেলগাছিয়া ক্যাম্পাসে' },
   { slug: '1980-family-vet-council', w: 1200, h: 900, batch: '1980', en: '1980 batch with family at the West Bengal Veterinary Council, Belgachia · 9 February 2025', bn: '১৯৮০ ব্যাচ, সপরিবারে, পশ্চিমবঙ্গ ভেটেরিনারি কাউন্সিলের সামনে · ৯ ফেব্রুয়ারি ২০২৫' },
@@ -23,9 +24,10 @@ export const batchSrc = (p: BatchPhoto, size: 480 | 1200) => `/img/batch/${p.slu
 export type Teaser = { id: string; sec: number; tall: boolean; title: string; note?: string };
 
 export const teasers: Teaser[] = [
+  { id: 't55', sec: 21, tall: true, title: '১৯৭৭-এর ফাইনাল ইয়ারকে লেখা প্রফেসর ই. জে. এল. সোলসবির বার্তা। যাঁর বই পড়ে আমরা প্যারাসাইটোলজি শিখেছি।', note: 'ডক্টর দীপঙ্কর চট্টোপাধ্যায়ের (১৯৭৭) স্মৃতির আলমারি থেকে' },
   { id: 't48', sec: 20, tall: true, title: "গত দু'বারের দেখা। মাঠের খেলা, গান আর আড্ডা। ছবিতে নিজেকে খুঁজে পেলেন?" },
   { id: 't47', sec: 16, tall: true, title: 'হোস্টেলের ছাদে গিটার, মেসের ডালে জল বেশি। আপনি কোন হোস্টেলে ছিলেন?' },
-  { id: 't45', sec: 19, tall: true, title: 'ভেট-৯৬ ব্যাচ, ১৯৯১ থেকে ১৯৯৬। ছাত্রজীবনের সেই ছবি, আর ৩৫ বছর পরে আবার মোহনপুরে।' },
+  { id: 't45-v2', sec: 19, tall: true, title: 'ভেট-৯৬ ব্যাচ, ১৯৯১ থেকে ১৯৯৬। ছাত্রজীবনের সেই ছবি, আর ৩৫ বছর পরে আবার মোহনপুরে।' },
   { id: 't46', sec: 18, tall: true, title: '১৯৯২-৯৭ ব্যাচ। নানা সময়ের ব্যাচ রিইউনিয়নের ছবি। এবার দেখা হোক সবার সঙ্গে।', note: 'ছবি: ডক্টর সৌমেন গাঙ্গুলী' },
   { id: 't44', sec: 16, tall: true, title: '১৯৯৫ ব্যাচ। ছাদের আড্ডা আর শেষ পরীক্ষার দিন।', note: 'ছবি: ডক্টর সিদ্ধার্থ সাহা' },
   { id: 't43', sec: 16, tall: true, title: 'আমি বেলগাছিয়াতে আসছি, আপনারা আসছেন তো?' },
