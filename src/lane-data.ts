@@ -45,6 +45,18 @@ export const chapters: Chapter[] = [
     ],
   },
   {
+    id: '1984', mark: 'Batch ’84', markBn: 'ব্যাচ ’৮৪', en: 'Batch 1984', bn: 'ব্যাচ ১৯৮৪',
+    photos: [
+      { slug: 'b84-batch', w: 1200, h: 896, en: 'Batch 1984, the whole class together (the old print)', bn: 'ব্যাচ ১৯৮৪, গোটা ক্লাস একসঙ্গে (পুরনো প্রিন্ট)' },
+    ],
+  },
+  {
+    id: '1987', mark: 'Batch ’87', markBn: 'ব্যাচ ’৮৭', en: 'B.V.Sc. batch 1982-87', bn: 'বি.ভি.এসসি. ব্যাচ ১৯৮২-৮৭',
+    photos: [
+      { slug: 'b8287-batch', w: 640, h: 462, en: 'B.V.Sc. batch 1982-87, all together in student days', bn: 'বি.ভি.এসসি. ব্যাচ ১৯৮২-৮৭, ছাত্রজীবনে সবাই একসঙ্গে', creditEn: 'Shared by Dr. Sunit Mukhopadhay', creditBn: 'পাঠিয়েছেন Dr. Sunit Mukhopadhay' },
+    ],
+  },
+  {
     id: '1993', mark: 'Batch ’93', markBn: 'ব্যাচ ’৯৩', en: 'Batch 1988-93', bn: 'ব্যাচ ১৯৮৮-৯৩',
     photos: [
       { slug: 'b8893-apc-roy', w: 1200, h: 900, en: '1988-93 batch at A.P.C. Roy Hostel', bn: '১৯৮৮-৯৩ ব্যাচ, এ.পি.সি. রায় হোস্টেলে' },
