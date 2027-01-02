@@ -65,6 +65,7 @@ export const chapters: Chapter[] = [
   {
     id: '1995', mark: '1995', markBn: '১৯৯৫', en: 'Last exam, 1995 pass-out batch', bn: 'শেষ পরীক্ষা, ১৯৯৫ পাস-আউট ব্যাচ',
     photos: [
+      { slug: 'vet96-student-days', w: 1080, h: 683, en: 'Vet-1995 batch in student days', bn: 'ভেট-১৯৯৫ ব্যাচ, ছাত্রজীবনে' },
       { slug: 'b95-anatomy', w: 1038, h: 606, en: '1995 pass-out batch in front of the Department of Anatomy', bn: '১৯৯৫ পাস-আউট ব্যাচ, অ্যানাটমি বিভাগের সামনে', creditEn: 'Shared by Dr. Siddhartha Saha', creditBn: 'পাঠিয়েছেন ডক্টর সিদ্ধার্থ সাহা' },
       { slug: 'b95-last-exam', w: 1200, h: 774, en: 'Out of the last exam (Extension), free at last', bn: 'শেষ পরীক্ষা (এক্সটেনশন) দিয়ে বেরিয়ে, অবশেষে মুক্তি', creditEn: 'Shared by Dr. Siddhartha Saha', creditBn: 'পাঠিয়েছেন ডক্টর সিদ্ধার্থ সাহা' },
       { slug: 'b95-rooftop', w: 1120, h: 872, en: 'Arms up on the rooftop', bn: 'ছাদের ওপর দু-হাত তুলে', creditEn: 'Shared by Dr. Siddhartha Saha', creditBn: 'পাঠিয়েছেন ডক্টর সিদ্ধার্থ সাহা' },
@@ -141,7 +142,6 @@ export const chapters: Chapter[] = [
   {
     id: 'vet96', mark: 'Vet-96', markBn: 'ভেট-৯৬', en: 'Vet-96: 35 years of friendship', bn: 'ভেট-৯৬: বন্ধুত্বের ৩৫ বছর',
     photos: [
-      { slug: 'vet96-student-days', w: 1080, h: 683, en: 'Vet-96 batch (1991-96) in student days', bn: 'ভেট-৯৬ ব্যাচ (১৯৯১-৯৬), ছাত্রজীবনে' },
       { slug: 'vet96-banner', w: 1200, h: 751, en: 'Vet-96 Reunion: 35 years of friendship and memories (1991-2026)', bn: 'ভেট-৯৬ রিইউনিয়ন: বন্ধুত্ব আর স্মৃতির ৩৫ বছর (১৯৯১-২০২৬)' },
       { slug: 'vet96-kailash', w: 1200, h: 782, en: 'Back on campus in maroon and white, in front of Kailash', bn: 'মেরুন-সাদায় আবার ক্যাম্পাসে, কৈলাসের সামনে' },
       { slug: 'vet96-gate', w: 1200, h: 712, en: 'At the university gate', bn: 'বিশ্ববিদ্যালয়ের গেটে' },
