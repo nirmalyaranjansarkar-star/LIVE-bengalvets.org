@@ -24,6 +24,7 @@ export const batchSrc = (p: BatchPhoto, size: 480 | 1200) => `/img/batch/${p.slu
 export type Teaser = { id: string; sec: number; tall: boolean; title: string; note?: string };
 
 export const teasers: Teaser[] = [
+  { id: 't52', sec: 40, tall: true, title: '১৯৬৬ থেকে রিইউনিয়ন দেখে আসছেন ডক্টর চিত্তরঞ্জন বাপুলি, ১৯৭০ ব্যাচ। এবারও তিনি আসছেন। আপনি?' },
   { id: 't55', sec: 21, tall: true, title: '১৯৭৭-এর ফাইনাল ইয়ারকে লেখা প্রফেসর ই. জে. এল. সোলসবির বার্তা। যাঁর বই পড়ে আমরা প্যারাসাইটোলজি শিখেছি।', note: 'ডক্টর দীপঙ্কর চট্টোপাধ্যায়ের (১৯৭৭) স্মৃতির আলমারি থেকে' },
   { id: 't48', sec: 20, tall: true, title: "গত দু'বারের দেখা। মাঠের খেলা, গান আর আড্ডা। ছবিতে নিজেকে খুঁজে পেলেন?" },
   { id: 't47', sec: 16, tall: true, title: 'হোস্টেলের ছাদে গিটার, মেসের ডালে জল বেশি। আপনি কোন হোস্টেলে ছিলেন?' },
